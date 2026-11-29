@@ -2,7 +2,7 @@
 
 🌐 **Language**: [日本語](README.md) | **English**
 
-> **Confirmation level**: The version and the S3 backend statements are confirmed from the official documents (`D`, 2026-11-24). Behavior against an FSx for ONTAP access point has not been measured (`C`). Measured (2026-11-24): With `force_path_style = false` it reached the alias; `lsf`, `copyto`, download and `delete` worked. `check` could not compare hashes. A server-side copy from a bucket to the access point failed by default with `InvalidStorageClass` (it sent the source's `STANDARD`) and succeeded with `--s3-storage-class FSX_ONTAP`.
+> **Confirmation level**: The version and the S3 backend statements are confirmed from the official documents (`D`, 2026-11-24). Behavior against an FSx for ONTAP access point is as measured below (2026-11-24). Two items stay `C`: a `--checksum` comparison on an access point, and what `1 hashes could not be checked` refers to. Measured (2026-11-24): With `force_path_style = false` it reached the alias; `lsf`, `copyto`, download and `delete` worked. `check` could not compare hashes. A server-side copy from a bucket to the access point failed by default with `InvalidStorageClass` (it sent the source's `STANDARD`) and succeeded with `--s3-storage-class FSX_ONTAP`.
 
 ## Overview and target use cases
 

@@ -2,7 +2,7 @@
 
 🌐 **Language**: [日本語](server-side-copy.md) | **English**
 
-> **Level**: This page holds a reading of the official documents and the stage 3 verification steps. AWS CLI, s5cmd and rclone were each checked once on a real file system on 2026-11-24 ([2026-11-24 record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md#server-side-copy-results)). Mountpoint for Amazon S3 was not checked (`C`).
+> **Level**: This page holds a reading of the official documents and the stage 3 verification steps. AWS CLI, s5cmd and rclone were each checked once on a real file system on 2026-11-24 ([2026-11-24 record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md#server-side-copy-results)). Mountpoint for Amazon S3 has no argument that triggers a server-side copy (a reading of the documents; `C`). The results of mounting and file operations are in the [2026-11-24 record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md).
 
 In 2026-11, S3 Access Points made it possible to copy on the server side, with `CopyObject` and `UploadPartCopy`, between Amazon S3 general purpose buckets and FSx for ONTAP volumes within one Region ([What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/s3-access-points-server-side-copy-fsx/), read on 2026-11-24). Before that, server-side copy was unavailable, and each object had to be downloaded and uploaded again. This page sorts out whether each client tool uses the new path or falls back to download and upload.
 

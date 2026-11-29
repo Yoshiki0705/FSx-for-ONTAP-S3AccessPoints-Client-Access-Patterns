@@ -51,12 +51,14 @@ benchmarks/scripts/stage3-teardown.sh --execute
 
 | Case | Control (an operation that should succeed) | What is checked | Evidence |
 |---|---|---|---|
-| control | List, write and read on an ordinary S3 bucket | Whether list, write, read and `HeadObject` work with the alias and the ARN, and whether the hash of the retrieved content matches | `control-*.json`, `hashes.tsv` |
-| aws-cli | `cp`, `sync` and `rm` on an ordinary bucket | With both alias and ARN: `cp` of 1 MiB and 64 MiB (multipart), `sync`, `--no-overwrite`, `rm`. The API names shown by `--debug` | `awscli-*.log`, `probes.tsv` |
-| s5cmd | `ls`, `cp` and `rm` on an ordinary bucket | Whether it accepts the alias, whether it works without `--endpoint-url`, and the error when it fails | `probe-s5cmd-*.log` |
-| rclone | `lsf`, `copyto` and `check` on an ordinary bucket | Whether it reaches the alias with `force_path_style = false`, the result of `check`, and the headers in `--dump headers` | `probe-rclone-*.log` |
-| mountpoint | The same operations on a mount of an ordinary bucket | Whether it mounts with the alias and the ARN, the results of a new write, overwrite, rename, append, `mkdir` and delete, and the difference with `--allow-overwrite` and `--allow-delete`. The difference from the NFS path (optional) | `probe-mp-*.log`, `mp-*-logs/` |
+| control | List, write and read on an S3 general purpose bucket | Whether list, write, read and `HeadObject` work with the alias and the ARN, and whether the hash of the retrieved content matches | `control-*.json`, `hashes.tsv` |
+| aws-cli | `cp`, `sync` and `rm` on a general purpose bucket | With both alias and ARN: `cp` of 1 MiB and 64 MiB (multipart), `sync`, `--no-overwrite`, `rm`. The API names shown by `--debug` | `awscli-*.log`, `probes.tsv` |
+| s5cmd | `ls`, `cp` and `rm` on a general purpose bucket | Whether it accepts the alias, whether it works without `--endpoint-url`, and the error when it fails | `probe-s5cmd-*.log` |
+| rclone | `lsf`, `copyto` and `check` on a general purpose bucket | Whether it reaches the alias with `force_path_style = false`, the result of `check`, and the headers in `--dump headers` | `probe-rclone-*.log` |
+| mountpoint | The same operations on a mount of a general purpose bucket | Whether it mounts with the alias and the ARN, the results of a new write, overwrite, rename, append, `mkdir` and delete, and the difference with `--allow-overwrite` and `--allow-delete`. The difference from the NFS path (optional) | `probe-mp-*.log`, `mp-*-logs/` |
 | server-side-copy | A direct `aws s3api copy-object` | Each tool's sent and received bytes, the API names in `--debug` and `--dump headers`, and the hash after the copy. The difference from a download-and-upload reference | `nic.tsv`, `probe-ssc-*.log`, `hashes.tsv` |
+
+The 2026-11-27 checks (copy from volume to bucket, 6 GiB, use alongside NFS, splitting access points, and an incomplete part) are not part of this script. The commands are in the [additional checks record](records/2026-11-27-client-tools-additional.en.md).
 
 ## Cleanup script and evidence export
 

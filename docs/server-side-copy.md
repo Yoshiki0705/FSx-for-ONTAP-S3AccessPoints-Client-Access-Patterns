@@ -2,7 +2,7 @@
 
 🌐 **言語**: **日本語** | [English](server-side-copy.en.md)
 
-> **区分**: このページは公式文書の読み取りと、段階 3 の確認手順を持ちます。AWS CLI、s5cmd、rclone は 2026-11-24 に 1 回ずつ実機で確かめました（[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md#サーバー側コピーの結果)）。Mountpoint for Amazon S3 は確かめていません（`C`）。
+> **区分**: このページは公式文書の読み取りと、段階 3 の確認手順を持ちます。AWS CLI、s5cmd、rclone は 2026-11-24 に 1 回ずつ実機で確かめました（[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md#サーバー側コピーの結果)）。Mountpoint for Amazon S3 は、サーバー側コピーを起こす指定がありません（文書の読み取り。`C`）。マウントとファイル操作の結果は [2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)にあります。
 
 2026-11 に、S3 Access Points を使って Amazon S3 の汎用バケットと FSx for ONTAP のボリュームの間を、`CopyObject` と `UploadPartCopy` でサーバー側コピーできるようになりました（同一リージョン。[What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/s3-access-points-server-side-copy-fsx/)、2026-11-24 に閲覧）。それまでは、サーバー側コピーができず、オブジェクトを一度取得してアップロードし直す必要がありました。このページは、クライアントツールがその新しい経路を使うのか、取得とアップロードに戻るのかを整理します。
 

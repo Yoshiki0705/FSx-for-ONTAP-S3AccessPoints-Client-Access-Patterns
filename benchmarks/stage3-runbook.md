@@ -51,12 +51,14 @@ benchmarks/scripts/stage3-teardown.sh --execute
 
 | ケース | 対照（成功するはずの操作） | 確認すること | 証跡 |
 |---|---|---|---|
-| control | 通常の S3 バケットでの一覧、書き込み、取得 | エイリアスと ARN で、一覧、書き込み、取得、`HeadObject` が通るか。取得した中身のハッシュが一致するか | `control-*.json`、`hashes.tsv` |
-| aws-cli | 通常のバケットでの `cp`、`sync`、`rm` | エイリアスと ARN の両方で、1 MiB と 64 MiB（マルチパート）の `cp`、`sync`、`--no-overwrite`、`rm`。`--debug` に出る API 名 | `awscli-*.log`、`probes.tsv` |
-| s5cmd | 通常のバケットでの `ls`、`cp`、`rm` | エイリアスを受け付けるか。`--endpoint-url` なしで通るか。失敗したときのエラー | `probe-s5cmd-*.log` |
-| rclone | 通常のバケットでの `lsf`、`copyto`、`check` | `force_path_style = false` でエイリアスに届くか。`check` の結果。`--dump headers` に出るヘッダー | `probe-rclone-*.log` |
-| mountpoint | 通常のバケットのマウントで同じ操作 | エイリアスと ARN でマウントできるか。新規書き込み、上書き、リネーム、追記、`mkdir`、削除の結果と、`--allow-overwrite`、`--allow-delete` を付けたときの違い。NFS 経路（任意）との違い | `probe-mp-*.log`、`mp-*-logs/` |
+| control | S3 汎用バケットでの一覧、書き込み、取得 | エイリアスと ARN で、一覧、書き込み、取得、`HeadObject` が通るか。取得した中身のハッシュが一致するか | `control-*.json`、`hashes.tsv` |
+| aws-cli | 汎用バケットでの `cp`、`sync`、`rm` | エイリアスと ARN の両方で、1 MiB と 64 MiB（マルチパート）の `cp`、`sync`、`--no-overwrite`、`rm`。`--debug` に出る API 名 | `awscli-*.log`、`probes.tsv` |
+| s5cmd | 汎用バケットでの `ls`、`cp`、`rm` | エイリアスを受け付けるか。`--endpoint-url` なしで通るか。失敗したときのエラー | `probe-s5cmd-*.log` |
+| rclone | 汎用バケットでの `lsf`、`copyto`、`check` | `force_path_style = false` でエイリアスに届くか。`check` の結果。`--dump headers` に出るヘッダー | `probe-rclone-*.log` |
+| mountpoint | 汎用バケットのマウントで同じ操作 | エイリアスと ARN でマウントできるか。新規書き込み、上書き、リネーム、追記、`mkdir`、削除の結果と、`--allow-overwrite`、`--allow-delete` を付けたときの違い。NFS 経路（任意）との違い | `probe-mp-*.log`、`mp-*-logs/` |
 | server-side-copy | `aws s3api copy-object` の直接実行 | 各ツールの送受信バイト数、`--debug` と `--dump headers` の API 名、コピー後のハッシュ。取得とアップロードを重ねた参照との差 | `nic.tsv`、`probe-ssc-*.log`、`hashes.tsv` |
+
+2026-11-27 の確認（ボリュームからバケットへのコピー、6 GiB、NFS との併用、アクセスポイントの作り分け、未完了のパート）は、このスクリプトに含まれません。コマンドは[追加確認の記録](records/2026-11-27-client-tools-additional.md)にあります。
 
 ## 後片付けの台本と証跡の退避
 

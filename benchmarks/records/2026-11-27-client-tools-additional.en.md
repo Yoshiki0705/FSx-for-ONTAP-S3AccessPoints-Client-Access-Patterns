@@ -1,6 +1,6 @@
 # 2026-11-27 additional client tool checks
 🌐 **Language**: [日本語](2026-11-27-client-tools-additional.md) | **English**
-> **Class**: A sample run. On the same environment as the 2026-11-24 record ([stage 3](2026-11-24-client-tools-stage3.en.md)), I checked the reverse direction of server-side copy, large objects, use alongside NFS, and splitting access points, once each. No performance numbers were recorded. IDs, the account ID, and access point aliases are redacted.
+> **Class**: A sample run. On the same environment as the 2026-11-24 record ([stage 3](2026-11-24-client-tools-stage3.en.md)), I checked the reverse direction of server-side copy, large objects, use alongside NFS, and splitting access points, once each. No performance numbers were recorded. There is no S3 general purpose bucket control in this record; it exists only in the [2026-11-24 record](2026-11-24-client-tools-stage3.en.md). IDs, the account ID, and access point aliases are redacted.
 ## Environment
 | Item | Entry |
 |---|---|
@@ -31,6 +31,8 @@ Sent plus received bytes are the difference of the transmitted and received byte
 | Bucket to volume | `s5cmd cp` | Failed with the same `InvalidRequest` | 16,313 | - |
 | Bucket to volume | `rclone copyto --s3-storage-class FSX_ONTAP` | Succeeded | 969,668 | Matched |
 | Volume to bucket | `aws s3 cp` | Succeeded | 3,026,741 | Matched |
+
+Where the sent and received bytes were below 0.1% of the object size, I judged that the data did not pass through the client's network (at most 3,358,458 bytes for 6 GiB). It is an inference from the difference on the client's network interface, and I did not observe what happens inside AWS. For 6 GiB I did not measure a reference that overlaps download and upload. The criterion is described in the [2026-11-24 record](2026-11-24-client-tools-stage3.en.md#server-side-copy-results).
 ## Use alongside NFS (version 4.1)
 | Operation | Result |
 |---|---|
@@ -50,6 +52,15 @@ Three access points were attached to one volume (VPC origin with `root`, VPC ori
 | List a VPC-origin access point from outside the VPC (a laptop) | `AccessDenied` (explicit deny in a resource-based policy) |
 | List, write, and `head-object` an internet-origin access point from the same laptop | Succeeded |
 | One 100 MiB part of an incomplete multipart upload (volume used space read through ONTAP REST) | 274,239,488 bytes before, with the part in place, and after the abort. Not visible over NFS |
+## Procedure notes
+| Item | Detail |
+|---|---|
+| How the 6 GiB object was made | 6,442,450,944 bytes read from `/dev/urandom`, branched into `sha256sum`, and sent from standard input to the general purpose bucket with `aws s3 cp - --expected-size`. It was not stored on local disk |
+| Changing the owner of the volume root | ONTAP REST `PATCH /api/storage/volumes/<UUID>` with the body `{"nas":{"uid":65534,"gid":65534}}`. uid and gid were set back to 0 after the check |
+| Sending the incomplete part and reading volume usage | `aws s3api create-multipart-upload` and `upload-part` (100 MiB, AWS CLI). Usage is `space.used` from ONTAP REST `GET /api/storage/volumes?name=<name>&fields=space.used` |
+| The `drwxrwxrwx` directories | No operation created a directory. They appeared when objects were written through the S3 API with prefixed keys (two key prefixes) |
+| ONTAP version at the 2026-11-24 measurements | Not read during the 2026-11-24 measurements. The 9.19.1P4 in the record was read on 2026-11-27 |
+
 ## Commands used
 ```sh
 mount -t nfs -o vers=4.1 <NFS endpoint>:/<junction path> /mnt/nfs

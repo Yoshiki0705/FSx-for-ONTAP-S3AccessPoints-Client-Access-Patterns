@@ -1,6 +1,6 @@
 # How to choose: by use case and requirements
 
-This page is a table for choosing a client tool by use case and requirements. Every tool has constraints, and the table asks the same questions of each option. Confirmed results are reflected in the [compatibility matrix](compatibility-matrix.en.md). Every cell is currently `candidate` (unconfirmed), so this page states no ranking and no numbers.
+This page is a table for choosing a client tool by use case and requirements. Every tool has constraints, and the table asks the same questions of each option. Confirmed results are reflected in the [compatibility matrix](compatibility-matrix.en.md). Cells checked on a real file system on 2026-11-24 are `M`; the rest are `candidate` (unconfirmed). This page states no ranking and no numbers.
 
 ## Options to consider per use case
 
