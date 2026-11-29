@@ -51,7 +51,7 @@ benchmarks/scripts/stage3-teardown.sh --execute
 
 | ケース | 対照（成功するはずの操作） | 確認すること | 証跡 |
 |---|---|---|---|
-| control | 通常の S3 バケットでの一覧、書き込み、取得 | エイリアスと ARN で、一覧、書き込み、取得、`HeadObject` が通るか。取得した中身のハッシュが一致するか | `control-*.json`、`hashes.tsv` |
+| control | S3 汎用バケットでの一覧、書き込み、取得 | エイリアスと ARN で、一覧、書き込み、取得、`HeadObject` が通るか。取得した中身のハッシュが一致するか | `control-*.json`、`hashes.tsv` |
 | aws-cli | 汎用バケットでの `cp`、`sync`、`rm` | エイリアスと ARN の両方で、1 MiB と 64 MiB（マルチパート）の `cp`、`sync`、`--no-overwrite`、`rm`。`--debug` に出る API 名 | `awscli-*.log`、`probes.tsv` |
 | s5cmd | 汎用バケットでの `ls`、`cp`、`rm` | エイリアスを受け付けるか。`--endpoint-url` なしで通るか。失敗したときのエラー | `probe-s5cmd-*.log` |
 | rclone | 汎用バケットでの `lsf`、`copyto`、`check` | `force_path_style = false` でエイリアスに届くか。`check` の結果。`--dump headers` に出るヘッダー | `probe-rclone-*.log` |
