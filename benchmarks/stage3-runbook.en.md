@@ -58,6 +58,8 @@ benchmarks/scripts/stage3-teardown.sh --execute
 | mountpoint | The same operations on a mount of an ordinary bucket | Whether it mounts with the alias and the ARN, the results of a new write, overwrite, rename, append, `mkdir` and delete, and the difference with `--allow-overwrite` and `--allow-delete`. The difference from the NFS path (optional) | `probe-mp-*.log`, `mp-*-logs/` |
 | server-side-copy | A direct `aws s3api copy-object` | Each tool's sent and received bytes, the API names in `--debug` and `--dump headers`, and the hash after the copy. The difference from a download-and-upload reference | `nic.tsv`, `probe-ssc-*.log`, `hashes.tsv` |
 
+The 2026-11-27 checks (copy from volume to bucket, 6 GiB, use alongside NFS, splitting access points, and an incomplete part) are not part of this script. The commands are in the [additional checks record](records/2026-11-27-client-tools-additional.en.md).
+
 ## Cleanup script and evidence export
 
 Things that disappear at teardown (bucket contents, files on the throwaway volume, logs on the client) are moved out before teardown.

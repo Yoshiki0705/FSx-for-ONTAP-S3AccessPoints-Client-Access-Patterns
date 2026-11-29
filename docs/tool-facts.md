@@ -2,7 +2,7 @@
 
 🌐 **言語**: **日本語** | [English](tool-facts.en.md)
 
-> **確認日と水準**: 確認日は 2026-11-24（日本時間）です。表の `D` は公式ドキュメントまたは公式リポジトリの文書を開いて読んだ範囲、`C` は文書に記載がなく未実測の項目です。実機で動作を確認した項目はありません。
+> **確認日と水準**: 確認日は 2026-11-24（日本時間）です。表の `D` は公式ドキュメントまたは公式リポジトリの文書を開いて読んだ範囲、`C` は文書に記載がなく未実測の項目です。2026-11-24 と 2026-11-27 に実機で確かめた項目は、記録（[2026-11-24](../benchmarks/records/2026-11-24-client-tools-stage3.md)、[2026-11-27](../benchmarks/records/2026-11-27-client-tools-additional.md)）にあります。
 
 AWS CLI、s5cmd、rclone、Mountpoint for Amazon S3 の 4 つについて、現行版、使う S3 API、S3 Access Points の指定方法を、公式の文書から確認した結果です。S3 Access Points 側の対応 API と上限は、[互換性表の照合](compatibility-matrix.md#ツールが使う-s3-操作と対応表の照合)と Playbook の制約ノートにあります。ここには複製しません。
 
@@ -20,6 +20,8 @@ AWS CLI、s5cmd、rclone、Mountpoint for Amazon S3 の 4 つについて、現�
 | s5cmd | v2.3.0（2024-12-16 のリリース。GitHub が示す最新） | `s5cmd cp`、`ls`、`sync`、`rm` | README に記載なし（`C`）。`--endpoint-url` を指定するとパススタイルに戻ると README にある（`D`）。S3 Access Points は仮想ホスト形式だけを受け付ける（`D`、S2）ので、エイリアスと `--endpoint-url` を併用できるかは未確認 | S2、S9、S10 |
 | rclone | v1.76.0（2026-11-06） | `rclone copy`、`ls`、`sync`、`mount` | 文書に記載なし（`C`）。`force_path_style` の既定は `true`（`D`）で、S3 Access Points は仮想ホスト形式だけ（`D`、S2）なので、`false` にする必要があるかは未確認 | S2、S11、S12 |
 | Mountpoint for Amazon S3 | 1.25.0（2026-11-12） | `mount-s3 <バケット名またはアクセスポイント> <マウント先>` | S3 標準バケットとディレクトリバケットのアクセスポイントは、ARN またはエイリアスで指定できると記載（`D`）。FSx for ONTAP のアクセスポイントを指定できるかは、文書に記載なし（`C`） | S13、S15、S16 |
+
+段階 3 で使った版は、AWS CLI 2.38.0（AMI に同梱）、Mountpoint 1.24.0 です。最新版での動作は確認していません。
 
 ## 使う S3 API の確認状況
 

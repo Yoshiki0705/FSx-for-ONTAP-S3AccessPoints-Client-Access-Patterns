@@ -2,7 +2,7 @@
 
 🌐 **言語**: **日本語** | [English](integrations-map.en.md)
 
-> **区分**: 連携先の動作は、AWS と NetApp の文書、ブログ、著者の検証記事の記述です（閲覧日 2026-11-25、日本時間）。実機で確かめたのは、4 つのクライアントツールが S3 Access Points に対して動く範囲だけで、[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)にあります。連携先のサービス側の動作は、このリポジトリでは測っていません。用途の記号（N1〜N8、E1〜E9）と出典の記号（U1〜U14）は、[ユースケース](use-cases.md)の表のものです。
+> **区分**: 連携先の動作は、AWS と NetApp の文書、ブログ、著者の検証記事の記述です（閲覧日 2026-11-25、日本時間）。実機で確かめたのは、4 つのクライアントツールが S3 Access Points に対して動く範囲だけで、[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)と [2026-11-27 の記録](../benchmarks/records/2026-11-27-client-tools-additional.md)にあります。連携先のサービス側の動作は、このリポジトリでは測っていません。用途の記号（N1〜N8、E1〜E9）と出典の記号（U1〜U14）は、[ユースケース](use-cases.md)の表のものです。
 
 Amazon FSx for NetApp ONTAP（以下 FSx for ONTAP）の S3 Access Points は、S3 の API を読む相手に、ボリュームのファイルを見せます。相手が S3 Access Points を直接読むなら、クライアントツールは出てきません。クライアントツールが関わるのは、データを投入する、確認する、バケットとの間で移す、S3 API を使えないアプリへ見せる、という操作の側です。
 
@@ -23,7 +23,7 @@ Amazon FSx for NetApp ONTAP（以下 FSx for ONTAP）の S3 Access Points は、
 | AWS Lambda | AWS サービス | N7、E3: ファイル投入の処理、共有データの読み取り | 公式の想定 | AWS CLI（動作確認） | U6、U5 |
 | Amazon CloudFront | AWS サービス | N6: HLS 動画の配信 | 公式の想定 | なし | U6 |
 | AWS Transfer Family | AWS サービス | N4: 外部との SFTP、FTPS、FTP の受け渡し。前提は ONTAP 9.17.1 以降、エイリアスのみ、リネームと追記は未対応、ネットワーク起点が VPC の Access Point は拒否される（U9。Snowflake も同じ型の制約、U13）。本検証の構成はそのままは使えない | 公式の想定 | なし（相手の SFTP クライアントは Transfer Family の文書の範囲） | U6、U9 |
-| Amazon S3 の汎用バケット | AWS サービス | N5、E4a、E4b: サーバー側コピー（`CopyObject`、`UploadPartCopy`） | 公式の想定。バケット→ボリュームとボリューム→バケットを本検証で測定 | AWS CLI、s5cmd、rclone（ボリューム→バケットは本検証で未測定） | U8、Playbook、記録 |
+| Amazon S3 の汎用バケット | AWS サービス | N5、E4a、E4b: サーバー側コピー（`CopyObject`、`UploadPartCopy`） | 公式の想定。バケット→ボリュームとボリューム→バケットを本検証で測定 | AWS CLI、s5cmd、rclone | U8、Playbook、記録 |
 | S3 Batch Operations | AWS サービス | E4a、E4b: 大量のコピーのジョブ | 公式の想定に加えて、[Playbook の記録](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/a4c8367f9172ee88f0af25731752af63dc2c6225/docs/ja/domains/data-utilization/notes/s3-access-points-server-side-copy-use-cases.md) | なし（本検証では未実行） | Playbook |
 | Dremio Cloud | 外部製品 | E8a: 読み取りと、結果の書き戻し | 公式の想定（NetApp と、ほぼ同じ内容の Dremio 自身のブログ） | なし | U11、U12 |
 | Snowflake | 外部製品 | E8b: 外部テーブル。検証 2026-05、読めた。条件は [use-cases の注 E8-b](use-cases.md) | 公開事例（著者の記事、1 環境） | なし | U13 |

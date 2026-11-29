@@ -21,21 +21,22 @@
 | Repetitions and aggregation | Each operation once. No aggregation |
 | Measurement class | Sample run |
 | Result | The tables below: success or failure, errors, hash match. Server-side copy also records the client's sent and received bytes |
+| rclone configuration | `[ap]`: `type = s3`, `provider = AWS`, `env_auth = true`, `region = ap-northeast-1`, `force_path_style = false`, `no_check_bucket = true` (as written by `stage3-measure.sh`) |
 | Reproduction | The [stage 3 runbook](../stage3-runbook.en.md): `stage3-setup.sh`, `stage3-measure.sh --case <case>`, `stage3-export-evidence.sh`, `stage3-teardown.sh` |
 | Cleanup | All five kinds of created resources (bucket, volume, access point, IAM role and instance profile, EC2) were deleted and read back with describe. See [cleanup results](#cleanup-results) |
 
 ## Control results
 
-In the same run, the same operations also ran on an ordinary S3 general purpose bucket.
+In the same run, the same operations also ran on an S3 general purpose bucket. The general purpose bucket control exists only for these 2026-11-24 checks. The [2026-11-27 record](2026-11-27-client-tools-additional.en.md) has no control column.
 
-| Operation | Ordinary bucket | Access point (alias) | Access point (ARN) |
+| Operation | General purpose bucket | Access point (alias) | Access point (ARN) |
 |---|---|---|---|
 | `aws s3api list-objects-v2` | Succeeded | Succeeded | Succeeded |
 | `put-object` (1 MiB), `head-object`, `get-object` | - | Succeeded. Hash matched. `StorageClass` was `FSX_ONTAP`, encryption `aws:fsx` | - |
 
 ## Results per tool
 
-| Tool | Operation | Ordinary bucket | Access point |
+| Tool | Operation | General purpose bucket | Access point |
 |---|---|---|---|
 | AWS CLI | `aws s3 ls`, `cp` (1 MiB and 64 MiB), `sync`, `rm` (both alias and ARN) | Succeeded | Succeeded. The 64 MiB hash matched. The 64 MiB file was sent as a multipart upload (8 parts) |
 | AWS CLI | `aws s3 cp --no-overwrite` | Succeeded | Failed. `NotImplemented` (A header you provided implies functionality that is not implemented). `--debug` showed `If-None-Match: *` |
@@ -50,15 +51,15 @@ In the same run, the same operations also ran on an ordinary S3 general purpose 
 | Mountpoint for Amazon S3 | Rename | Function not implemented | Function not implemented (the same) |
 | Mountpoint for Amazon S3 | `mkdir` and a write below it | Succeeded | Succeeded |
 
-The Mountpoint debug log showed `ListObjectsV2`, `HeadObject`, `GetObject`, `PutObject`, `CreateMultipartUpload`, `UploadPart`, `CompleteMultipartUpload` and `DeleteObject` against the access point. The mount of the ordinary bucket showed the same kinds of API calls.
+The Mountpoint debug log showed `ListObjectsV2`, `HeadObject`, `GetObject`, `PutObject`, `CreateMultipartUpload`, `UploadPart`, `CompleteMultipartUpload` and `DeleteObject` against the access point. The mount of the general purpose bucket showed the same kinds of API calls.
 
 ## Server-side copy results
 
-A 256 MiB object was copied from the ordinary bucket to the access point alias. Sent and received bytes are the difference on the client's network interface before and after the copy (256 MiB = 268,435,456 bytes).
+A 256 MiB object was copied from the general purpose bucket to the access point alias. Sent and received bytes are the difference on the client's network interface before and after the copy (256 MiB = 268,435,456 bytes).
 
 | Copy method | API issued (from the logs) | Sent and received bytes | Content hash |
 |---|---|---|---|
-| Control: `aws s3api copy-object` | `CopyObject` | 26,740 | Matched |
+| `aws s3api copy-object` | `CopyObject` | 26,740 | Matched |
 | `aws s3 cp` (default) | `HeadObject`, `GetObjectTagging`, `CreateMultipartUpload`, 32 `UploadPartCopy`, `CompleteMultipartUpload` | 236,963 | Matched |
 | `aws s3 cp --copy-props none` | `HeadObject`, `CreateMultipartUpload`, 32 `UploadPartCopy`, `CompleteMultipartUpload` | 232,721 | Matched |
 | `s5cmd cp` | No API names in the log | 27,340 | Matched |
@@ -66,7 +67,7 @@ A 256 MiB object was copied from the ordinary bucket to the access point alias. 
 | `rclone copyto --s3-storage-class FSX_ONTAP` | `CopyObject` (`X-Amz-Storage-Class: FSX_ONTAP`) | 66,991 | Matched |
 | Reference: download with `aws s3 cp` and upload from standard input | Download and upload | 551,933,428 | Matched |
 
-Where the sent and received bytes are below 1 MB, the data did not pass through the client. The download-and-upload reference was about twice the object size. The s5cmd log shows no API names, so s5cmd was judged by bytes and hash only. CloudTrail data events were not used.
+Where the sent and received bytes were below 0.1% of the object size, I judged that the data did not pass through the client's network (at most 236,963 bytes for 256 MiB, and at most 3,358,458 bytes for 6 GiB, the latter in the [additional checks record](2026-11-27-client-tools-additional.en.md)). The 0.1% threshold is my own criterion. It is an inference from the difference on the client's network interface, and I did not observe what happens inside AWS. For 6 GiB I did not measure a reference that overlaps download and upload. The download-and-upload reference was about twice the object size. The s5cmd log shows no API names, so s5cmd was judged by bytes and hash only. CloudTrail data events were not used.
 
 ## Cleanup results
 

@@ -2,7 +2,7 @@
 
 🌐 **言語**: **日本語** | [English](README.en.md)
 
-> **確認水準**: 版と S3 バックエンドの記載は公式文書で確認（`D`、2026-11-24）。FSx for ONTAP のアクセスポイントに対する動作は未実測（`C`）です。 実測（2026-11-24）: `force_path_style = false` でエイリアスに届き、`lsf`、`copyto`、取得、`delete` が通った。`check` はハッシュを照合できなかった。バケットからアクセスポイントへのサーバー側コピーは、既定ではコピー元の `STANDARD` を送って `InvalidStorageClass` で失敗し、`--s3-storage-class FSX_ONTAP` で成功した。
+> **確認水準**: 版と S3 バックエンドの記載は公式文書で確認（`D`、2026-11-24）。FSx for ONTAP のアクセスポイントに対する動作は、次の実測（2026-11-24）のとおりです。`C` のまま残るのは、アクセスポイントでの `--checksum` による比較と、`1 hashes could not be checked` が何を指すかです。 `force_path_style = false` でエイリアスに届き、`lsf`、`copyto`、取得、`delete` が通った。`check` はハッシュを照合できなかった。バケットからアクセスポイントへのサーバー側コピーは、既定ではコピー元の `STANDARD` を送って `InvalidStorageClass` で失敗し、`--s3-storage-class FSX_ONTAP` で成功した。
 
 ## 概要と対象の利用場面
 

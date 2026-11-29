@@ -2,7 +2,7 @@
 
 🌐 **Language**: [日本語](mountpoint-vs-s3-access-points.md) | **English**
 
-> **Level**: The tables record what the official documents said when I read them on 2026-11-24. Source IDs are in the source list of the [tool fact check](tool-facts.en.md). Mountpoint for Amazon S3 has not yet been run against an FSx for ONTAP access point on a real file system. `C` means the documents are silent and nothing has been measured.
+> **Level**: The tables record what the official documents said when I read them on 2026-11-24. Source IDs are in the source list of the [tool fact check](tool-facts.en.md). The result of running it on a real file system is in the last section. `C` means the documents are silent and nothing has been measured.
 
 There are three ways to reach FSx for ONTAP data. This page lines up the constraints of the three paths on the same axes and gives pointers for choosing. Each path suits some situations and not others, and nothing here ranks them.
 

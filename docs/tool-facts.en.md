@@ -2,7 +2,7 @@
 
 🌐 **Language**: [日本語](tool-facts.md) | **English**
 
-> **Date and levels**: The check date is 2026-11-24 (Japan time). `D` in a table means I opened the official documentation or the official repository document and read that range. `C` means the documents are silent and nothing has been measured. No item here was confirmed on a real file system.
+> **Date and levels**: The check date is 2026-11-24 (Japan time). `D` in a table means I opened the official documentation or the official repository document and read that range. `C` means the documents are silent and nothing has been measured. The items checked on a real file system on 2026-11-24 and 2026-11-27 are in the records ([2026-11-24](../benchmarks/records/2026-11-24-client-tools-stage3.en.md), [2026-11-27](../benchmarks/records/2026-11-27-client-tools-additional.en.md)).
 
 This page records what the official documents say about four tools (AWS CLI, s5cmd, rclone, Mountpoint for Amazon S3): the current version, the S3 APIs they use, and how to point them at S3 Access Points. The S3 operations that S3 Access Points support, and their limits, are in the [matrix cross-check](compatibility-matrix.en.md#s3-operations-used-by-the-tools-and-the-compatibility-list) and in the Playbook constraints note. They are not copied here.
 
@@ -20,6 +20,8 @@ This page records what the official documents say about four tools (AWS CLI, s5c
 | s5cmd | v2.3.0 (released 2024-12-16, the latest GitHub shows) | `s5cmd cp`, `ls`, `sync`, `rm` | The README is silent (`C`). The README says a custom `--endpoint-url` falls back to path-style (`D`). S3 Access Points accept only virtual-hosted-style requests (`D`, S2), so whether an alias works together with `--endpoint-url` is unconfirmed | S2, S9, S10 |
 | rclone | v1.76.0 (2026-11-06) | `rclone copy`, `ls`, `sync`, `mount` | The documents are silent (`C`). The default of `force_path_style` is `true` (`D`) and S3 Access Points accept only virtual-hosted-style requests (`D`, S2), so whether it must be set to `false` is unconfirmed | S2, S11, S12 |
 | Mountpoint for Amazon S3 | 1.25.0 (2026-11-12) | `mount-s3 <bucket or access point> <mount point>` | Access points of S3 general purpose buckets and directory buckets can be given by ARN or alias (`D`). Whether an FSx for ONTAP access point can be given is not stated (`C`) | S13, S15, S16 |
+
+The versions used in stage 3 were AWS CLI 2.38.0 (bundled with the AMI) and Mountpoint 1.24.0. I have not checked behavior on the latest versions.
 
 ## What is confirmed about the S3 APIs each tool uses
 

@@ -58,6 +58,8 @@ benchmarks/scripts/stage3-teardown.sh --execute
 | mountpoint | 通常のバケットのマウントで同じ操作 | エイリアスと ARN でマウントできるか。新規書き込み、上書き、リネーム、追記、`mkdir`、削除の結果と、`--allow-overwrite`、`--allow-delete` を付けたときの違い。NFS 経路（任意）との違い | `probe-mp-*.log`、`mp-*-logs/` |
 | server-side-copy | `aws s3api copy-object` の直接実行 | 各ツールの送受信バイト数、`--debug` と `--dump headers` の API 名、コピー後のハッシュ。取得とアップロードを重ねた参照との差 | `nic.tsv`、`probe-ssc-*.log`、`hashes.tsv` |
 
+2026-11-27 の確認（ボリュームからバケットへのコピー、6 GiB、NFS との併用、アクセスポイントの作り分け、未完了のパート）は、このスクリプトに含まれません。コマンドは[追加確認の記録](records/2026-11-27-client-tools-additional.md)にあります。
+
 ## 後片付けの台本と証跡の退避
 
 撤去で消えるもの（バケットの中身、使い捨てボリューム上のファイル、クライアント上のログ）は、撤去の前に退避します。

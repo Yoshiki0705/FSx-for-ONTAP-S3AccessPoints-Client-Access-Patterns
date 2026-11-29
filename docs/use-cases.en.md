@@ -2,7 +2,7 @@
 
 🌐 **Language**: [日本語](use-cases.md) | **English**
 
-> **Classification**: The use cases on this page are expectations collected from public documents and articles. Sources were read on 2026-11-25 (Japan time). What was run on real hardware is limited to the range in which four client tools (AWS CLI, s5cmd, rclone, Mountpoint for Amazon S3) work against S3 Access Points, recorded in the [2026-11-24 record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md). Performance, cost, and operational checks of the use cases themselves are not included.
+> **Classification**: The use cases on this page are expectations collected from public documents and articles. Sources were read on 2026-11-25 (Japan time). What was run on real hardware is limited to the range in which four client tools (AWS CLI, s5cmd, rclone, Mountpoint for Amazon S3) work against S3 Access Points, recorded in the [2026-11-24 record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) and the [2026-11-27 record](../benchmarks/records/2026-11-27-client-tools-additional.en.md). Performance, cost, and operational checks of the use cases themselves are not included.
 
 When S3 Access Points are attached to an Amazon FSx for NetApp ONTAP (FSx for ONTAP below) volume, files placed over NFS or SMB can be read and written through the S3 API. This page sorts how that is used from three sides: how S3 is used on on-premises ONTAP, the use cases of people starting with FSx for ONTAP, and the use cases of people already running it. Which use case involves which client tool is shown in the [integration map](integrations-map.en.md).
 
