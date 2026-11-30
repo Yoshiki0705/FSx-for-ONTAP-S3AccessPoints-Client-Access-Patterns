@@ -51,7 +51,7 @@ The second column is what the AWS compatibility list ([Access point compatibilit
 
 > **How to read the cross-check**: If a tool issues an operation that the AWS list marks as not supported, that operation should fail. For example, the documents do not say how `aws s3 cp --no-overwrite` prevents an overwrite, and it can fail if it uses a conditional write. Stage 3 checks, tool by tool, whether the rows that the AWS list marks as not supported are issued.
 
-> **Cells filled by measurement**: An `M` cell means the tool's debug log showed it issuing that operation ([2026-11-24 record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md)). s5cmd stays `C` because its log shows no API names. AWS CLI sent `If-None-Match` with `aws s3 cp --no-overwrite`, and the access point returned `NotImplemented`.
+> **Cells filled by measurement**: An `M` cell means the tool's debug log showed it issuing that operation ([2026-11-24 record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md)). s5cmd stays `C` because its log shows no API names. Only the 6 GiB copy was confirmed as `CopyObject` from CloudTrail ([2026-11-30 record](../benchmarks/records/2026-11-30-client-tools-followup.en.md#s5cmd-copy-from-a-bucket-to-an-access-point-6-gib)). AWS CLI sent `If-None-Match` with `aws s3 cp --no-overwrite`, and the access point returned `NotImplemented`.
 
 ## Update procedure
 

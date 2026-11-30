@@ -2,7 +2,7 @@
 
 🌐 **Language**: [日本語](README.md) | **English**
 
-> **Confirmation level**: The version and the S3 backend statements are confirmed from the official documents (`D`, 2026-11-24). Behavior against an FSx for ONTAP access point is as measured below (2026-11-24). Two items stay `C`: a `--checksum` comparison on an access point, and what `1 hashes could not be checked` refers to. Measured (2026-11-24): With `force_path_style = false` it reached the alias; `lsf`, `copyto`, download and `delete` worked. `check` could not compare hashes. A server-side copy from a bucket to the access point failed by default with `InvalidStorageClass` (it sent the source's `STANDARD`) and succeeded with `--s3-storage-class FSX_ONTAP`.
+> **Confirmation level**: The version and the S3 backend statements are confirmed from the official documents (`D`, 2026-11-24). Behavior against an FSx for ONTAP access point is as measured below (2026-11-24). One item stays `C`: a `--checksum` comparison on an access point. Measured (2026-11-24): With `force_path_style = false` it reached the alias; `lsf`, `copyto`, download and `delete` worked. `check` could not compare hashes. In the 2026-11-30 follow-up (a different file system, once each), `1 hashes could not be checked` turned out to count a pair whose hash is empty, because the ETag is not an MD5 and there is no `md5chksum` (`0 differences` does not show equal content; [2026-11-30 record](../../../benchmarks/records/2026-11-30-client-tools-followup.en.md)). `lsf` and `copyto` also worked with `force_path_style = true`. A server-side copy from a bucket to the access point failed by default with `InvalidStorageClass` (it sent the source's `STANDARD`) and succeeded with `--s3-storage-class FSX_ONTAP`.
 
 ## Overview and target use cases
 
@@ -18,7 +18,7 @@ rclone keeps the modification time in `X-Amz-Meta-Mtime`, and reading it needs a
 
 ## Setup steps
 
-The rclone documents do not say how to specify an access point ARN or alias (`C`). S3 Access Points accept only virtual-hosted-style requests ([Referencing access points](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/referencing-access-points-for-fsxn.html)). The default of rclone's `force_path_style` is `true`, so stage 3 tries a configuration with it set to `false`.
+The rclone documents do not say how to specify an access point ARN or alias (`C`). S3 Access Points accept only virtual-hosted-style requests ([Referencing access points](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/referencing-access-points-for-fsxn.html)). The default of rclone's `force_path_style` is `true`, so stage 3 tried a configuration with it set to `false`. `lsf` and `copyto` also reached the alias with `true` ([2026-11-30 record](../../../benchmarks/records/2026-11-30-client-tools-followup.en.md#behavior-with-force_path_style--true), once each).
 
 ```ini
 [ap]
@@ -40,7 +40,7 @@ Run them in the rclone section of the [stage 3 runbook](../../../benchmarks/stag
 
 - The constraints on the access point side are in the Playbook.
 - Server-side copy happens only when the source and destination use the same remote. The default of `--s3-copy-cutoff` is 4.656 GiB and the maximum is 5 GiB.
-- A comparison with `--checksum` assumes the MD5 can be read from the ETag. The result against an FSx for ONTAP access point is unconfirmed (`C`).
+- A comparison with `--checksum` assumes the MD5 can be read from the ETag. The result against an FSx for ONTAP access point is unconfirmed (`C`). The ETag of an object uploaded as a single part was `<hex>-1`, not an MD5.
 
 ## How to choose
 
@@ -61,4 +61,4 @@ A configuration file remains on the client. The configuration created in stage 3
 | Current version (v1.76.0) | `D` | [rclone releases](https://github.com/rclone/rclone/releases), 2026-11-24 |
 | S3 backend options | `D` | [rclone S3 documentation](https://rclone.org/s3/), 2026-11-24 |
 | Setup steps | `C` | - |
-| Verification steps | `M` | [2026-11-24 record](../../../benchmarks/records/2026-11-24-client-tools-stage3.en.md) |
+| Verification steps | `M` | [2026-11-24 record](../../../benchmarks/records/2026-11-24-client-tools-stage3.en.md), [2026-11-30 record](../../../benchmarks/records/2026-11-30-client-tools-followup.en.md) |

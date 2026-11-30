@@ -43,7 +43,7 @@
 | s5cmd | `cp`（1 MiB と 64 MiB）、取得、`rm`（ワイルドカード） | 成功 | 成功。64 MiB はハッシュ一致。`--endpoint-url` なしでエイリアスを受け付けた |
 | s5cmd | 空のプレフィックスの `ls` | 終了コード 1（no object found） | 終了コード 1（同じ） |
 | rclone | `lsf`、`copyto`、取得、`delete`（`force_path_style = false`） | 成功 | 成功。64 MiB はハッシュ一致（単一の `PutObject`） |
-| rclone | `check` | 1 matching files | 0 differences。ただし 1 hashes could not be checked |
+| rclone | `check` | 1 matching files | 0 differences。ただし 1 hashes could not be checked（意味は [2026-11-30 の記録](2026-11-30-client-tools-followup.md#rclone-の-check-の結果)） |
 | Mountpoint for Amazon S3 | エイリアスでのマウント、ARN でのマウント | 成功 | 成功 |
 | Mountpoint for Amazon S3 | 既定のフラグ: 新規書き込み、読み出し | 成功 | 成功 |
 | Mountpoint for Amazon S3 | 既定のフラグ: 上書き、追記、削除 | Operation not permitted | Operation not permitted（同じ） |
@@ -67,7 +67,7 @@ Mountpoint のデバッグログには、アクセスポイントに対して `L
 | `rclone copyto --s3-storage-class FSX_ONTAP` | `CopyObject`（`X-Amz-Storage-Class: FSX_ONTAP`） | 66,991 | 一致 |
 | 参照: `aws s3 cp` で取得して標準入力からアップロード | 取得とアップロード | 551,933,428 | 一致 |
 
-送受信バイト数がオブジェクトの大きさの 0.1% 未満のものは、データがクライアントのネットワークを通っていないと判断しました（256 MiB は最大 236,963 バイト、6 GiB は最大 3,358,458 バイト。後者は[追加確認の記録](2026-11-27-client-tools-additional.md)）。0.1% は著者が置いた基準で、クライアントのネットワークインターフェイスの差から導いた推論です。AWS 内の動きは観測していません。6 GiB では、取得とアップロードを重ねる参照は測っていません。取得とアップロードの参照は、オブジェクトの大きさの約 2 倍でした。s5cmd はログに API 名が出ないため、バイト数とハッシュだけで判定しました。CloudTrail のデータイベントは使っていません。
+送受信バイト数がオブジェクトの大きさの 0.1% 未満のものは、データがクライアントのネットワークを通っていないと判断しました（256 MiB は最大 236,963 バイト、6 GiB は最大 3,358,458 バイト。後者は[追加確認の記録](2026-11-27-client-tools-additional.md)）。0.1% は著者が置いた基準で、クライアントのネットワークインターフェイスの差から導いた推論です。AWS 内の動きは観測していません。取得とアップロードの参照は、256 MiB ではオブジェクトの大きさの約 2 倍でした。6 GiB の参照は [2026-11-30 の記録](2026-11-30-client-tools-followup.md#6-gib-の取得とアップロードを重ねる参照)にあります（約 2.06 倍）。s5cmd はログに API 名が出ないため、この記録ではバイト数とハッシュだけで判定しました。CloudTrail のデータイベントは使っていません。6 GiB の s5cmd が `CopyObject` を発行したことは、[2026-11-30 の記録](2026-11-30-client-tools-followup.md#s5cmd-のバケットからアクセスポイントへのコピー6-gib)で CloudTrail から確かめました。
 
 ## 後片付けの結果
 

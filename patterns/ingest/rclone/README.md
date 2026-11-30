@@ -2,7 +2,7 @@
 
 🌐 **言語**: **日本語** | [English](README.en.md)
 
-> **確認水準**: 版と S3 バックエンドの記載は公式文書で確認（`D`、2026-11-24）。FSx for ONTAP のアクセスポイントに対する動作は、次の実測（2026-11-24）のとおりです。`C` のまま残るのは、アクセスポイントでの `--checksum` による比較と、`1 hashes could not be checked` が何を指すかです。 `force_path_style = false` でエイリアスに届き、`lsf`、`copyto`、取得、`delete` が通った。`check` はハッシュを照合できなかった。バケットからアクセスポイントへのサーバー側コピーは、既定ではコピー元の `STANDARD` を送って `InvalidStorageClass` で失敗し、`--s3-storage-class FSX_ONTAP` で成功した。
+> **確認水準**: 版と S3 バックエンドの記載は公式文書で確認（`D`、2026-11-24）。FSx for ONTAP のアクセスポイントに対する動作は、次の実測（2026-11-24）のとおりです。`C` のまま残るのは、アクセスポイントでの `--checksum` による比較です。`force_path_style = false` でエイリアスに届き、`lsf`、`copyto`、取得、`delete` が通った。`check` はハッシュを照合できなかった。2026-11-30 の追跡確認（別のファイルシステム、各 1 回）では、`1 hashes could not be checked` は、ETag が MD5 でなく `md5chksum` もないために、ハッシュが空の組を数えた値だと確かめた（`0 differences` は中身の一致を示さない）。`force_path_style = true` でも `lsf` と `copyto` が通った（[2026-11-30 の記録](../../../benchmarks/records/2026-11-30-client-tools-followup.md)）。バケットからアクセスポイントへのサーバー側コピーは、既定ではコピー元の `STANDARD` を送って `InvalidStorageClass` で失敗し、`--s3-storage-class FSX_ONTAP` で成功した。
 
 ## 概要と対象の利用場面
 
@@ -18,7 +18,7 @@ rclone は更新日時を `X-Amz-Meta-Mtime` に持ち、読むのに追加の `
 
 ## 設定手順
 
-アクセスポイントの ARN またはエイリアスの指定方法は、rclone の文書に記載がありません（`C`）。S3 Access Points は仮想ホスト形式だけを受け付けます（[Referencing access points](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/referencing-access-points-for-fsxn.html)）。rclone の `force_path_style` の既定は `true` なので、`false` にした設定を段階 3 で試します。
+アクセスポイントの ARN またはエイリアスの指定方法は、rclone の文書に記載がありません（`C`）。S3 Access Points は仮想ホスト形式だけを受け付けます（[Referencing access points](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/referencing-access-points-for-fsxn.html)）。rclone の `force_path_style` の既定は `true` なので、`false` にした設定を段階 3 で試しました。`true` でも、`lsf` と `copyto` はエイリアスに届きました（[2026-11-30 の記録](../../../benchmarks/records/2026-11-30-client-tools-followup.md#force_path_style--true-での動作)、各 1 回）。
 
 ```ini
 [ap]
@@ -40,7 +40,7 @@ no_check_bucket = true
 
 - アクセスポイント側の制約は Playbook にあります。
 - サーバー側コピーは、コピー元とコピー先で同じリモートを使うときだけです。`--s3-copy-cutoff` の既定は 4.656 GiB、最大は 5 GiB です。
-- `--checksum` による比較は、MD5 を ETag から読む前提です。FSx for ONTAP のアクセスポイントでの結果は未確認です（`C`）。
+- `--checksum` による比較は、MD5 を ETag から読む前提です。FSx for ONTAP のアクセスポイントでの結果は未確認です（`C`）。単一パートでアップロードしたオブジェクトの ETag は `<16 進>-1` で、MD5 ではありませんでした。
 
 ## 選び方
 
@@ -61,4 +61,4 @@ no_check_bucket = true
 | 現行版（v1.76.0） | `D` | [rclone リリース](https://github.com/rclone/rclone/releases)、2026-11-24 |
 | S3 バックエンドの設定項目 | `D` | [rclone の S3 ドキュメント](https://rclone.org/s3/)、2026-11-24 |
 | 設定手順 | `C` | - |
-| 確認手順 | `M` | [2026-11-24 の記録](../../../benchmarks/records/2026-11-24-client-tools-stage3.md) |
+| 確認手順 | `M` | [2026-11-24 の記録](../../../benchmarks/records/2026-11-24-client-tools-stage3.md)、[2026-11-30 の記録](../../../benchmarks/records/2026-11-30-client-tools-followup.md) |
