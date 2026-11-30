@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added the 2026-11-30 follow-up record (ja/en): the s5cmd API for a 6 GiB copy from CloudTrail, what rclone `check` reports for a hash-less pair, `force_path_style = true`, the 6 GiB download-and-upload reference, and space usage of an incomplete multipart upload. Updated the pages that had left these open.
 - Added the 2026-11-27 additional checks record (ja/en): server-side copy from volume to bucket, copies over 5 GiB, use alongside NFS, and splitting access points. Removed the process notes and open-item lists from the records, runbook, and docs.
 
 - Initial scaffold: repository layout, gates (pins, naming, public safety, ja/en parity, matrix, make targets), CI, templates, and candidate-only pattern stubs.

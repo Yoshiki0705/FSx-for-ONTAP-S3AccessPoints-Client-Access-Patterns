@@ -43,7 +43,7 @@ In the same run, the same operations also ran on an S3 general purpose bucket. T
 | s5cmd | `cp` (1 MiB and 64 MiB), download, `rm` (wildcard) | Succeeded | Succeeded. The 64 MiB hash matched. The alias was accepted without `--endpoint-url` |
 | s5cmd | `ls` of an empty prefix | Exit code 1 (no object found) | Exit code 1 (the same) |
 | rclone | `lsf`, `copyto`, download, `delete` (`force_path_style = false`) | Succeeded | Succeeded. The 64 MiB hash matched (a single `PutObject`) |
-| rclone | `check` | 1 matching files | 0 differences, but 1 hashes could not be checked |
+| rclone | `check` | 1 matching files | 0 differences, but 1 hashes could not be checked (what it means: [2026-11-30 record](2026-11-30-client-tools-followup.en.md#rclone-check-result)) |
 | Mountpoint for Amazon S3 | Mount by alias, mount by ARN | Succeeded | Succeeded |
 | Mountpoint for Amazon S3 | Default flags: new write, read | Succeeded | Succeeded |
 | Mountpoint for Amazon S3 | Default flags: overwrite, append, delete | Operation not permitted | Operation not permitted (the same) |
@@ -67,7 +67,7 @@ A 256 MiB object was copied from the general purpose bucket to the access point 
 | `rclone copyto --s3-storage-class FSX_ONTAP` | `CopyObject` (`X-Amz-Storage-Class: FSX_ONTAP`) | 66,991 | Matched |
 | Reference: download with `aws s3 cp` and upload from standard input | Download and upload | 551,933,428 | Matched |
 
-Where the sent and received bytes were below 0.1% of the object size, I judged that the data did not pass through the client's network (at most 236,963 bytes for 256 MiB, and at most 3,358,458 bytes for 6 GiB, the latter in the [additional checks record](2026-11-27-client-tools-additional.en.md)). The 0.1% threshold is my own criterion. It is an inference from the difference on the client's network interface, and I did not observe what happens inside AWS. For 6 GiB I did not measure a reference that overlaps download and upload. The download-and-upload reference was about twice the object size. The s5cmd log shows no API names, so s5cmd was judged by bytes and hash only. CloudTrail data events were not used.
+Where the sent and received bytes were below 0.1% of the object size, I judged that the data did not pass through the client's network (at most 236,963 bytes for 256 MiB, and at most 3,358,458 bytes for 6 GiB, the latter in the [additional checks record](2026-11-27-client-tools-additional.en.md)). The 0.1% threshold is my own criterion. It is an inference from the difference on the client's network interface, and I did not observe what happens inside AWS. The download-and-upload reference was about twice the object size for 256 MiB. The 6 GiB reference is in the [2026-11-30 record](2026-11-30-client-tools-followup.en.md#reference-that-overlaps-download-and-upload-for-6-gib) (about 2.06 times). The s5cmd log shows no API names, so this record judged s5cmd by bytes and hash only. CloudTrail data events were not used here. That the 6 GiB s5cmd copy issued `CopyObject` was confirmed from CloudTrail in the [2026-11-30 record](2026-11-30-client-tools-followup.en.md#s5cmd-copy-from-a-bucket-to-an-access-point-6-gib).
 
 ## Cleanup results
 

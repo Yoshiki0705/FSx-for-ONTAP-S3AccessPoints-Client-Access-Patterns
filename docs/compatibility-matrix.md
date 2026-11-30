@@ -51,7 +51,7 @@
 
 > **照合の読み方**: 「AWS の対応表」が未対応の操作をツールが発行すると、その操作は失敗するはずです。たとえば `aws s3 cp --no-overwrite` がどの方式で上書きを防ぐかは文書に書かれておらず、条件付き書き込みを使うなら失敗しえます。段階 3 で、対応表が未対応とする行を発行するかをツールごとに確かめます。
 
-> **実測で埋めたセル**: `M` のセルは、そのツールがその操作を発行したことを、ツールのデバッグログで確かめたものです（[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)）。s5cmd はログに API 名が出ないため `C` のままです。AWS CLI は `aws s3 cp --no-overwrite` で `If-None-Match` を送り、アクセスポイントは `NotImplemented` を返しました。
+> **実測で埋めたセル**: `M` のセルは、そのツールがその操作を発行したことを、ツールのデバッグログで確かめたものです（[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)）。s5cmd はログに API 名が出ないため `C` のままです。6 GiB のコピーだけは、CloudTrail で `CopyObject` と確かめました（[2026-11-30 の記録](../benchmarks/records/2026-11-30-client-tools-followup.md#s5cmd-のバケットからアクセスポイントへのコピー6-gib)）。AWS CLI は `aws s3 cp --no-overwrite` で `If-None-Match` を送り、アクセスポイントは `NotImplemented` を返しました。
 
 ## 更新の手順
 
