@@ -14,10 +14,11 @@ FSx for ONTAP の S3 Access Points をクライアントツールから使うと
 | パターン、チェックリスト、記録の雛形の使い方 | [docs/agent/templates-howto.md](docs/agent/templates-howto.md) |
 | Playbook に見つけた不足を伝える | [docs/agent/playbook-feedback-flow.md](docs/agent/playbook-feedback-flow.md) |
 | 参照の固定（Playbook のコミット、Serverless-Patterns のタグ）の更新 | [docs/reference-pins.md](docs/reference-pins.md) |
+| 他のリポジトリで確認済みの結果、未確認と書く前の検索 | [docs/other-results.md](docs/other-results.md) |
 | 言語の追加 | [docs/adding-a-language.md](docs/adding-a-language.md) |
 | 実機ベンチマーク | [benchmarks/README.md](benchmarks/README.md) |
-| ベンダーの「できない」を書く、仕様を引く | [Playbook の証拠の方針](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/a4c8367f9172ee88f0af25731752af63dc2c6225/docs/ja/evidence-policy.md)、[Playbook の技術主張の書き方](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/a4c8367f9172ee88f0af25731752af63dc2c6225/docs/agent/domain-knowledge.md) |
-| Playbook 全体の規約（命名、中立性、公開安全） | [Playbook の AGENTS.md](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/a4c8367f9172ee88f0af25731752af63dc2c6225/AGENTS.md) |
+| ベンダーの「できない」を書く、仕様を引く | [Playbook の証拠の方針](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/37146bade70b8187e1b93b25557a3765e258e720/docs/ja/evidence-policy.md)、[Playbook の技術主張の書き方](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/37146bade70b8187e1b93b25557a3765e258e720/docs/agent/domain-knowledge.md) |
+| Playbook 全体の規約（命名、中立性、公開安全） | [Playbook の AGENTS.md](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/37146bade70b8187e1b93b25557a3765e258e720/AGENTS.md) |
 
 命名、ベンダー中立性、公開安全の規約の本体は Playbook 側にあり、ここには写しません。このリポジトリでの機械検査は `scripts/check_naming.py` と `scripts/check_public_safety.py` です。
 
@@ -27,6 +28,7 @@ FSx for ONTAP の S3 Access Points をクライアントツールから使うと
 2. `candidate` のセルと記述に数値を書かない。ツールの版、上限、対応状況は、公式ドキュメントで確認できるまで記憶から書かない。
 3. 商用ツールの操作は、利用者の承認なしに実行しない。手動チェックリストは利用者が手元で記入する。
 4. 実機ベンチマークは、費用の見込みと後片付けの手順を示して承認を得てから実行する。CI では実行しない。
+5. 「実施していない」「測っていない」「確認していない」と書く前に、`make spoke-search Q='"語" "語"'` で Playbook と他の Spoke の記録を探す（`origin/main` の内容を読む。作業コピーは読まない）。記録があれば [docs/other-results.md](docs/other-results.md) に載せ、本文はそこへリンクする。見つからなかった項目も、同じページの表に検索日つきで載せる。
 
 不可逆または公開に関わる操作（リポジトリの作成、リモートの追加、push、Playbook や Serverless-Patterns への Issue や PR の提出）は、利用者の承認を得てから行います。
 

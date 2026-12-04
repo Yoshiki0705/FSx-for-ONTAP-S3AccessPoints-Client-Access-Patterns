@@ -17,6 +17,7 @@ Amazon FSx for NetApp ONTAP（以下 FSx for ONTAP）の S3 Access Points を、
 | どんな場面で使われるか（オンプレミスの ONTAP、新規と既存の FSx for ONTAP の利用者） | [docs/use-cases.md](docs/use-cases.md) |
 | どの AWS サービスや製品とつながり、どのクライアントツールが関わるか | [docs/integrations-map.md](docs/integrations-map.md) |
 | ツールごとの確認状況 | [docs/compatibility-matrix.md](docs/compatibility-matrix.md) |
+| 他のリポジトリで確認済みの結果（SMB、50 GiB、Lambda、Athena など） | [docs/other-results.md](docs/other-results.md) |
 | 用途と要件からの選び方 | [docs/how-to-choose.md](docs/how-to-choose.md) |
 | バケットとボリュームの間のサーバー側コピー | [docs/server-side-copy.md](docs/server-side-copy.md) |
 
@@ -36,7 +37,7 @@ S3 Access Points の仕様、上限、選定に影響する FSx for ONTAP のコ
 
 ## 参照の固定
 
-Playbook へのリンクはコミット SHA に、Serverless-Patterns へのリンクはリリースタグに固定しています。値は [docs/reference-pins.md](docs/reference-pins.md) だけに書き、`make drift` が全リンクと照合します。仕様や上限を知りたいときは、まず Playbook の [S3 Access Points の制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/a4c8367f9172ee88f0af25731752af63dc2c6225/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) を読んでください。
+Playbook へのリンクはコミット SHA に、Serverless-Patterns へのリンクはリリースタグに固定しています。値は [docs/reference-pins.md](docs/reference-pins.md) だけに書き、`make drift` が全リンクと照合します。仕様や上限を知りたいときは、まず Playbook の [S3 Access Points の制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/37146bade70b8187e1b93b25557a3765e258e720/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) を読んでください。
 
 ## 対象ツール
 

@@ -9,13 +9,13 @@
 
 ## 固定している値
 
-Playbook pinned commit: `a4c8367f9172ee88f0af25731752af63dc2c6225`
+Playbook pinned commit: `37146bade70b8187e1b93b25557a3765e258e720`
 Serverless-Patterns pinned tag: `v10.0.0-portal-line-icons-and-deps`
 Serverless-Patterns pinned commit: `7fe6ee62366aff0e7b944bc8eb719f872c95b477`
 
 | 項目 | 値 |
 |---|---|
-| Playbook の固定コミットの確認日 | 2026-11-25（日本時間）。`git ls-remote` で `main` の先頭と一致することを確認 |
+| Playbook の固定コミットの確認日 | 2026-12-04（日本時間）。`git ls-remote` で `main` の先頭と一致することを確認 |
 | Serverless-Patterns のタグの作成日 | 2026-11-11（`git tag --sort=-creatordate` で確認） |
 | Serverless-Patterns の固定を確認した日 | 2026-11-21（日本時間） |
 | 比較方法 | 文字列の一致のみ。版の大小では比較しない |
@@ -47,6 +47,7 @@ Issue の起票用リンク（`issues/new?template=...`）は文書ではない�
 | 2026-11-22 | Playbook | `038fef7fb6ad` | 初回の固定。比較対象の旧コミットなし。参照元の定義を Playbook 起点の 3 層へ変更した |
 | 2026-11-25 | Playbook | `a4c8367f9172` | `038fef7fb6ad` から更新。参照している 4 文書（`AGENTS.md`、`docs/agent/domain-knowledge.md`、制約ノート、`docs/ja/evidence-policy.md`）の差分を読んだ。移動・削除なし。リンクしている制約ノートの見出しは 1 つ変わり（対応表の節）、同一 Access Point 内に限ったコピーの節がバケットとの間のサーバー側コピーの節に置き換わった。リンク先のアンカー（`パターンごと成立しない-4-つの不在`）は存続。サイズ上限・ボリューム数上限の値に変更なし。互換性マトリクスの行を `stale` にする変更なし |
 
+| 2026-12-04 | Playbook | `37146bade70b` | `a4c8367f9172` から更新。参照している文書の差分を読んだ。移動・削除なし。リンクしている制約ノートは、文言の整理とコピーの節の補足だけで、サイズ上限・ボリューム数上限の値に変更なし。互換性マトリクスの行を `stale` にする変更なし。新たに参照する Playbook のノートは、SMB の測定（`s3-access-points-write-read-over-nfs-versions.md`）と、アップロードのサイズ境界を含む制約ノートの節 |
 ## English summary
 
 This file is the only place that records the pins. The repository is one Spoke under the Playbook. Playbook links must use `blob/<pinned commit SHA>/` because the Playbook publishes no release tags. Serverless-Patterns links, a sibling Spoke, must use `blob/<pinned release tag>/`. `blob/main/` is never allowed. The matrix column "Pinned Playbook commit" holds the first 12 hex digits of the Playbook SHA. When a pin moves, follow the steps above: read the diff of the referenced documents, fix moved links, mark affected matrix rows `stale`, update the values in one commit, run `make drift` and `make drift-pins`, and add a history row.
