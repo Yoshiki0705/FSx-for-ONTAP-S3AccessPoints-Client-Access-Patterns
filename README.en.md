@@ -17,6 +17,7 @@ Figure 1: How the client tools, S3 Access Points, the volume, the bucket, and th
 | Where this is used (on-premises ONTAP, new and existing FSx for ONTAP users) | [docs/use-cases.en.md](docs/use-cases.en.md) |
 | Which AWS services and products connect, and which client tools are involved | [docs/integrations-map.en.md](docs/integrations-map.en.md) |
 | Confirmation status per tool | [docs/compatibility-matrix.en.md](docs/compatibility-matrix.en.md) |
+| Results confirmed in other repositories (SMB, 50 GiB, Lambda, Athena and more) | [docs/other-results.en.md](docs/other-results.en.md) |
 | How to choose from use case and requirements | [docs/how-to-choose.en.md](docs/how-to-choose.en.md) |
 | Server-side copy between a bucket and a volume | [docs/server-side-copy.en.md](docs/server-side-copy.en.md) |
 
@@ -36,7 +37,7 @@ The relationship among the three repositories is shown in [docs/spoke-relations.
 
 ## Pinned references
 
-Links to the Playbook are pinned to a commit SHA, and links to Serverless-Patterns are pinned to a release tag. The values are written only in [docs/reference-pins.md](docs/reference-pins.md), and `make drift` checks every link against them. For specifications and limits, start with the Playbook [note on S3 Access Points constraints](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/a4c8367f9172ee88f0af25731752af63dc2c6225/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) (Japanese).
+Links to the Playbook are pinned to a commit SHA, and links to Serverless-Patterns are pinned to a release tag. The values are written only in [docs/reference-pins.md](docs/reference-pins.md), and `make drift` checks every link against them. For specifications and limits, start with the Playbook [note on S3 Access Points constraints](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/37146bade70b8187e1b93b25557a3765e258e720/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) (Japanese).
 
 ## Target tools
 

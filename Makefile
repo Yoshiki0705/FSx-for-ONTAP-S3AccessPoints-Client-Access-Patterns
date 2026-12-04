@@ -3,7 +3,7 @@ PYTHON ?= python3
 SCRIPTS := scripts
 
 .DEFAULT_GOAL := help
-.PHONY: help install lint drift drift-pins secrets test bench-dry-run all
+.PHONY: help install lint drift drift-pins secrets test bench-dry-run spoke-search all
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | sort
@@ -40,4 +40,8 @@ test: ## Gate tests (negative cases and coverage)
 bench-dry-run: ## Benchmark dry run. Never connects to a file system
 	$(PYTHON) benchmarks/scripts/run_benchmark.py --dry-run
 
+HUB ?= $(HOME)/Projects/fsxn-adoption-playbook
+spoke-search: ## Search committed records in the Playbook and other Spokes (Q='"term" "term"')
+	@test -f $(HUB)/tools/spoke_search.py || { echo "Playbook clone not found at $(HUB) (set HUB=)"; exit 1; }
+	$(PYTHON) $(HUB)/tools/spoke_search.py $(Q)
 all: lint drift test secrets ## Full local gate set
