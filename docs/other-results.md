@@ -24,10 +24,17 @@
 | 項目 | 状況 |
 |---|---|
 | AWS Transfer Family 経由の制約（リネーム、追記、サイズ）の自環境での再現 | Playbook のノートが、再現は答えない範囲だと書いています。設定の要件は [Transfer Family の文書](https://docs.aws.amazon.com/transfer/latest/userguide/fsx-s3-access-points.html)にあります |
-| セキュリティスタイルが mixed のボリュームに付けたアクセスポイント | 記録なし（Playbook に mixed の一般的な記述はあるが、S3 Access Points との組み合わせではない） |
 | File Mover Express、LucidLink Connect、LucidLink Suite | このリポジトリの手動チェックリストだけです。他のリポジトリに記録なし |
 
 記録が増えたときは、この表から上の表へ移します。
+
+## 測らない項目と理由
+
+| 項目 | 理由 |
+|---|---|
+| セキュリティスタイルが mixed のボリュームに付けたアクセスポイント | 実測の対象にしません。AWS の文書は、mixed を「マルチプロトコルアクセスに必須ではなく、上級者にのみ推奨される」とします（[Updating volumes](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/updating-volumes.html)）。Playbook は「mixed は選ばないでください」と書きます（[ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/a65f59f91ec2b13579a8db8c15e9223a13aa7548/docs/ja/domains/multiprotocol-identity/notes/adding-a-protocol-does-not-need-a-clone.md)）。権限の評価が、最後に権限を変更したクライアントの種類で切り替わるためです。互換性マトリクスにも、この構成の行はありません |
+
+「記録なし」と「測らない」は別です。後者は、選ばない構成を測っても、読み手の判断に使えないために置いています。
 
 ## 検索の方法
 
