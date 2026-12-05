@@ -2,7 +2,7 @@
 > 提出は利用者の承認後です。組織名、アカウント ID、リソース ID、実際のアクセスポイント別名を書きません。 / Submit only after the user approves. Do not write organization names, account IDs, resource IDs, or real access point aliases.
 - 種別 / Kind: Issue（観測ごとに分ける案を下に書く） / Issue (a split by observation is proposed below)
 - 宛先 / Destination: Playbook
-- 状態 / Status: 下書き / draft
+- 状態 / Status: 提出済み（観測 A は Playbook の Issue #472、観測 B と D は #473、観測 C は #444 へのコメント、2026-12-04） / submitted (A: #472, B and D: #473, C: a comment on #444, 2026-12-04)
 - 関係する文書と節 / Related document and section: https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/37146bade70b8187e1b93b25557a3765e258e720/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md （「完全性の検証がそのままでは移らないこと」、サーバー側コピーの節、マルチパートの節） / (the sections on integrity verification, server-side copy and multipart)
 2026-11-24 の観測のうち、条件付き書き込みと rclone のストレージクラスは Playbook の Issue（#443、#444）として提出済みです。このファイルは、その後の 2026-11-27 と 2026-11-30 の記録にある観測のうち、Playbook に記録がないものです（Playbook の `main` を 2026-12-04 に `git grep` して確認）。 / The conditional-writes and rclone storage-class observations of 2026-11-24 were filed as Playbook issues #443 and #444. This file holds observations from the 2026-11-27 and 2026-11-30 records that the Playbook does not have (checked with `git grep` on its `main` on 2026-12-04).
 ## 観測した事実 / Observed facts
