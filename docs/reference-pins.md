@@ -9,13 +9,13 @@
 
 ## 固定している値
 
-Playbook pinned commit: `8bb4ddc8fff079fd6d922f37ff0f07611b0f307b`
+Playbook pinned commit: `dde6b44aa97b139f06251634f845c98c12896a87`
 Serverless-Patterns pinned tag: `v10.0.0-portal-line-icons-and-deps`
 Serverless-Patterns pinned commit: `7fe6ee62366aff0e7b944bc8eb719f872c95b477`
 
 | 項目 | 値 |
 |---|---|
-| Playbook の固定コミットの確認日 | 2026-12-05（日本時間）。`git ls-remote` で `main` の先頭と一致することを確認 |
+| Playbook の固定コミットの確認日 | 2026-12-06（日本時間）。`git ls-remote` で `main` の先頭と一致することを確認 |
 | Serverless-Patterns のタグの作成日 | 2026-11-11（`git tag --sort=-creatordate` で確認） |
 | Serverless-Patterns の固定を確認した日 | 2026-11-21（日本時間） |
 | 比較方法 | 文字列の一致のみ。版の大小では比較しない |
@@ -50,6 +50,7 @@ Issue の起票用リンク（`issues/new?template=...`）は文書ではない�
 | 2026-12-04 | Playbook | `37146bade70b` | `a4c8367f9172` から更新。参照している文書の差分を読んだ。移動・削除なし。リンクしている制約ノートは、文言の整理とコピーの節の補足だけで、サイズ上限・ボリューム数上限の値に変更なし。互換性マトリクスの行を `stale` にする変更なし。新たに参照する Playbook のノートは、SMB の測定（`s3-access-points-write-read-over-nfs-versions.md`）と、アップロードのサイズ境界を含む制約ノートの節 |
 | 2026-12-04 | Playbook | `a65f59f91ec2` | `37146bade70b` から更新。参照している 6 文書（`AGENTS.md`、`docs/agent/domain-knowledge.md`、制約ノート、サーバー側コピーの利用場面のノート、SMB の測定ノート、`docs/ja/evidence-policy.md`）は、2 つの固定の間で差分なし。移動・削除なし。互換性マトリクスの行を `stale` にする変更なし。新たに参照するのは、検証結果の所在を案内する索引ページ（`docs/ja/reference/verification-evidence-locator.md`） |
 | 2026-12-05 | Playbook | `8bb4ddc8fff0` | `a65f59f91ec2` から更新。参照している 8 文書のうち、索引ページ（`docs/ja/reference/verification-evidence-locator.md`）だけが変わった（Transfer Family の行が、見つからなかった項目から、このリポジトリの実測の記録への案内に変わった）。ほかの 7 文書は差分なし。移動・削除なし。互換性マトリクスの行を `stale` にする変更なし |
+| 2026-12-06 | Playbook | `dde6b44aa97b` | `8bb4ddc8fff0` から更新。参照している 8 文書のうち、制約ノートに 32 行の追加（Transfer Family 経由の制約と 1 回の実測の節。削除なし）。ほかの 7 文書は差分なし。移動・削除なし。互換性マトリクスの行を `stale` にする変更なし。新たに参照するのは、その節（このリポジトリの 2026-12-05 の記録を転記している） |
 ## English summary
 
 This file is the only place that records the pins. The repository is one Spoke under the Playbook. Playbook links must use `blob/<pinned commit SHA>/` because the Playbook publishes no release tags. Serverless-Patterns links, a sibling Spoke, must use `blob/<pinned release tag>/`. `blob/main/` is never allowed. The matrix column "Pinned Playbook commit" holds the first 12 hex digits of the Playbook SHA. When a pin moves, follow the steps above: read the diff of the referenced documents, fix moved links, mark affected matrix rows `stale`, update the values in one commit, run `make drift` and `make drift-pins`, and add a history row.
