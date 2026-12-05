@@ -4,7 +4,7 @@
 
 - 種別 / Kind: Issue
 - 宛先 / Destination: Playbook
-- 状態 / Status: 下書き / draft
+- 状態 / Status: 提出済み（Playbook の Issue #443 は 1 件目、#444 は 2 件目、2026-11-24） / submitted (Playbook issue #443 for fact 1, #444 for fact 2, 2026-11-24)
 - 関係する文書と節 / Related document and section: https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/37146bade70b8187e1b93b25557a3765e258e720/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md#パターンごと成立しない-4-つの不在 （条件付き書き込み）と、未マージのサーバー側コピーの節 / (conditional writes) and the unmerged server-side copy section
 
 ## 観測した事実 / Observed facts
