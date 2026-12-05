@@ -17,8 +17,8 @@ FSx for ONTAP の S3 Access Points をクライアントツールから使うと
 | 他のリポジトリで確認済みの結果、未確認と書く前の検索 | [docs/other-results.md](docs/other-results.md) |
 | 言語の追加 | [docs/adding-a-language.md](docs/adding-a-language.md) |
 | 実機ベンチマーク | [benchmarks/README.md](benchmarks/README.md) |
-| ベンダーの「できない」を書く、仕様を引く | [Playbook の証拠の方針](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/37146bade70b8187e1b93b25557a3765e258e720/docs/ja/evidence-policy.md)、[Playbook の技術主張の書き方](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/37146bade70b8187e1b93b25557a3765e258e720/docs/agent/domain-knowledge.md) |
-| Playbook 全体の規約（命名、中立性、公開安全） | [Playbook の AGENTS.md](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/37146bade70b8187e1b93b25557a3765e258e720/AGENTS.md) |
+| ベンダーの「できない」を書く、仕様を引く | [Playbook の証拠の方針](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/a65f59f91ec2b13579a8db8c15e9223a13aa7548/docs/ja/evidence-policy.md)、[Playbook の技術主張の書き方](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/a65f59f91ec2b13579a8db8c15e9223a13aa7548/docs/agent/domain-knowledge.md) |
+| Playbook 全体の規約（命名、中立性、公開安全） | [Playbook の AGENTS.md](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/a65f59f91ec2b13579a8db8c15e9223a13aa7548/AGENTS.md) |
 
 命名、ベンダー中立性、公開安全の規約の本体は Playbook 側にあり、ここには写しません。このリポジトリでの機械検査は `scripts/check_naming.py` と `scripts/check_public_safety.py` です。
 
