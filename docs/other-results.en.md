@@ -24,10 +24,17 @@ For the following items, I searched `origin/main` of the Playbook and each Spoke
 | Item | State |
 |---|---|
 | Reproducing the AWS Transfer Family constraints (rename, append, size) in my own environment | The Playbook note lists the reproduction as outside what it answers. The requirements are in the [Transfer Family documentation](https://docs.aws.amazon.com/transfer/latest/userguide/fsx-s3-access-points.html) |
-| An access point on a volume whose security style is mixed | No record (the Playbook describes mixed in general, not combined with S3 Access Points) |
 | File Mover Express, LucidLink Connect and LucidLink Suite | Only the manual checklists in this repository. No record in other repositories |
 
 When a record appears, move the item from this table to the one above.
+
+## Items not measured, and why
+
+| Item | Reason |
+|---|---|
+| An access point on a volume whose security style is mixed | Not a measurement target. The AWS documentation says the mixed mode is not required for multi-protocol access and is recommended only for advanced users ([Updating volumes](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/updating-volumes.html)). The Playbook says not to choose mixed ([note](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/a65f59f91ec2b13579a8db8c15e9223a13aa7548/docs/ja/domains/multiprotocol-identity/notes/adding-a-protocol-does-not-need-a-clone.md), in Japanese), because the permission model switches with the type of client that last changed the permissions. The compatibility matrix has no row for this configuration either |
+
+"No record" and "not measured" are different. The second is listed because measuring a configuration that is not chosen would not help a reader decide.
 
 ## How to search
 
