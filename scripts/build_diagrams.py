@@ -177,8 +177,8 @@ LABELS: dict[str, dict[str, str]] = {
             "※2 <b>実機で測ったコピーは、両方向</b><br>"
             "バケットからボリューム、ボリュームからバケット。AWS CLI、s5cmd、rclone で確認。ドキュメントでは同一リージョン内。"
             "所有者、モード、更新時刻は写らなかった（Playbook の実測。root のユーザーの構成のみ）。<br>"
-            "※3 <b>枠内の AWS サービスは、このリポジトリでは未実測</b><br>"
-            "Lambda、Athena、Bedrock は他のリポジトリに実測の記録がある。Transfer Family は文書だけ。<br>"
+            "※3 <b>枠内のサービスの実測の所在</b><br>"
+            "Transfer Family の SFTP: このリポジトリ（2026-12-05）。Lambda、Athena、Bedrock: 他のリポジトリ。<br>"
             "※4 <b>NFS / SMB クライアントの置き場所は問わない</b><br>"
             "VPC 内かオンプレミスかを、図は示さない。"
         ),
@@ -190,8 +190,8 @@ LABELS: dict[str, dict[str, str]] = {
             "*2 <b>The copy was measured on real hardware in both directions</b><br>"
             "Bucket to volume and volume to bucket, with AWS CLI, s5cmd, and rclone. The documents say one Region only. Owner, mode, and modification time were not carried over (a Playbook "
             "measurement, root user configuration only).<br>"
-            "*3 <b>The AWS services in the frame are not measured in this repository</b><br>"
-            "Lambda, Athena and Bedrock have measurement records in other repositories. Transfer Family is documents only.<br>"
+            "*3 <b>Where the services in the frame were measured</b><br>"
+            "Transfer Family SFTP: this repository (2026-12-05). Lambda, Athena, Bedrock: other repositories.<br>"
             "*4 <b>Where the NFS / SMB clients run is not specified</b><br>"
             "The figure does not show VPC or on premises."
         ),
@@ -296,7 +296,7 @@ def _overview() -> Diagram:
     Reading order is left to right, then down. The access point is the hinge: files on the volume
     appear through it to three kinds of reader. The client tools run on an EC2 instance and are the
     part this repository ran on real hardware. The bucket is reached by a two-way server-side copy.
-    The AWS services at the lower right are not measured in this repository, and the figure says
+    The AWS services at the lower right are mostly measured elsewhere, and the figure says
     so in note *3 (records elsewhere are listed in docs/other-results.md), because a picture of a connection reads as "works".
     """
     return Diagram(

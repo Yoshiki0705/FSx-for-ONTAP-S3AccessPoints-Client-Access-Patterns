@@ -8,7 +8,7 @@ This repository collects setup steps, confirmation results, and selection guidan
 
 ![Four client tools on Amazon EC2 use an Amazon FSx for NetApp ONTAP volume over the S3 API through S3 Access Points, connect to an Amazon S3 general purpose bucket by server-side copy (measured in both directions, bucket and volume), and Amazon Athena, Amazon Bedrock, AWS Lambda, and AWS Transfer Family read over the S3 API](docs/images/s3ap-client-access-overview-en.svg)
 
-Figure 1: How the client tools, S3 Access Points, the volume, the bucket, and the downstream AWS services relate. The services at the lower right are not measured in this repository. Lambda, Athena and Bedrock have [measurement records in other repositories](docs/other-results.en.md), and Transfer Family is documents only.
+Figure 1: How the client tools, S3 Access Points, the volume, the bucket, and the downstream AWS services relate. Of the services at the lower right, the Transfer Family SFTP operations were measured in this repository ([record](benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.en.md)). Lambda, Athena and Bedrock have [measurement records in other repositories](docs/other-results.en.md).
 
 ## Where to start
 
