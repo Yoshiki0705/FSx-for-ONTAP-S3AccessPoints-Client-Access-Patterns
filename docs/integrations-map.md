@@ -24,7 +24,7 @@ Amazon FSx for NetApp ONTAP（以下 FSx for ONTAP）の S3 Access Points は、
 | Amazon CloudFront | AWS サービス | N6: HLS 動画の配信 | 公式の想定 | なし | U6 |
 | AWS Transfer Family | AWS サービス | N4: 外部との SFTP、FTPS、FTP の受け渡し。前提は ONTAP 9.17.1 以降、エイリアスのみ、リネームと追記は未対応、ネットワーク起点が VPC の Access Point は拒否される（U9。Snowflake も同じ型の制約、U13）。本検証の構成はそのままは使えない | 公式の想定。リネーム、追記、VPC 起点の拒否は 2026-12-05 に実測で再現（[記録](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.md)） | OpenSSH の `sftp`（各操作 1 回） | U6、U9 |
 | Amazon S3 の汎用バケット | AWS サービス | N5、E4a、E4b: サーバー側コピー（`CopyObject`、`UploadPartCopy`） | 公式の想定。バケット→ボリュームとボリューム→バケットを本検証で測定 | AWS CLI、s5cmd、rclone | U8、Playbook、記録 |
-| S3 Batch Operations | AWS サービス | E4a、E4b: 大量のコピーのジョブ | 公式の想定に加えて、[Playbook の記録](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/a65f59f91ec2b13579a8db8c15e9223a13aa7548/docs/ja/domains/data-utilization/notes/s3-access-points-server-side-copy-use-cases.md) | なし（本検証では未実行） | Playbook |
+| S3 Batch Operations | AWS サービス | E4a、E4b: 大量のコピーのジョブ | 公式の想定に加えて、[Playbook の記録](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/8bb4ddc8fff079fd6d922f37ff0f07611b0f307b/docs/ja/domains/data-utilization/notes/s3-access-points-server-side-copy-use-cases.md) | なし（本検証では未実行） | Playbook |
 | Dremio Cloud | 外部製品 | E8a: 読み取りと、結果の書き戻し | 公式の想定（NetApp と、ほぼ同じ内容の Dremio 自身のブログ） | なし | U11、U12 |
 | Snowflake | 外部製品 | E8b: 外部テーブル。検証 2026-05、読めた。条件は [use-cases の注 E8-b](use-cases.md) | 公開事例（著者の記事、1 環境） | なし | U13 |
 | Databricks | 外部製品 | E8c: 検証 2026-05、一部だけ読めた。条件は [use-cases の注 E8-c](use-cases.md) | 公開事例（著者の記事、1 環境） | なし | U14 |
@@ -52,4 +52,4 @@ Amazon FSx for NetApp ONTAP（以下 FSx for ONTAP）の S3 Access Points は、
 | クライアントツールでバケットへ移してから読ませる | 連携先がバケットを前提にする、またはバケットの機能（ライフサイクル、イベント通知）が要る | 複製が 2 か所になる。写るのは中身だけで、所有者、モード、更新時刻は、コピー先の設定とコピーした時刻になった（Playbook の実測。ファイルシステムユーザーが root の構成のみ）。コピーは同一リージョン内（U8） |
 | クライアントツールでファイルパスとして見せる | S3 API を使えないアプリが読み書きする | ツールの書き込みの制約に従う（Mountpoint は既定で上書き、追記、削除が不可） |
 
-仕様と上限は、Playbook の[制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/a65f59f91ec2b13579a8db8c15e9223a13aa7548/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md)が一次の情報です。ここには複製しません。
+仕様と上限は、Playbook の[制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/8bb4ddc8fff079fd6d922f37ff0f07611b0f307b/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md)が一次の情報です。ここには複製しません。
