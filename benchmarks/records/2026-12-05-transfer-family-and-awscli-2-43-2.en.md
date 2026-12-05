@@ -10,7 +10,7 @@
 | FSx for ONTAP layout | An existing verification file system (first generation `SINGLE_AZ_1`, 128 MBps throughput capacity, 1,024 GiB SSD). A 20 GiB UNIX security style volume was created only for this check and deleted at removal |
 | ONTAP version | Not read this time (the ONTAP REST API was not called). On the same file system it was 9.19.1P4 on 2026-11-27, and 9.19.1P4D1 on another file system on 2026-11-30 |
 | S3 Access Points settings | File system user is UNIX `root`. No access point policy. Two were created: a VPC network origin (for the AWS CLI run and as the side Transfer Family is refused on) and an internet network origin (for the Transfer Family operations) |
-| Client | AWS CLI run: EC2 t3.large, Amazon Linux 2023 (kernel 6.18), in the same subnet as the file system. SFTP run: OpenSSH 10.3 `sftp` on the operator's Mac |
+| Client | AWS CLI run: EC2 t3.large, Amazon Linux 2023 (kernel 6.18), in the same subnet as the file system. SFTP run: OpenSSH `sftp` (major version 10) on the operator's Mac |
 | Tools and versions | AWS CLI 2.43.2 (official zip, called from `/usr/local/bin` at the front of `PATH`; the AMI's 2.38.0 was not called), s5cmd 2.3.0, rclone 1.76.0, Mountpoint for Amazon S3 1.25.0. Transfer Family is the managed service as of 2026-12-05 (no version) |
 | Object size | AWS CLI: 1 MiB, 64 MiB, 256 MiB (random). SFTP: 1 MiB and 512 KiB (random) |
 | Parallelism | Each tool's default. `sftp` used one connection |

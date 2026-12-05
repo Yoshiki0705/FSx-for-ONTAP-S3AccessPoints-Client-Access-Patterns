@@ -10,7 +10,7 @@
 | FSx for ONTAP の構成 | 既存の検証用ファイルシステム（第 1 世代 `SINGLE_AZ_1`、スループット容量 128 MBps、SSD 1,024 GiB）。この検証のためだけに 20 GiB の UNIX セキュリティスタイルのボリュームを作り、撤去で削除 |
 | ONTAP バージョン | 今回は読んでいない（ONTAP REST は呼んでいない）。同じファイルシステムで 2026-11-27 は 9.19.1P4、2026-11-30 の別のファイルシステムは 9.19.1P4D1 |
 | S3 Access Points の設定 | ファイルシステムユーザーは UNIX の `root`。アクセスポイントのポリシーは付けない。2 つ作った。ネットワーク起点が VPC のもの（AWS CLI の測定と、Transfer Family から拒否される側）と、インターネットのもの（Transfer Family の操作） |
-| クライアント | AWS CLI の測定: EC2 t3.large、Amazon Linux 2023（カーネル 6.18）、ファイルシステムと同じサブネット。SFTP の測定: 操作者の Mac の OpenSSH 10.3 `sftp` |
+| クライアント | AWS CLI の測定: EC2 t3.large、Amazon Linux 2023（カーネル 6.18）、ファイルシステムと同じサブネット。SFTP の測定: 操作者の Mac の OpenSSH の `sftp`（メジャー版 10） |
 | ツールと版 | AWS CLI 2.43.2（公式の zip で導入し、`PATH` の先頭の `/usr/local/bin` から呼んだ。AMI 同梱の 2.38.0 は呼んでいない）、s5cmd 2.3.0、rclone 1.76.0、Mountpoint for Amazon S3 1.25.0。Transfer Family は 2026-12-05 時点のマネージドサービス（版の概念なし） |
 | オブジェクトサイズ | AWS CLI: 1 MiB、64 MiB、256 MiB（乱数）。SFTP: 1 MiB と 512 KiB（乱数） |
 | 並列度 | 各ツールの既定。`sftp` は 1 接続 |
