@@ -52,7 +52,7 @@ S3 Access Points は仮想ホスト形式だけを受け付けます（[Referenc
 
 | 項目 | 水準 | 出典 |
 |---|---|---|
-| 現行版（v2.3.0） | `D` | [s5cmd リリース](https://github.com/peak/s5cmd/releases)、2026-11-24 |
+| 現行版（v2.3.0） | `D` | [s5cmd リリース](https://github.com/peak/s5cmd/releases)、2026-12-04（2026-11-24 から変更なし） |
 | S3 から S3 のコピー、`--endpoint-url` の挙動 | `D` | [README](https://github.com/peak/s5cmd/blob/master/README.md)、2026-11-24 |
 | 設定手順 | `C` | - |
 | 確認手順 | `M` | [2026-11-24 の記録](../../../benchmarks/records/2026-11-24-client-tools-stage3.md)、[2026-11-30 の記録](../../../benchmarks/records/2026-11-30-client-tools-followup.md) |

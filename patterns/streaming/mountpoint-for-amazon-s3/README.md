@@ -57,7 +57,7 @@ FSx for ONTAP のアクセスポイントのエイリアス（`-ext-s3alias`）�
 
 | 項目 | 水準 | 出典 |
 |---|---|---|
-| 現行版（1.25.0） | `D` | [Mountpoint の変更履歴](https://github.com/awslabs/mountpoint-s3/blob/main/mountpoint-s3/CHANGELOG.md)、2026-11-24 |
+| 現行版（1.25.0） | `D` | [Mountpoint の変更履歴](https://github.com/awslabs/mountpoint-s3/blob/main/mountpoint-s3/CHANGELOG.md)、2026-12-04（2026-11-24 から変更なし） |
 | ファイル操作の挙動 | `D` | [SEMANTICS.md](https://github.com/awslabs/mountpoint-s3/blob/main/doc/SEMANTICS.md)、2026-11-24 |
 | 設定手順 | `C` | - |
 | 確認手順 | `M` | [2026-11-24 の記録](../../../benchmarks/records/2026-11-24-client-tools-stage3.md) |

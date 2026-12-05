@@ -16,12 +16,14 @@ AWS CLI、s5cmd、rclone、Mountpoint for Amazon S3 の 4 つについて、現�
 
 | ツール | 確認日時点の最新の版 | 通常の S3 操作での入口 | S3 Access Points の指定方法 | 出典 |
 |---|---|---|---|---|
-| AWS CLI v2 | 2.42.2（GitHub のタグ。コミット日 2026-11-23 UTC）。 | `aws s3`（`cp`、`sync`、`ls`、`rm`）と `aws s3api` | ARN は `s3://arn:aws:s3:<リージョン>:<アカウント>:accesspoint/<名前>/<キー>` の形で書ける（`D`）。エイリアスはバケット名の代わりに使える（`D`）。FSx for ONTAP のエイリアスの形は `<名前>-<メタデータ>-ext-s3alias` | S2、S6、S8 |
+| AWS CLI v2 | 2.43.2（GitHub のタグ。コミット日 2026-12-02 UTC。2026-11-24 の確認時は 2.42.2）。 | `aws s3`（`cp`、`sync`、`ls`、`rm`）と `aws s3api` | ARN は `s3://arn:aws:s3:<リージョン>:<アカウント>:accesspoint/<名前>/<キー>` の形で書ける（`D`）。エイリアスはバケット名の代わりに使える（`D`）。FSx for ONTAP のエイリアスの形は `<名前>-<メタデータ>-ext-s3alias` | S2、S6、S8 |
 | s5cmd | v2.3.0（2024-12-16 のリリース。GitHub が示す最新） | `s5cmd cp`、`ls`、`sync`、`rm` | README に記載なし（`C`）。`--endpoint-url` を指定するとパススタイルに戻ると README にある（`D`）。S3 Access Points は仮想ホスト形式だけを受け付ける（`D`、S2）ので、エイリアスと `--endpoint-url` を併用できるかは未確認 | S2、S9、S10 |
 | rclone | v1.76.0（2026-11-06） | `rclone copy`、`ls`、`sync`、`mount` | 文書に記載なし（`C`）。`force_path_style` の既定は `true`（`D`）で、S3 Access Points は仮想ホスト形式だけ（`D`、S2）なので、`false` にする必要があるかを測った。`true` でも `lsf` と `copyto` はエイリアスに届いた（[2026-11-30 の記録](../benchmarks/records/2026-11-30-client-tools-followup.md#force_path_style--true-での動作)、各 1 回。他の操作は未測定） | S2、S11、S12 |
 | Mountpoint for Amazon S3 | 1.25.0（2026-11-12） | `mount-s3 <バケット名またはアクセスポイント> <マウント先>` | S3 標準バケットとディレクトリバケットのアクセスポイントは、ARN またはエイリアスで指定できると記載（`D`）。FSx for ONTAP のアクセスポイントを指定できるかは、文書に記載なし（`C`） | S13、S15、S16 |
 
 段階 3 で使った版は、AWS CLI 2.38.0（AMI に同梱）、Mountpoint 1.24.0 です。最新版での動作は確認していません。
+
+2026-12-04 に最新版を再確認しました。AWS CLI は 2.42.2 から 2.43.2 に進みました。この間の変更履歴（[CHANGELOG](https://github.com/aws/aws-cli/blob/v2/CHANGELOG.rst)）には、`aws s3` コマンドと s3transfer に関する項目はなく、S3 の API の追加（`GetPart`、2.42.6）だけがあります。このリポジトリで測った操作には含まれません。s5cmd、rclone、Mountpoint の最新版は、2026-11-24 から変わっていません。
 
 ## 使う S3 API の確認状況
 

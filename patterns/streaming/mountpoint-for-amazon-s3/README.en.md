@@ -57,7 +57,7 @@ Unmount with `umount`. The access point and the bucket created in stage 3 are re
 
 | Item | Level | Source |
 |---|---|---|
-| Current version (1.25.0) | `D` | [Mountpoint changelog](https://github.com/awslabs/mountpoint-s3/blob/main/mountpoint-s3/CHANGELOG.md), 2026-11-24 |
+| Current version (1.25.0) | `D` | [Mountpoint changelog](https://github.com/awslabs/mountpoint-s3/blob/main/mountpoint-s3/CHANGELOG.md), 2026-12-04 (unchanged since 2026-11-24) |
 | File operation behavior | `D` | [SEMANTICS.md](https://github.com/awslabs/mountpoint-s3/blob/main/doc/SEMANTICS.md), 2026-11-24 |
 | Setup steps | `C` | - |
 | Verification steps | `M` | [2026-11-24 record](../../../benchmarks/records/2026-11-24-client-tools-stage3.en.md) |

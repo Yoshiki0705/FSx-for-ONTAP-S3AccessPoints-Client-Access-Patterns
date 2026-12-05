@@ -52,7 +52,7 @@ Nothing remains on the client. The resources created in stage 3 are removed by t
 
 | Item | Level | Source |
 |---|---|---|
-| Current version (v2.3.0) | `D` | [s5cmd releases](https://github.com/peak/s5cmd/releases), 2026-11-24 |
+| Current version (v2.3.0) | `D` | [s5cmd releases](https://github.com/peak/s5cmd/releases), 2026-12-04 (unchanged since 2026-11-24) |
 | S3-to-S3 copy and `--endpoint-url` behavior | `D` | [README](https://github.com/peak/s5cmd/blob/master/README.md), 2026-11-24 |
 | Setup steps | `C` | - |
 | Verification steps | `M` | [2026-11-24 record](../../../benchmarks/records/2026-11-24-client-tools-stage3.en.md), [2026-11-30 record](../../../benchmarks/records/2026-11-30-client-tools-followup.en.md) |

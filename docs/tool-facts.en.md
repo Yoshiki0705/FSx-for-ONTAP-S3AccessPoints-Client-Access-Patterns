@@ -16,12 +16,14 @@ This page records what the official documents say about four tools (AWS CLI, s5c
 
 | Tool | Latest version on the check date | Entry point for ordinary S3 operations | How to specify S3 Access Points | Sources |
 |---|---|---|---|---|
-| AWS CLI v2 | 2.42.2 (GitHub tag, commit date 2026-11-23 UTC). | `aws s3` (`cp`, `sync`, `ls`, `rm`) and `aws s3api` | An ARN can be written as `s3://arn:aws:s3:<region>:<account>:accesspoint/<name>/<key>` (`D`). An alias can be used in place of a bucket name (`D`). The alias of an FSx for ONTAP access point has the form `<name>-<metadata>-ext-s3alias` | S2, S6, S8 |
+| AWS CLI v2 | 2.43.2 (GitHub tag, commit date 2026-12-02 UTC; 2.42.2 at the 2026-11-24 check). | `aws s3` (`cp`, `sync`, `ls`, `rm`) and `aws s3api` | An ARN can be written as `s3://arn:aws:s3:<region>:<account>:accesspoint/<name>/<key>` (`D`). An alias can be used in place of a bucket name (`D`). The alias of an FSx for ONTAP access point has the form `<name>-<metadata>-ext-s3alias` | S2, S6, S8 |
 | s5cmd | v2.3.0 (released 2024-12-16, the latest GitHub shows) | `s5cmd cp`, `ls`, `sync`, `rm` | The README is silent (`C`). The README says a custom `--endpoint-url` falls back to path-style (`D`). S3 Access Points accept only virtual-hosted-style requests (`D`, S2), so whether an alias works together with `--endpoint-url` is unconfirmed | S2, S9, S10 |
 | rclone | v1.76.0 (2026-11-06) | `rclone copy`, `ls`, `sync`, `mount` | The documents are silent (`C`). The default of `force_path_style` is `true` (`D`) and S3 Access Points accept only virtual-hosted-style requests (`D`, S2), so I measured whether it must be set to `false`. `lsf` and `copyto` reached the alias with `true` as well ([2026-11-30 record](../benchmarks/records/2026-11-30-client-tools-followup.en.md#behavior-with-force_path_style--true), once each; other operations not measured) | S2, S11, S12 |
 | Mountpoint for Amazon S3 | 1.25.0 (2026-11-12) | `mount-s3 <bucket or access point> <mount point>` | Access points of S3 general purpose buckets and directory buckets can be given by ARN or alias (`D`). Whether an FSx for ONTAP access point can be given is not stated (`C`) | S13, S15, S16 |
 
 The versions used in stage 3 were AWS CLI 2.38.0 (bundled with the AMI) and Mountpoint 1.24.0. I have not checked behavior on the latest versions.
+
+I re-checked the latest versions on 2026-12-04. The AWS CLI moved from 2.42.2 to 2.43.2. Its [changelog](https://github.com/aws/aws-cli/blob/v2/CHANGELOG.rst) for that range has no entry for the `aws s3` commands or s3transfer; the only S3 entry is the new `GetPart` API (2.42.6), which is not among the operations measured here. The latest versions of s5cmd, rclone and Mountpoint are unchanged since 2026-11-24.
 
 ## What is confirmed about the S3 APIs each tool uses
 

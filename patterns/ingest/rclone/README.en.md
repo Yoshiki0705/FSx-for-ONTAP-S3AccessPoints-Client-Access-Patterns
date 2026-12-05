@@ -58,7 +58,7 @@ A configuration file remains on the client. The configuration created in stage 3
 
 | Item | Level | Source |
 |---|---|---|
-| Current version (v1.76.0) | `D` | [rclone releases](https://github.com/rclone/rclone/releases), 2026-11-24 |
+| Current version (v1.76.0) | `D` | [rclone releases](https://github.com/rclone/rclone/releases), 2026-12-04 (unchanged since 2026-11-24) |
 | S3 backend options | `D` | [rclone S3 documentation](https://rclone.org/s3/), 2026-11-24 |
 | Setup steps | `C` | - |
 | Verification steps | `M` | [2026-11-24 record](../../../benchmarks/records/2026-11-24-client-tools-stage3.en.md), [2026-11-30 record](../../../benchmarks/records/2026-11-30-client-tools-followup.en.md) |
