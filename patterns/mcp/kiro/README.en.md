@@ -10,7 +10,7 @@ This covers calling an MCP server from Kiro to use data reached through S3 Acces
 
 ## Prerequisites
 
-For the prerequisites and limits of S3 Access Points, see the [Playbook note on S3 Access Points constraints](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/8bb4ddc8fff079fd6d922f37ff0f07611b0f307b/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) (Japanese).
+For the prerequisites and limits of S3 Access Points, see the [Playbook note on S3 Access Points constraints](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) (Japanese).
 ## Architecture and flow
 
 Not written yet.
