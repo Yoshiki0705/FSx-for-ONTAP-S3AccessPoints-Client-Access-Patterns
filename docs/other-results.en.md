@@ -23,8 +23,9 @@ For the following items, I searched `origin/main` of the Playbook and each Spoke
 
 | Item | State |
 |---|---|
-| Reproducing the AWS Transfer Family constraints (rename, append, size) in my own environment | The Playbook note lists the reproduction as outside what it answers. The requirements are in the [Transfer Family documentation](https://docs.aws.amazon.com/transfer/latest/userguide/fsx-s3-access-points.html) |
 | File Mover Express, LucidLink Connect and LucidLink Suite | Only the manual checklists in this repository. No record in other repositories |
+
+Reproducing the AWS Transfer Family constraints (rename, append, VPC-origin refusal) in my own environment has no record in other repositories. It is in this repository's [2026-12-05 record](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.en.md).
 
 When a record appears, move the item from this table to the one above.
 

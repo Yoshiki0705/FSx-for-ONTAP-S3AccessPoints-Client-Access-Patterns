@@ -22,7 +22,7 @@ Amazon FSx for NetApp ONTAP（以下 FSx for ONTAP）の S3 Access Points は、
 | Amazon Redshift と Amazon OpenSearch Service | AWS サービス | E1: 分析とログ分析 | 公式の想定（NetApp のブログの例示。AWS の文書 U6 には記載なし） | なし | U10 |
 | AWS Lambda | AWS サービス | N7、E3: ファイル投入の処理、共有データの読み取り | 公式の想定 | AWS CLI（動作確認） | U6、U5 |
 | Amazon CloudFront | AWS サービス | N6: HLS 動画の配信 | 公式の想定 | なし | U6 |
-| AWS Transfer Family | AWS サービス | N4: 外部との SFTP、FTPS、FTP の受け渡し。前提は ONTAP 9.17.1 以降、エイリアスのみ、リネームと追記は未対応、ネットワーク起点が VPC の Access Point は拒否される（U9。Snowflake も同じ型の制約、U13）。本検証の構成はそのままは使えない | 公式の想定 | なし（相手の SFTP クライアントは Transfer Family の文書の範囲） | U6、U9 |
+| AWS Transfer Family | AWS サービス | N4: 外部との SFTP、FTPS、FTP の受け渡し。前提は ONTAP 9.17.1 以降、エイリアスのみ、リネームと追記は未対応、ネットワーク起点が VPC の Access Point は拒否される（U9。Snowflake も同じ型の制約、U13）。本検証の構成はそのままは使えない | 公式の想定。リネーム、追記、VPC 起点の拒否は 2026-12-05 に実測で再現（[記録](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.md)） | OpenSSH の `sftp`（各操作 1 回） | U6、U9 |
 | Amazon S3 の汎用バケット | AWS サービス | N5、E4a、E4b: サーバー側コピー（`CopyObject`、`UploadPartCopy`） | 公式の想定。バケット→ボリュームとボリューム→バケットを本検証で測定 | AWS CLI、s5cmd、rclone | U8、Playbook、記録 |
 | S3 Batch Operations | AWS サービス | E4a、E4b: 大量のコピーのジョブ | 公式の想定に加えて、[Playbook の記録](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/a65f59f91ec2b13579a8db8c15e9223a13aa7548/docs/ja/domains/data-utilization/notes/s3-access-points-server-side-copy-use-cases.md) | なし（本検証では未実行） | Playbook |
 | Dremio Cloud | 外部製品 | E8a: 読み取りと、結果の書き戻し | 公式の想定（NetApp と、ほぼ同じ内容の Dremio 自身のブログ） | なし | U11、U12 |
