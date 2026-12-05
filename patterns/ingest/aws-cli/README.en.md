@@ -53,7 +53,7 @@ Nothing remains on the client. The S3 Access Points and the bucket created in st
 
 | Item | Level | Source |
 |---|---|---|
-| Current version (2.42.2) | `D` | [AWS CLI tags](https://github.com/aws/aws-cli/tags), 2026-11-24 |
+| Current version (2.43.2) | `D` | [AWS CLI tags](https://github.com/aws/aws-cli/tags), 2026-12-04 (2.42.2 at the 2026-11-24 check) |
 | Specifying an ARN and an alias | `D` | The two AWS documents above, 2026-11-24 |
 | Setup steps | `C` | - |
 | Verification steps | `M` | [2026-11-24 record](../../../benchmarks/records/2026-11-24-client-tools-stage3.en.md) |

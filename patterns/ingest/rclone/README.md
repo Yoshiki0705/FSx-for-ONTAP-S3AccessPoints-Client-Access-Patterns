@@ -58,7 +58,7 @@ no_check_bucket = true
 
 | 項目 | 水準 | 出典 |
 |---|---|---|
-| 現行版（v1.76.0） | `D` | [rclone リリース](https://github.com/rclone/rclone/releases)、2026-11-24 |
+| 現行版（v1.76.0） | `D` | [rclone リリース](https://github.com/rclone/rclone/releases)、2026-12-04（2026-11-24 から変更なし） |
 | S3 バックエンドの設定項目 | `D` | [rclone の S3 ドキュメント](https://rclone.org/s3/)、2026-11-24 |
 | 設定手順 | `C` | - |
 | 確認手順 | `M` | [2026-11-24 の記録](../../../benchmarks/records/2026-11-24-client-tools-stage3.md)、[2026-11-30 の記録](../../../benchmarks/records/2026-11-30-client-tools-followup.md) |

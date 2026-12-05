@@ -53,7 +53,7 @@ aws s3 cp s3://arn:aws:s3:us-west-2:123456789012:accesspoint/myaccesspoint/mykey
 
 | 項目 | 水準 | 出典 |
 |---|---|---|
-| 現行版（2.42.2） | `D` | [AWS CLI のタグ](https://github.com/aws/aws-cli/tags)、2026-11-24 |
+| 現行版（2.43.2） | `D` | [AWS CLI のタグ](https://github.com/aws/aws-cli/tags)、2026-12-04（2026-11-24 の確認時は 2.42.2） |
 | ARN とエイリアスの指定 | `D` | 上の 2 つの AWS ドキュメント、2026-11-24 |
 | 設定手順 | `C` | - |
 | 確認手順 | `M` | [2026-11-24 の記録](../../../benchmarks/records/2026-11-24-client-tools-stage3.md) |
