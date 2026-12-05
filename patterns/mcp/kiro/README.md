@@ -10,7 +10,7 @@ Kiro から MCP サーバを呼び出し、S3 Access Points 経由のデータ�
 
 ## 前提
 
-S3 Access Points の前提と上限は [Playbook の S3 Access Points の制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/37146bade70b8187e1b93b25557a3765e258e720/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) を参照してください。
+S3 Access Points の前提と上限は [Playbook の S3 Access Points の制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/a65f59f91ec2b13579a8db8c15e9223a13aa7548/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) を参照してください。
 ## 構成と流れ
 
 未記入。
