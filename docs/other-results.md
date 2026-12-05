@@ -23,8 +23,9 @@
 
 | 項目 | 状況 |
 |---|---|
-| AWS Transfer Family 経由の制約（リネーム、追記、サイズ）の自環境での再現 | Playbook のノートが、再現は答えない範囲だと書いています。設定の要件は [Transfer Family の文書](https://docs.aws.amazon.com/transfer/latest/userguide/fsx-s3-access-points.html)にあります |
 | File Mover Express、LucidLink Connect、LucidLink Suite | このリポジトリの手動チェックリストだけです。他のリポジトリに記録なし |
+
+AWS Transfer Family 経由の制約（リネーム、追記、VPC 起点の拒否）の自環境での再現は、他のリポジトリには記録がなく、このリポジトリの [2026-12-05 の記録](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.md)にあります。
 
 記録が増えたときは、この表から上の表へ移します。
 
