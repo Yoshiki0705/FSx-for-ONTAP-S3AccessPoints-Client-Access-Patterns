@@ -89,7 +89,7 @@ E4 のサーバー側コピーは、Access Point を直接読めるサービス�
 |---|---|---|---|---|
 | AWS CLI | スクリプトからの投入と確認。サーバー側コピーの指示（U16） | 投入、確認、バケットとの間のコピー | 一覧、取得、書き込み、マルチパート、削除、サーバー側コピー（[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)） | `--no-overwrite` は失敗する。`--storage-class STANDARD` を付けた書き込みは `InvalidStorageClass` で失敗する（[2026-12-06 の記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md)） |
 | s5cmd | 多数のファイルを並列に転送する（U22） | 計算結果や収集したデータを、一括でボリュームへ入れる | 4 KiB を 5,000 個と 64 MiB を 20 個、エラーなし。NFS で件数と SHA-256 が一致。`-n` で既存のキーを飛ばせた（[2026-12-06 の記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md)） | 5 GiB を超えるコピー元のサーバー側コピーは失敗した（[2026-11-30 の記録](../benchmarks/records/2026-11-30-client-tools-followup.md)）。性能は測っていない |
-| rclone | Dropbox などのストレージから移す（U23）。70 以上のストレージの間で同期する | 移行元のデータを、バケットではなくボリュームへ直接移す | ローカルのディレクトリからの同期と差分の同期。2 回目は転送 0 件、1 件の変更・追加・削除のあとは転送 2 件・削除 1 件（[2026-12-06 の記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md)）。Dropbox などからの移行そのものは試していない | 元の更新時刻はオブジェクトのメタデータに入り、NFS や SMB からはアップロードした時刻に見える。`check` はハッシュを比べられない。サーバー側コピーには `--s3-storage-class FSX_ONTAP` が要る |
+| rclone | 約 150 のストレージの間で移行と同期をする。README が挙げる例は、S3 互換のオブジェクトストレージ（Google Cloud Storage、Azure Blob Storage、Backblaze B2、Cloudflare R2、MinIO、Ceph、Wasabi）、ファイル共有サービス（Google Drive、Microsoft OneDrive、Dropbox、Box）、プロトコル（SFTP、SMB、WebDAV、FTP、HDFS）（U28）。AWS のブログには、Dropbox と Google Drive から S3 へ移す手順がある（U23） | 移行元のデータを、バケットではなくボリュームへ直接移す | ローカルのディレクトリからの同期と差分の同期。2 回目は転送 0 件、1 件の変更・追加・削除のあとは転送 2 件・削除 1 件（[2026-12-06 の記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md)）。Dropbox などからの移行そのものは試していない | 元の更新時刻はオブジェクトのメタデータに入り、NFS や SMB からはアップロードした時刻に見える。`check` はハッシュを比べられない。サーバー側コピーには `--s3-storage-class FSX_ONTAP` が要る |
 | rclone mount | 手元の端末から、クラウドのストレージをドライブとして使う。`--vfs-cache-mode writes` で通常のファイル操作に対応する（U24） | NFS や SMB で接続できない端末から、HTTPS でボリュームを使う | 作成、追記、途中の書き換え、名前の変更、上書き、削除が成功。名前の変更は、同じアクセスポイントの中のサーバー側コピーと削除で行われた（[2026-12-06 の記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md)）。VPC の外の端末からは試していない | `chmod` は反映されない。シンボリックリンクは失敗した。空のディレクトリは残らない。名前の変更は 2 段で、途中で失敗すると両方の名前が残りうる |
 | Mountpoint for Amazon S3 | 大きなデータを、多数のインスタンスから高いスループットで読む（[Mountpoint の README](https://github.com/awslabs/mountpoint-s3/blob/main/README.md)、AWS のブログ） | NAS 側で作られたデータを、S3 向けに組んだ Linux の計算環境が読む | マウント、新規書き込み、読み出し、フラグ付きの上書きと削除（[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)） | 既定では上書き、追記、削除ができず、名前の変更はできない。FSx for ONTAP のアクセスポイントがサポートの対象かは、文書に書かれていない（[使い分け](mountpoint-vs-s3-access-points.md)） |
 | File Mover Express | 撮影や制作の現場から、素材を整合性を確かめながら取り込む。監視フォルダから自動で送る（U20） | 撮った素材を、編集者が SMB で使うボリュームへ直接入れる | ダウンロードは成功した。アップロードは 1.2.0 で `InvalidStorageClass` になり、失敗した（[2026-12-06 の記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md)） | アップロードにストレージクラスを必ず付け、`FSX_ONTAP` を指定する設定がない。1.2.0 の時点では、取り込みには使えない。上流への提案は [Issue #224](https://github.com/awslabs/filemoverexpress/issues/224) |
@@ -136,7 +136,7 @@ Access Point を作るときに、ネットワーク起点を選びます。2 �
 
 ## 出典一覧
 
-閲覧日は、U16〜U27 を除いて 2026-11-25（日本時間）です。U16〜U27 は各行に書いています。
+閲覧日は、U16〜U28 を除いて 2026-11-25（日本時間）です。U16〜U28 は各行に書いています。
 
 | ID | 出典 | URL |
 |---|---|---|
@@ -166,6 +166,7 @@ Access Point を作るときに、ネットワーク起点を選びます。2 �
 | U25 | LucidLink: LucidLink Connect FAQ（2026-12-06 に閲覧） | https://support.lucidlink.com/hc/en-us/articles/43197646290061-LucidLink-Connect-FAQ |
 | U26 | LucidLink: Plans and pricing（2026-12-06 に閲覧） | https://www.lucidlink.com/pricing |
 | U27 | LucidLink: Access Filespace data through an S3 proxy (gateway)（2026-12-06 に閲覧） | https://support.lucidlink.com/hc/en-us/articles/31125540936845-Access-Filespace-data-through-an-S3-proxy-gateway |
+| U28 | rclone の README（2026-12-06 に閲覧） | https://github.com/rclone/rclone |
 | 記録 | このリポジトリの 2026-11-24 の実機確認 | [2026-11-24-client-tools-stage3.md](../benchmarks/records/2026-11-24-client-tools-stage3.md) |
 | tool-facts | このリポジトリのツールの事実確認 | [tool-facts.md](tool-facts.md) |
 

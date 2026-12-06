@@ -2,7 +2,7 @@
 
 🌐 **言語**: **日本語** | [English](integrations-map.en.md)
 
-> **区分**: 連携先の動作は、AWS と NetApp の文書、ブログ、著者の検証記事の記述です（閲覧日 2026-11-25、日本時間）。実機で確かめたのは、4 つのクライアントツールが S3 Access Points に対して動く範囲だけで、[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)と [2026-11-27 の記録](../benchmarks/records/2026-11-27-client-tools-additional.md)にあります。連携先のサービス側の動作は、このリポジトリでは測っていません。用途の記号（N1〜N8、E1〜E9）と出典の記号（U1〜U27）は、[ユースケース](use-cases.md)の表のものです。
+> **区分**: 連携先の動作は、AWS と NetApp の文書、ブログ、著者の検証記事の記述です（閲覧日 2026-11-25、日本時間）。実機で確かめたのは、4 つのクライアントツールが S3 Access Points に対して動く範囲だけで、[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)と [2026-11-27 の記録](../benchmarks/records/2026-11-27-client-tools-additional.md)にあります。連携先のサービス側の動作は、このリポジトリでは測っていません。用途の記号（N1〜N8、E1〜E9）と出典の記号（U1〜U28）は、[ユースケース](use-cases.md)の表のものです。
 
 Amazon FSx for NetApp ONTAP（以下 FSx for ONTAP）の S3 Access Points は、S3 の API を読む相手に、ボリュームのファイルを見せます。相手が S3 Access Points を直接読むなら、クライアントツールは出てきません。クライアントツールが関わるのは、データを投入する、確認する、バケットとの間で移す、という操作の側です。
 
