@@ -21,16 +21,16 @@ Confirmation status of the operations client tools perform against FSx for ONTAP
 | rclone v1.76.0 | M [record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) | M [record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) | M [record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) | C | M [record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) | - | 2026-11-24 | dde6b44aa97b | [2026-11-24 record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) |
 | s5cmd v2.3.0 | M [record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) | M [record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) | M [record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) | C | M [record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) | - | 2026-11-24 | dde6b44aa97b | [2026-11-24 record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) |
 | AWS Transfer Family (managed service, no version) | M [record](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.en.md) | M [record](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.en.md) | M [record](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.en.md) | C | M [record](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.en.md) | - | 2026-12-05 | dde6b44aa97b | [2026-12-05 record](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.en.md) |
-| File Mover Express（version unconfirmed） | C | C | C | C | C | - | - | - | - |
+| File Mover Express 1.2.0 | C | M [record](../benchmarks/records/2026-12-06-client-tools-aggregation.en.md) | M [record](../benchmarks/records/2026-12-06-client-tools-aggregation.en.md) | M [record](../benchmarks/records/2026-12-06-client-tools-aggregation.en.md) | C | - | 2026-12-06 | dde6b44aa97b | [record](../benchmarks/records/2026-12-06-client-tools-aggregation.en.md) (writes failed with `InvalidStorageClass`) |
 
 ## Streaming and mount tools
 
 | Tool | List | Get | Put | Multipart | Delete | Mount behavior | Date | Pinned Playbook commit | Source |
 |---|---|---|---|---|---|---|---|---|---|
 | Mountpoint for Amazon S3 1.24.0 | M [record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) | M [record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) | M [record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) | M [record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) | M [record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) | M [record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) | 2026-11-24 | dde6b44aa97b | [2026-11-24 record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) |
-| rclone mount（version unconfirmed） | C | C | C | C | C | C | - | - | - |
+| rclone mount (rclone v1.76.0) | M [record](../benchmarks/records/2026-12-06-client-tools-aggregation.en.md) | M [record](../benchmarks/records/2026-12-06-client-tools-aggregation.en.md) | M [record](../benchmarks/records/2026-12-06-client-tools-aggregation.en.md) | C | M [record](../benchmarks/records/2026-12-06-client-tools-aggregation.en.md) | M [record](../benchmarks/records/2026-12-06-client-tools-aggregation.en.md) | 2026-12-06 | dde6b44aa97b | [record](../benchmarks/records/2026-12-06-client-tools-aggregation.en.md) |
 | LucidLink Connect（version unconfirmed） | C | C | C | C | C | C | - | - | - |
-| LucidLink Suite（version unconfirmed） | C | C | C | C | C | C | - | - | - |
+| LucidLink filespace on your own storage (version unconfirmed) | C | C | C | C | C | C | - | - | - |
 
 ## S3 operations used by the tools and the compatibility list
 

@@ -10,7 +10,7 @@ There are three ways to reach FSx for ONTAP data. This page lines up the constra
 
 | Mark | Path | Entry point | Prerequisite on FSx for ONTAP |
 |---|---|---|---|
-| a | Mount an access point with Mountpoint for Amazon S3 | `mount-s3 <alias> <mount point>` | The documents do not say whether Mountpoint accepts an FSx for ONTAP access point. On 2026-11-24 the mount and basic operations worked, checked once. No public material that describes this use was found ([section below](#is-there-a-basis-for-using-mountpoint-on-fsx-for-ontap-data)) |
+| a | Mount an access point with Mountpoint for Amazon S3 | `mount-s3 <alias> <mount point>` | The documents do not say whether Mountpoint accepts an FSx for ONTAP access point. On 2026-11-24 the mount and basic operations worked, checked once ([section below](#is-there-a-basis-for-using-mountpoint-on-fsx-for-ontap-data)) |
 | b | Reach the access point with a tool that uses the S3 API directly (AWS CLI, s5cmd, rclone) | `aws s3 ...`, `s5cmd ...`, `rclone ...` | An ARN or alias can be given. For AWS CLI this is documented (S6); for s5cmd and rclone the documents are silent (`C`) |
 | c | Mount the FSx for ONTAP volume directly over NFS or SMB (for reference) | The OS `mount` | Attaching an access point does not change behavior over NFS and SMB (S4) |
 
@@ -55,7 +55,8 @@ This repository treats it as follows.
 
 - If an application that uses file paths works on data in an FSx for ONTAP volume, mount the volume over NFS or SMB (path c). Mountpoint's write constraints (overwrite, append, rename) do not apply.
 - If the primary copy of the data is in an S3 general purpose bucket and the application reads it by file path, mount that bucket with Mountpoint. This is the use the Mountpoint README describes. To copy data between the volume and the bucket, use [server-side copy](server-side-copy.en.md).
-- The fact that Mountpoint mounted an FSx for ONTAP access point is kept as a compatibility record. It is not recommended as a use.
+- If Linux compute set up to read S3 with an IAM role (without NFS exports or Active Directory join) needs data produced on the NAS side, mounting the access point with Mountpoint is an option. The mount and basic operations worked on 2026-11-24, but the documents do not say whether this is supported. Check the operations you use in your own environment first.
+- Other client tools' users, their problems, and the form each takes when data is collected on FSx for ONTAP are in the [collecting table in the use cases](use-cases.en.md#client-tool-users-and-collecting-data-on-fsx-for-ontap).
 
 ## Results of the 2026-11-24 run
 

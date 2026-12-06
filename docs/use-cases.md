@@ -46,7 +46,7 @@ S3 NAS バケットは、通常のバケットの動作と違う点がありま�
 | N5 | バケットのデータをボリュームへ初期投入 | パートナーのバケットのデータを、マウントせずにボリュームへ写す | 公式の想定 | バケット→ボリュームのコピー（AWS CLI、s5cmd、rclone） | AWS CLI、s5cmd、rclone | U8 |
 | N6 | 動画のストリーミング配信 | ボリュームの HLS 動画を Amazon CloudFront で配信する | 公式の想定 | なし | なし | U6 |
 | N7 | ファイル投入のサーバーレス処理 | AWS Lambda でサムネイルの生成、文書からのテキスト抽出、音声の書き起こしをする | 公式の想定 | なし | AWS CLI（動作確認） | U6 |
-| N8 | アプリが S3 API を使えない環境へのファイルパス提供 | S3 API を前提にしないアプリへ、Access Point をファイルパスとして見せる。この用途を示す公開の資料は見つからず（2026-12-06 に検索）、AWS のブログはファイルを使うアプリに NFS か SMB のマウントを示している。このリポジトリは用途として勧めない（[根拠の有無](mountpoint-vs-s3-access-points.md#fsx-for-ontap-のデータに-mountpoint-を使う根拠の有無)） | 出典なし | Mountpoint のマウントと基本操作のみ（互換性の記録） | Mountpoint for Amazon S3 | 記録 |
+| N8 | アプリが S3 API を使えない環境へのファイルパス提供 | S3 API を前提にしないアプリへ、Access Point をファイルパスとして見せる。ファイルのパスを使うアプリの第一候補は NFS か SMB のマウントで、AWS のブログもこの形を示している。rclone mount は NFS や SMB で接続できない端末から、Mountpoint は S3 向けに組んだ計算環境から使う選択肢になる（[集約の表](#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)） | 出典なし | Mountpoint と rclone mount のマウントと基本操作 | Mountpoint for Amazon S3、rclone mount | 記録 |
 
 新しく使う利用者には、データの置き場所を決める選択肢が最初にあります。ボリュームを正本にして Access Point で読む、バケットを正本にして必要な分だけをボリュームへコピーする、の 2 つです。N5 は後者の入口です。
 
@@ -61,9 +61,9 @@ S3 NAS バケットは、通常のバケットの動作と違う点がありま�
 | E3 | サーバーレスとコンテナのアプリが共有データを読む | 設定ファイル、参照データ、コンテンツ、モデルのファイルなどを、S3 API で読む | 公式の想定 | なし | AWS CLI | U5 |
 | E4a | バケットからボリュームへのサーバー側コピー | バケットのデータをボリュームへ入れる（パートナーのバケットからの取り込みなど） | 公式の想定（U8） | バケット→ボリュームのコピー（3 ツール） | AWS CLI、s5cmd、rclone | U8、記録 |
 | E4b | ボリュームからバケットへのサーバー側コピー | アーカイブ用のストレージクラスへの退避、バケットの機能（ライフサイクル、イベント通知）の利用、他チームのバケットへの書き出し。退避、ライフサイクル、イベント通知の記述は Playbook のノートにあり、U8 にはない | 公式の想定（U8 はコピー自体、Playbook の[ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-points-server-side-copy-use-cases.md)が用途） | ボリューム→バケットのコピー（4 つのコピーの方法、2026-11-27）。Playbook にも実測の記録がある | AWS CLI、s5cmd、rclone（rclone は `--s3-storage-class STANDARD` が要る） | U8、記録、Playbook |
-| E5 | 定期ジョブでのバックアップ、同期、取り込み | cron や定期ジョブから、ボリュームのファイルをバケットや他のストレージと同期する。Access Point は S3 のイベント通知に対応しないため、更新の検知は定期実行になる（U15、U13）。通知を自作する取り込みは、通知が捨てられてもパイプが正常と報告しうるので、オブジェクト数と読み込んだ行数の突き合わせで監視する（U13、著者の 1 環境） | 出典なし（[再確認](#出典なしの用途の再確認)） | 一覧、取得、書き込み、削除（1 回ずつ）。定期実行は未測定 | AWS CLI、s5cmd、rclone | 記録 |
-| E6 | 大量のファイルの並列転送 | 多数のファイルを並列に転送する | 出典なし（[再確認](#出典なしの用途の再確認)） | 取得と書き込みを 1 ファイルずつ。並列転送は未測定 | s5cmd、AWS CLI | 記録 |
-| E7 | ほかのクラウドやストレージとの同期 | rclone で、複数のバックエンドの間を同期する | 出典なし（[再確認](#出典なしの用途の再確認)） | rclone の一覧、取得、書き込み、削除（1 つのバックエンドのみ） | rclone | 記録 |
+| E5 | 定期ジョブでのバックアップ、同期、取り込み | cron や定期ジョブから、ボリュームのファイルをバケットや他のストレージと同期する。Access Point は S3 のイベント通知に対応しないため、更新の検知は定期実行になる（U15、U13）。通知を自作する取り込みは、通知が捨てられてもパイプが正常と報告しうるので、オブジェクト数と読み込んだ行数の突き合わせで監視する（U13、著者の 1 環境） | 出典なし（[集約の表](#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)） | 一覧、取得、書き込み、削除（1 回ずつ）。定期実行は未測定 | AWS CLI、s5cmd、rclone | 記録 |
+| E6 | 大量のファイルの並列転送 | 多数のファイルを並列に転送する | 出典なし（[集約の表](#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)） | 取得と書き込みを 1 ファイルずつ。並列転送は未測定 | s5cmd、AWS CLI | 記録 |
+| E7 | ほかのクラウドやストレージとの同期 | rclone で、複数のバックエンドの間を同期する | 出典なし（[集約の表](#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)） | rclone の一覧、取得、書き込み、削除（1 つのバックエンドのみ） | rclone | 記録 |
 | E8a | Dremio が Access Point を読む | 読み取り、結果の書き戻し | 公式の想定（NetApp と、ほぼ同じ内容の Dremio 自身のブログ） | なし | なし | U11、U12 |
 | E8b | Snowflake が Access Point を読む | 検証 2026-05、読めた。条件は注 E8-b | 公開事例（著者の記事、1 環境） | なし | なし | U13 |
 | E8c | Databricks が Access Point を読む | 検証 2026-05、一部だけ読めた。条件は注 E8-c | 公開事例（著者の記事、1 環境） | なし | なし | U14 |
@@ -75,26 +75,30 @@ E8 の 3 行は、同じ項目（検証の時期と環境、動いたこと、�
 - 注 E8-c（Databricks）: 検証は 2026-05（DBR 17.3 LTS、ap-northeast-1）。Instance Profile と boto3 による直接の読み取りは、利用者が管理する VPC（Databricks の用語で customer-managed VPC）の中で、FSx for ONTAP と同じ VPC に置いた Dedicated クラスターだけで通り、Databricks が管理する VPC（VPC ピアリング）では read timeout だった。ドライバーノードだけの検証で、Spark のエグゼキューターは未検証。この経路は Unity Catalog のガバナンスの外にある（PoC 向け）。Unity Catalog の External Location は、著者の追記（2026-05-26）が、`access_point` フィールドは一般提供でなく文書から削除されており、部分的な成功は非対応の副作用と読むのが妥当、と書く。U14 の冒頭の判断表が推奨するステージング経路（FPolicy を使う構成）は、S3 Access Points 経由の書き込みを FPolicy が検知しないため使えない（U13 の 2026-09 の訂正）。各社の文書では、対応構成として確認していない。
 - 外部製品へ読ませると、データの処理場所や保存場所が変わりうる。たとえば Snowflake の COPY INTO は、Snowflake が管理するストレージへの複製を作り、Cortex の cross-region inference は別リージョンへ流しうる（U13）。公式の想定は、調達の根拠にならない。
 
-| E9 | 商用のファイル転送・ストリーミング製品の利用 | File Mover Express、LucidLink Connect、LucidLink Suite が Access Point を使う | 出典なし（[再確認](#出典なしの用途の再確認)） | なし（チェックリストは利用者が記入） | 商用ツール | tool-facts |
+| E9 | ファイル転送・ストリーミング製品の利用 | File Mover Express、LucidLink Connect が Access Point を使う | 出典なし（[集約の表](#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)） | なし（チェックリストは利用者が記入） | 各製品 | tool-facts、U20、U21 |
 
 E4 のサーバー側コピーは、Access Point を直接読めるサービス（Athena、Glue、Bedrock Knowledge Bases）へ渡すだけなら要りません。判断の表は、Playbook の[サーバー側コピーのユースケース](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-points-server-side-copy-use-cases.md)にあります。
 
-## 出典なしの用途の再確認
+## クライアントツールの利用者の課題と FSx for ONTAP への集約
 
-2026-12-06 に、「出典なし」とした用途（N8、E5、E6、E7、E9）と、未記入のパターン（rclone mount、LucidLink、MCP クライアント）を、AWS の文書とブログ、AWS re:Post、各製品の文書で探し直しました。これらは、検証した操作から考えた使い方で、利用者の課題として公開された資料から集めたものではありません。
+このリポジトリが扱う主な使い方は、クライアントツールから S3 Access Points を通して FSx for ONTAP のボリュームにデータを集め、同じデータを NFS や SMB の利用者とツールの利用者の両方が使う形です。データをバケットへ写すのではなく、ボリュームを正本にします。S3 API で集めたデータをボリュームで正本として扱う構成は、[S3-Burst-on-ONTAP-Files](https://github.com/Yoshiki0705/S3-Burst-on-ONTAP-Files) にもあります。
 
-先に、バケットとボリュームの間のコピーについて整理します。サーバー側コピー（U8）では、データはコピーを指示したクライアントを通りません。それでも、コピーを指示する呼び出し元は要ります。FSx for ONTAP ユーザーガイドの手順は、その呼び出し元に AWS CLI（`aws s3api copy-object`、`aws s3 cp`、`aws s3 mv`）を使っています（U16）。大量のコピーは、S3 Batch Operations で実行した記録が Playbook にあります。クライアントツールを使う理由は、データを中継することではなく、コピーの指示、データの投入、確認にあります。
+どのツールにも、そのツールを選ぶ利用者の課題があります。下の表は、ツールの公開資料にある課題、FSx for ONTAP に集めたときの形、2026-12-06 までに確かめた範囲、制約を並べたものです。表の順番は優劣ではありません。
 
-| 用途 | 想定していた使い方 | 公開の資料で見つかった状況 | このリポジトリでの扱い |
-|---|---|---|---|
-| E5 定期ジョブでの同期 | ボリュームのファイルを、定期ジョブでバケットへ写す | re:Post に、FSx for ONTAP から S3 のバケットへのリアルタイム同期の質問がある（U19）。AWS のブログの Mycom の事例は、分析のためにバケットへ写していた 2 つ目のコピーを、アクセスポイントを直接読む形に変えてやめた（U17）。バケットに複製が要る場合の経路として、AWS DataSync は Amazon S3 と FSx for ONTAP（NFS か SMB の場所として設定）の間の転送を文書に書いている（U18） | 用途として勧めない。読み手がアクセスポイントを直接読めるなら、コピーしない。バケットの機能が要るなら、サーバー側コピーか AWS DataSync を使う |
-| E6 大量のファイルの並列転送 | 多数のファイルを s5cmd で並列に送る | 公開の資料は見つからない。バケットとボリュームの間の大量のコピーは、S3 Batch Operations で実行した記録が Playbook にある | 用途として勧めない。s5cmd の結果は互換性の記録として残す |
-| E7 ほかのクラウドとの同期 | rclone で、ほかのクラウドのストレージと同期する | 公開の資料は見つからない。AWS DataSync は、ほかのクラウドのストレージと FSx for ONTAP の間の転送を文書に書いている（エージェントが要る、U18） | 用途として勧めない。rclone の結果は互換性の記録として残す |
-| E9 転送・ストリーミング製品 | File Mover Express、LucidLink Connect、LucidLink Suite が、アクセスポイントを使う | File Mover Express は awslabs が Apache-2.0 で公開する OSS で、ローカルのファイルシステムと S3 のバケットの間の転送を対象にする（U20）。LucidLink Connect は、S3 互換ストレージのオブジェクトを LucidLink のファイルスペースへリンクする（U21）。どちらの文書も、FSx for ONTAP のアクセスポイントに触れていない。LucidLink Suite の文書は今回読んでいない | 出典なしのまま。チェックリストは残すが、用途として勧めない |
-| N8 と、rclone mount、LucidLink のマウント | アクセスポイントを、ファイルのパスとして見せる | Mountpoint と同じく、公開の資料は見つからない。AWS のブログは、ファイルを使うアプリに NFS か SMB を示している（[根拠の有無](mountpoint-vs-s3-access-points.md#fsx-for-ontap-のデータに-mountpoint-を使う根拠の有無)） | 用途として勧めない。ファイルのパスが要るなら、NFS か SMB でボリュームをマウントする |
-| MCP クライアント（Kiro、Claude Desktop） | AI クライアントから、アクセスポイントのファイルを読む | AWS のブログは、Amazon Bedrock AgentCore の MCP ゲートウェイの先で、AWS Lambda がアクセスポイントを読む構成を示している（U7、N3）。手元の AI クライアントで S3 用の MCP サーバを動かし、アクセスポイントにつなぐ資料は見つからない | N3 の構成を先に検討する。パターンのページは未記入のまま |
+| ツール | 利用者の課題（出典） | FSx for ONTAP に集めたときの形 | 確かめた範囲 | 制約 |
+|---|---|---|---|---|
+| AWS CLI | スクリプトからの投入と確認。サーバー側コピーの指示（U16） | 投入、確認、バケットとの間のコピー | 一覧、取得、書き込み、マルチパート、削除、サーバー側コピー（[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)） | `--no-overwrite` は失敗する。`--storage-class STANDARD` を付けた書き込みは `InvalidStorageClass` で失敗する（[2026-12-06 の記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md)） |
+| s5cmd | 多数のファイルを並列に転送する（U22） | 計算結果や収集したデータを、一括でボリュームへ入れる | 4 KiB を 5,000 個と 64 MiB を 20 個、エラーなし。NFS で件数と SHA-256 が一致。`-n` で既存のキーを飛ばせた（[2026-12-06 の記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md)） | 5 GiB を超えるコピー元のサーバー側コピーは失敗した（[2026-11-30 の記録](../benchmarks/records/2026-11-30-client-tools-followup.md)）。性能は測っていない |
+| rclone | Dropbox などのストレージから移す（U23）。70 以上のストレージの間で同期する | 移行元のデータを、バケットではなくボリュームへ直接移す | ローカルのディレクトリからの同期と差分の同期。2 回目は転送 0 件、1 件の変更・追加・削除のあとは転送 2 件・削除 1 件（[2026-12-06 の記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md)）。Dropbox などからの移行そのものは試していない | 元の更新時刻はオブジェクトのメタデータに入り、NFS や SMB からはアップロードした時刻に見える。`check` はハッシュを比べられない。サーバー側コピーには `--s3-storage-class FSX_ONTAP` が要る |
+| rclone mount | 手元の端末から、クラウドのストレージをドライブとして使う。`--vfs-cache-mode writes` で通常のファイル操作に対応する（U24） | NFS や SMB で接続できない端末から、HTTPS でボリュームを使う | 作成、追記、途中の書き換え、名前の変更、上書き、削除が成功。名前の変更は、同じアクセスポイントの中のサーバー側コピーと削除で行われた（[2026-12-06 の記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md)）。VPC の外の端末からは試していない | `chmod` は反映されない。シンボリックリンクは失敗した。空のディレクトリは残らない。名前の変更は 2 段で、途中で失敗すると両方の名前が残りうる |
+| Mountpoint for Amazon S3 | 大きなデータを、多数のインスタンスから高いスループットで読む（[Mountpoint の README](https://github.com/awslabs/mountpoint-s3/blob/main/README.md)、AWS のブログ） | NAS 側で作られたデータを、S3 向けに組んだ Linux の計算環境が読む | マウント、新規書き込み、読み出し、フラグ付きの上書きと削除（[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)） | 既定では上書き、追記、削除ができず、名前の変更はできない。FSx for ONTAP のアクセスポイントがサポートの対象かは、文書に書かれていない（[使い分け](mountpoint-vs-s3-access-points.md)） |
+| File Mover Express | 撮影や制作の現場から、素材を整合性を確かめながら取り込む。監視フォルダから自動で送る（U20） | 撮った素材を、編集者が SMB で使うボリュームへ直接入れる | ダウンロードは成功した。アップロードは 1.2.0 で `InvalidStorageClass` になり、失敗した（[2026-12-06 の記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md)） | アップロードにストレージクラスを必ず付け、`FSX_ONTAP` を指定する設定がない。1.2.0 の時点では、取り込みには使えない |
+| LucidLink Connect | 離れた拠点の編集者が、大きな素材をダウンロードせずに開く。既存の S3 のデータを、コピーせずにファイルスペースへリンクする（U21、U25） | NAS 側で作られたボリュームのデータを、コピーせずに離れた拠点へ見せる | 試していない。Enterprise プランの追加機能で、料金は個別の見積もり（U26） | リンクしたファイルは読み取り専用で、上書きしたものは LucidLink 側の形式で保存される。元のオブジェクトが変わると、リンクを作り直すまで読めない（U25）。完成した素材のように、更新が少ないデータに向く |
+| LucidLink のファイルスペース（利用者のストレージに置く形） | ファイルスペースの置き場を、利用者のオブジェクトストレージにする（U26。Enterprise プランの Bring your own storage） | 集める形にならない（下の注） | 試していない | — |
 
-この表で「用途として勧めない」としたものは、動かないという意味ではありません。公開の資料が示す課題に結びつかないため、使う理由を利用者に示せない、という意味です。実際の要望が見つかったら、その場面と出典を添えて表を直します。
+**LucidLink のファイルスペースを置く形についての注:** LucidLink のファイルスペースは、デスクトップにドライブとしてマウントする共有ドライブです。データは、オブジェクトストレージに、ブロックに分けて暗号化した LucidLink 独自の形式で置かれます。データは LucidLink のクライアントを通してだけ読み書きでき、バケットに直接置いたり、バケットから直接読んだりはできないと、LucidLink の文書は書いています（U25、U27）。そのため、FSx for ONTAP のアクセスポイントを S3 形式の置き場として使えたとしても、ボリュームに置かれるのは LucidLink のブロックで、元のファイルではありません。NFS や SMB の利用者は、ファイルとして読めません。LucidLink がアクセスポイントを置き場として受け付けるかは、確かめていません。FSx for ONTAP にデータを集めて NFS や SMB の利用者と共有するなら、ファイルをそのままの形でリンクする LucidLink Connect が合います。
+
+**バケットへのコピーとの関係:** サーバー側コピー（U8）では、データはコピーを指示したクライアントを通りません。それでも、指示する呼び出し元は要り、FSx for ONTAP ユーザーガイドの手順は AWS CLI を使います（U16）。バケットに複製が要る場面（バケット側の機能、他のチームのバケットへの書き出し）では、サーバー側コピーか AWS DataSync（U18）を使います。AWS のブログの Mycom の事例は、分析のためにバケットに持っていた 2 つ目のコピーをやめ、ボリュームを直接読む形に変えました（U17）。
 
 ## 新規と既存の分け方
 
@@ -115,7 +119,7 @@ E4 のサーバー側コピーは、Access Point を直接読めるサービス�
 |---|---|---|---|
 | Access Point を S3 の API で直接使う | 読み手が S3 API に対応し、アクセスポイントのエイリアスか ARN を指定できる | 条件付き書き込み（`If-None-Match`）は未対応で、`aws s3 cp --no-overwrite` は失敗した（U15）。ストレージクラスは `FSX_ONTAP` だけ。そのほかの上限は [Playbook の制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) | 確認済み（4 ツールの操作、2026-11-24） |
 | ボリュームを NFS や SMB でマウントする | アプリがファイルパスを前提にする。名前の変更や追記が要る | ホストからボリュームへのネットワーク到達と、マウントの権限が要る | 確認済み（Playbook の実測。UNIX と NTFS のボリューム、SMB は workgroup の SVM と Linux の cifs。詳細は[他のリポジトリで確認済みの結果](other-results.md)）。このリポジトリでは測っていない |
-| Mountpoint for Amazon S3 でファイルパスとして見せる | 用途を示す公開の資料はない。ファイルのパスを使うアプリには、上の NFS や SMB のマウントを先に検討する。データの正本がバケットなら、バケットを Mountpoint でマウントする | 既定では上書き、追記、削除ができない。リネームは汎用バケットでは対応しない（S3 Express One Zone のみ。Mountpoint の SEMANTICS.md）。上書きを許可しない既定でも、存在確認の後に別のクライアントがアップロードすると置き換わりうる | 確認済み（2026-11-24、[記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)） |
+| Mountpoint for Amazon S3 や rclone mount でファイルパスとして見せる | S3 向けに組んだ Linux の計算環境（Mountpoint）や、NFS や SMB で接続できない端末（rclone mount）から使う。ファイルのパスを使うアプリには、まず上の NFS や SMB のマウントを検討する | 既定では上書き、追記、削除ができない。リネームは汎用バケットでは対応しない（S3 Express One Zone のみ。Mountpoint の SEMANTICS.md）。上書きを許可しない既定でも、存在確認の後に別のクライアントがアップロードすると置き換わりうる | 確認済み（2026-11-24、[記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)） |
 | バケットへサーバー側コピーする | バケット側の機能が要る。または正本がバケットにある | 複製が 2 か所になる。写るのは中身だけで、所有者、モード、更新時刻は、コピー先の設定とコピーした時刻になった（Playbook の実測。ファイルシステムユーザーが root の構成のみ。root 以外は未測定）。コピーは同一リージョン内（U8）。ファイルシステム間（FSx for OpenZFS を含む）のコピーは U8 にあるが、このリポジトリの範囲外 | 確認済み（バケット→ボリュームを 3 ツールで、2026-11-24）。ボリューム→バケットは Playbook の記録 |
 | SnapMirror や AWS DataSync で複製や移行をする | ボリューム単位の複製、属性を保つ移行 | このリポジトリはクライアントツールが対象のため扱わない | 範囲外 |
 
@@ -132,7 +136,7 @@ Access Point を作るときに、ネットワーク起点を選びます。2 �
 
 ## 出典一覧
 
-閲覧日は、U16〜U21 を除いて 2026-11-25（日本時間）です。U16〜U21 は各行に書いています。
+閲覧日は、U16〜U27 を除いて 2026-11-25（日本時間）です。U16〜U27 は各行に書いています。
 
 | ID | 出典 | URL |
 |---|---|---|
@@ -154,9 +158,14 @@ Access Point を作るときに、ネットワーク起点を選びます。2 �
 | U16 | FSx for ONTAP ユーザーガイド: Copying a file from an Amazon S3 bucket using an S3 access point（2026-12-06 に閲覧） | https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/copy-object-bucket-to-ap.html |
 | U17 | AWS Storage ブログ: How Mycom optimized its SaaS data fabric with Amazon S3 Access Points and Amazon FSx for NetApp ONTAP（2026-11-17 掲載、2026-12-06 に閲覧） | https://aws.amazon.com/blogs/storage/how-mycom-optimized-its-saas-data-fabric-with-amazon-s3-access-points-and-amazon-fsx-for-netapp-ontap/ |
 | U18 | AWS DataSync ユーザーガイド: Where can I transfer my data with AWS DataSync?（2026-12-06 に閲覧） | https://docs.aws.amazon.com/datasync/latest/userguide/working-with-locations.html |
-| U19 | AWS re:Post: Real time sync from FSx ONTAP to s3（質問、2026-12-06 に閲覧） | https://repost.aws/questions/QUcxjn8UNBQbifNgx8RA2CWg/real-time-sync-from-fsx-ontap-to-s3 | <!-- allow:naming: verbatim page title -->
 | U20 | awslabs/filemoverexpress の README（2026-12-06 に閲覧） | https://github.com/awslabs/filemoverexpress |
 | U21 | LucidLink: LucidLink Connect Overview（2026-12-06 に閲覧） | https://support.lucidlink.com/hc/en-us/articles/49404760111757-LucidLink-Connect-Overview |
+| U22 | s5cmd の README（2026-12-06 に閲覧） | https://github.com/peak/s5cmd |
+| U23 | AWS Storage ブログ: Migrate data from Dropbox to Amazon S3 using Rclone（2026-12-06 に閲覧） | https://aws.amazon.com/blogs/storage/migrate-data-from-dropbox-to-amazon-s3-using-rclone/ |
+| U24 | rclone の文書: rclone mount（2026-12-06 に閲覧） | https://rclone.org/commands/rclone_mount/ |
+| U25 | LucidLink: LucidLink Connect FAQ（2026-12-06 に閲覧） | https://support.lucidlink.com/hc/en-us/articles/43197646290061-LucidLink-Connect-FAQ |
+| U26 | LucidLink: Plans and pricing（2026-12-06 に閲覧） | https://www.lucidlink.com/pricing |
+| U27 | LucidLink: Access Filespace data through an S3 proxy (gateway)（2026-12-06 に閲覧） | https://support.lucidlink.com/hc/en-us/articles/31125540936845-Access-Filespace-data-through-an-S3-proxy-gateway |
 | 記録 | このリポジトリの 2026-11-24 の実機確認 | [2026-11-24-client-tools-stage3.md](../benchmarks/records/2026-11-24-client-tools-stage3.md) |
 | tool-facts | このリポジトリのツールの事実確認 | [tool-facts.md](tool-facts.md) |
 

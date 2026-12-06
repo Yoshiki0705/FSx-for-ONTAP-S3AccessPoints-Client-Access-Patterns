@@ -1,4 +1,4 @@
-# LucidLink Suite: 手動チェックリスト
+# LucidLink のファイルスペース（利用者のストレージに置く形）: 手動チェックリスト
 
 🌐 **言語**: **日本語** | [English](CHECKLIST.en.md)
 
@@ -8,7 +8,7 @@
 
 | 項目 | 記入 |
 |---|---|
-| ツール名 | LucidLink Suite |
+| ツール名 | LucidLink のファイルスペース（Bring your own storage） |
 | 版 | （記入） |
 | 確認日（日本時間） | （記入） |
 | 固定した Playbook コミット | （記入） |

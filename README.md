@@ -8,7 +8,7 @@ Amazon FSx for NetApp ONTAP（以下 FSx for ONTAP）の S3 Access Points（ボ�
 
 **こんな方に向いています:** FSx for ONTAP のデータを、スクリプトや定期ジョブから S3 API で扱う構成を検討している方。ツールを選ぶ前に、既定の動作で失敗する場面を知りたい方。
 
-> **現在の状態**: 1 構成・各操作 1 回の実機確認です。4 つのツール（AWS CLI、s5cmd、rclone、Mountpoint for Amazon S3）を 2026-11-24 に確かめ、2026-11-27 にサーバー側コピーの逆向きと大きなオブジェクト、NFS との併用、アクセスポイントの作り分けを確かめました（[記録](benchmarks/records/2026-11-24-client-tools-stage3.md)、[追加確認の記録](benchmarks/records/2026-11-27-client-tools-additional.md)）。性能の数値はありません。商用ツール（File Mover Express、LucidLink）と rclone mount は、手元で記入するチェックリストがあるだけで、実測していません。
+> **現在の状態**: 1 構成・各操作 1 回の実機確認です。4 つのツール（AWS CLI、s5cmd、rclone、Mountpoint for Amazon S3）を 2026-11-24 に確かめ、2026-11-27 にサーバー側コピーの逆向きと大きなオブジェクト、NFS との併用、アクセスポイントの作り分けを確かめました（[記録](benchmarks/records/2026-11-24-client-tools-stage3.md)、[追加確認の記録](benchmarks/records/2026-11-27-client-tools-additional.md)）。性能の数値はありません。2026-12-06 に、s5cmd、rclone、rclone mount、File Mover Express からボリュームへデータを集める操作を確かめました（[集約の記録](benchmarks/records/2026-12-06-client-tools-aggregation.md)）。File Mover Express 1.2.0 のアップロードは失敗しました。LucidLink は Enterprise プランの契約が要るため試しておらず、手元で記入するチェックリストがあります。ツールごとの利用者の課題と確かめた範囲は、[ユースケースの集約の表](docs/use-cases.md#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)にあります。
 
 ![Amazon EC2 上の 4 つのクライアントツールが、S3 Access Points を通して Amazon FSx for NetApp ONTAP のボリュームを S3 API で使い、Amazon S3 の汎用バケットとサーバー側コピーでつながり（バケットとボリュームの両方向で測った）、Amazon Athena、Amazon Bedrock、AWS Lambda、AWS Transfer Family が S3 API で読む構成の図](docs/images/s3ap-client-access-overview.svg)
 
@@ -48,7 +48,7 @@ Playbook へのリンクはコミット SHA に、Serverless-Patterns へのリ�
 | 群 | ツール | ディレクトリ |
 |---|---|---|
 | 取り込み・転送 | AWS CLI、rclone、s5cmd、AWS Transfer Family、File Mover Express | [patterns/ingest](patterns/ingest) |
-| ストリーミング・マウント | Mountpoint for Amazon S3、rclone mount、LucidLink Connect、LucidLink Suite | [patterns/streaming](patterns/streaming) |
+| ストリーミング・マウント | Mountpoint for Amazon S3、rclone mount、LucidLink Connect、LucidLink のファイルスペース | [patterns/streaming](patterns/streaming) |
 | MCP クライアント | Kiro、Claude Desktop | [patterns/mcp](patterns/mcp) |
 
 商用ツール（File Mover Express、LucidLink の 2 製品）は、手元で確認できる範囲の手動チェックリストを [checklists/vendor](checklists/vendor) に置きます。エージェントは商用ツールを操作しません。

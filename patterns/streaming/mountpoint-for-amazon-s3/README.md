@@ -8,7 +8,7 @@
 
 S3 のオブジェクトを、`open` や `read` のファイル操作で扱うためのクライアントです。FSx for ONTAP のデータには、S3 Access Points 経由のマウント、S3 API を直接使うツール、NFS または SMB の直接マウントの 3 つの経路があります。使い分けは [Mountpoint for Amazon S3 と S3 Access Points の使い分け](../../../docs/mountpoint-vs-s3-access-points.md) にあります。
 
-このページは、FSx for ONTAP のアクセスポイントを Mountpoint でマウントした互換性の記録です。この使い方を示す公開の資料は見つかっておらず、用途としては勧めません。ファイルのパスを使うアプリには、NFS か SMB でボリュームをマウントします。データの正本が S3 の汎用バケットにあるなら、そのバケットを Mountpoint でマウントします（[根拠の有無](../../../docs/mountpoint-vs-s3-access-points.md#fsx-for-ontap-のデータに-mountpoint-を使う根拠の有無)）。
+IAM ロールで S3 を読むように組んだ Linux の計算環境から、NAS 側で作られたボリュームのデータを読む場面が対象です。この使い方を FSx for ONTAP について示した公開の資料は見つかっていません。ファイルのパスを使うアプリで NFS や SMB が使えるなら、NFS か SMB でボリュームをマウントする方が、Mountpoint の書き込みの制約を受けません。データの正本が S3 の汎用バケットにあるなら、そのバケットを Mountpoint でマウントします（[根拠の有無](../../../docs/mountpoint-vs-s3-access-points.md#fsx-for-ontap-のデータに-mountpoint-を使う根拠の有無)）。
 
 ## 前提
 
