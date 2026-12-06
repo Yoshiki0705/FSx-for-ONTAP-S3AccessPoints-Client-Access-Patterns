@@ -8,7 +8,7 @@
 
 A client that lets applications handle S3 objects with file operations such as `open` and `read`. FSx for ONTAP data has three paths: mounting through S3 Access Points, tools that use the S3 API directly, and a direct NFS or SMB mount. The comparison is in [Mountpoint for Amazon S3 and S3 Access Points: choosing between them](../../../docs/mountpoint-vs-s3-access-points.en.md).
 
-This page is a compatibility record of mounting an FSx for ONTAP access point with Mountpoint. No public material that describes this use was found, and it is not recommended as a use. For apps that use file paths, mount the volume over NFS or SMB. If the primary copy of the data is in an S3 general purpose bucket, mount that bucket with Mountpoint ([basis](../../../docs/mountpoint-vs-s3-access-points.en.md#is-there-a-basis-for-using-mountpoint-on-fsx-for-ontap-data)).
+This page covers Linux compute set up to read S3 with an IAM role that needs to read volume data produced on the NAS side. No public material describes this use for FSx for ONTAP. If an app that uses file paths can use NFS or SMB, mounting the volume over NFS or SMB avoids Mountpoint's write constraints. If the primary copy of the data is in an S3 general purpose bucket, mount that bucket with Mountpoint ([basis](../../../docs/mountpoint-vs-s3-access-points.en.md#is-there-a-basis-for-using-mountpoint-on-fsx-for-ontap-data)).
 
 ## Prerequisites
 

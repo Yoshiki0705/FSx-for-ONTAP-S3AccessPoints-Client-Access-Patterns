@@ -1,4 +1,4 @@
-# LucidLink Suite: manual checklist
+# LucidLink filespace on your own storage: manual checklist
 
 🌐 **Language**: [日本語](CHECKLIST.md) | **English**
 
@@ -8,7 +8,7 @@
 
 | Item | Entry |
 |---|---|
-| Tool name | LucidLink Suite |
+| Tool name | LucidLink filespace (Bring your own storage) |
 | Version | (fill in) |
 | Date (JST) | (fill in) |
 | Pinned Playbook commit | (fill in) |

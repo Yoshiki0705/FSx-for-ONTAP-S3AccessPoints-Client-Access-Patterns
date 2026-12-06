@@ -6,7 +6,7 @@
 
 ## Overview and target use cases
 
-No public material that gives a reason to use this pattern was found in the 2026-12-06 recheck ([rechecking the no-source use cases](../../../docs/use-cases.en.md#rechecking-the-no-source-use-cases)).
+This covers reading files collected on the volume from an AI client. The setup the AWS blog shows has AWS Lambda reading the access point behind the Amazon Bedrock AgentCore MCP gateway (N3 in the [use cases](../../../docs/use-cases.en.md)). Running an S3 MCP server in a local AI client has not been tried yet.
 
 This covers calling an MCP server from Claude Desktop to use data reached through S3 Access Points as tools in an AI client. Which MCP server to use is undecided.
 

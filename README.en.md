@@ -8,7 +8,7 @@ This repository collects confirmation results on real hardware, selection guidan
 
 **Who it is for:** You are planning to reach FSx for ONTAP data over the S3 API from scripts or scheduled jobs, and you want to know, before choosing a tool, where its default behavior fails.
 
-> **Current status**: Real-hardware checks in one configuration, one run per operation. The four tools (AWS CLI, s5cmd, rclone, Mountpoint for Amazon S3) were checked on 2026-11-24. On 2026-11-27 the reverse direction of server-side copy, large objects, use alongside NFS, and separate access points were checked ([record](benchmarks/records/2026-11-24-client-tools-stage3.en.md), [additional record](benchmarks/records/2026-11-27-client-tools-additional.en.md)). There are no performance figures. The commercial tools (File Mover Express, LucidLink) and rclone mount are not measured; only manual checklists exist, to be filled in by hand.
+> **Current status**: Real-hardware checks in one configuration, one run per operation. The four tools (AWS CLI, s5cmd, rclone, Mountpoint for Amazon S3) were checked on 2026-11-24. On 2026-11-27 the reverse direction of server-side copy, large objects, use alongside NFS, and separate access points were checked ([record](benchmarks/records/2026-11-24-client-tools-stage3.en.md), [additional record](benchmarks/records/2026-11-27-client-tools-additional.en.md)). There are no performance figures. On 2026-12-06, collecting data onto the volume from s5cmd, rclone, rclone mount, and File Mover Express was checked ([collecting record](benchmarks/records/2026-12-06-client-tools-aggregation.en.md)). Uploads with File Mover Express 1.2.0 failed. LucidLink was not tried because it needs an Enterprise plan contract; a manual checklist exists to be filled in by hand. Each tool's users, their problems, and what was checked are in the [collecting table in the use cases](docs/use-cases.en.md#client-tool-users-and-collecting-data-on-fsx-for-ontap).
 
 ![Four client tools on Amazon EC2 use an Amazon FSx for NetApp ONTAP volume over the S3 API through S3 Access Points, connect to an Amazon S3 general purpose bucket by server-side copy (measured in both directions, bucket and volume), and Amazon Athena, Amazon Bedrock, AWS Lambda, and AWS Transfer Family read over the S3 API](docs/images/s3ap-client-access-overview-en.svg)
 
@@ -48,7 +48,7 @@ Links to the Playbook are pinned to a commit SHA, and links to Serverless-Patter
 | Group | Tools | Directory |
 |---|---|---|
 | Ingest and transfer | AWS CLI, rclone, s5cmd, AWS Transfer Family, File Mover Express | [patterns/ingest](patterns/ingest) |
-| Streaming and mount | Mountpoint for Amazon S3, rclone mount, LucidLink Connect, LucidLink Suite | [patterns/streaming](patterns/streaming) |
+| Streaming and mount | Mountpoint for Amazon S3, rclone mount, LucidLink Connect, LucidLink filespace | [patterns/streaming](patterns/streaming) |
 | MCP clients | Kiro, Claude Desktop | [patterns/mcp](patterns/mcp) |
 
 For commercial tools (File Mover Express and the two LucidLink products), [checklists/vendor](checklists/vendor) holds manual checklists limited to what can be confirmed by hand. Agents do not operate commercial tools.

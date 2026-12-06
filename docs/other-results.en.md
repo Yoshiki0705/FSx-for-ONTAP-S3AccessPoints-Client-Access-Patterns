@@ -23,7 +23,7 @@ For the following items, I searched `origin/main` of the Playbook and each Spoke
 
 | Item | State |
 |---|---|
-| File Mover Express, LucidLink Connect and LucidLink Suite | Only the manual checklists in this repository. No record in other repositories |
+| LucidLink Connect and LucidLink filespace | Only the manual checklists in this repository. No record in other repositories |
 
 Reproducing the AWS Transfer Family constraints (rename, append, VPC-origin refusal) in my own environment has no record in other repositories. It is in this repository's [2026-12-05 record](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.en.md). The Playbook's [constraints note section](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md#transfer-family-経由の制約と-1-回の実測) (in Japanese) gives the guide as the primary source and copies this record as a supplement.
 

@@ -21,16 +21,16 @@
 | rclone v1.76.0 | M [記録](../benchmarks/records/2026-11-24-client-tools-stage3.md) | M [記録](../benchmarks/records/2026-11-24-client-tools-stage3.md) | M [記録](../benchmarks/records/2026-11-24-client-tools-stage3.md) | C | M [記録](../benchmarks/records/2026-11-24-client-tools-stage3.md) | - | 2026-11-24 | dde6b44aa97b | [2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md) |
 | s5cmd v2.3.0 | M [記録](../benchmarks/records/2026-11-24-client-tools-stage3.md) | M [記録](../benchmarks/records/2026-11-24-client-tools-stage3.md) | M [記録](../benchmarks/records/2026-11-24-client-tools-stage3.md) | C | M [記録](../benchmarks/records/2026-11-24-client-tools-stage3.md) | - | 2026-11-24 | dde6b44aa97b | [2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md) |
 | AWS Transfer Family（マネージドサービス。版の概念なし） | M [記録](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.md) | M [記録](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.md) | M [記録](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.md) | C | M [記録](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.md) | - | 2026-12-05 | dde6b44aa97b | [2026-12-05 の記録](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.md) |
-| File Mover Express（版は未確認） | C | C | C | C | C | - | - | - | - |
+| File Mover Express 1.2.0 | C | M [記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md) | M [記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md) | M [記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md) | C | - | 2026-12-06 | dde6b44aa97b | [記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md)（書き込みは `InvalidStorageClass` で失敗） |
 
 ## ストリーミング・マウントツール
 
 | ツール | 一覧 | 取得 | 書き込み | マルチパート | 削除 | マウント時の挙動 | 確認日 | 固定した Playbook コミット | 出典 |
 |---|---|---|---|---|---|---|---|---|---|
 | Mountpoint for Amazon S3 1.24.0 | M [記録](../benchmarks/records/2026-11-24-client-tools-stage3.md) | M [記録](../benchmarks/records/2026-11-24-client-tools-stage3.md) | M [記録](../benchmarks/records/2026-11-24-client-tools-stage3.md) | M [記録](../benchmarks/records/2026-11-24-client-tools-stage3.md) | M [記録](../benchmarks/records/2026-11-24-client-tools-stage3.md) | M [記録](../benchmarks/records/2026-11-24-client-tools-stage3.md) | 2026-11-24 | dde6b44aa97b | [2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md) |
-| rclone mount（版は未確認） | C | C | C | C | C | C | - | - | - |
+| rclone mount（rclone v1.76.0） | M [記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md) | M [記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md) | M [記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md) | C | M [記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md) | M [記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md) | 2026-12-06 | dde6b44aa97b | [記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md) |
 | LucidLink Connect（版は未確認） | C | C | C | C | C | C | - | - | - |
-| LucidLink Suite（版は未確認） | C | C | C | C | C | C | - | - | - |
+| LucidLink のファイルスペース（利用者のストレージに置く形。版は未確認） | C | C | C | C | C | C | - | - | - |
 
 ## ツールが使う S3 操作と対応表の照合
 
