@@ -6,6 +6,8 @@
 
 ## Overview and target use cases
 
+No public material that gives a reason to use this pattern was found in the 2026-12-06 recheck ([rechecking the no-source use cases](../../../docs/use-cases.en.md#rechecking-the-no-source-use-cases)).
+
 This covers calling an MCP server from Claude Desktop to use data reached through S3 Access Points as tools in an AI client. Which MCP server to use is undecided.
 
 ## Prerequisites
