@@ -2,9 +2,13 @@
 
 🌐 **Language**: [日本語](README.md) | **English**
 
-This repository collects setup steps, confirmation results, and selection guidance for using Amazon FSx for NetApp ONTAP (FSx for ONTAP) S3 Access Points from client tools on your own machines and servers.
+This repository collects confirmation results on real hardware, selection guidance, and setup steps for using Amazon FSx for NetApp ONTAP (FSx for ONTAP) S3 Access Points (the feature that attaches an S3 API entry to a volume) from client tools such as AWS CLI, s5cmd, rclone, and Mountpoint for Amazon S3 (called "client access" below).
 
-> **Current state**: This is one configuration and one run per operation on real hardware. Four tools (AWS CLI, s5cmd, rclone, Mountpoint for Amazon S3) were checked on 2026-11-24, and on 2026-11-27 the reverse direction of server-side copy, large objects, use alongside NFS, and splitting access points were checked ([record](benchmarks/records/2026-11-24-client-tools-stage3.en.md), [additional checks record](benchmarks/records/2026-11-27-client-tools-additional.en.md)). There are no performance numbers. Commercial tools and rclone mount remain `candidate` (unconfirmed).
+**Why it exists:** The S3 operations in AWS's compatibility list are not the same as the operations a tool sends by default, and the documents alone do not tell you which tool fails where. For example, `aws s3 cp --no-overwrite` fails because it sends a conditional write, and the server-side copy of rclone fails because it sends `STANDARD` as the storage class. The results here come from trying the tools on real hardware, so that you can learn about such failures before you choose a tool.
+
+**Who it is for:** You are planning to reach FSx for ONTAP data over the S3 API from scripts or scheduled jobs, and you want to know, before choosing a tool, where its default behavior fails.
+
+> **Current status**: Real-hardware checks in one configuration, one run per operation. The four tools (AWS CLI, s5cmd, rclone, Mountpoint for Amazon S3) were checked on 2026-11-24. On 2026-11-27 the reverse direction of server-side copy, large objects, use alongside NFS, and separate access points were checked ([record](benchmarks/records/2026-11-24-client-tools-stage3.en.md), [additional record](benchmarks/records/2026-11-27-client-tools-additional.en.md)). There are no performance figures. The commercial tools (File Mover Express, LucidLink) and rclone mount are not measured; only manual checklists exist, to be filled in by hand.
 
 ![Four client tools on Amazon EC2 use an Amazon FSx for NetApp ONTAP volume over the S3 API through S3 Access Points, connect to an Amazon S3 general purpose bucket by server-side copy (measured in both directions, bucket and volume), and Amazon Athena, Amazon Bedrock, AWS Lambda, and AWS Transfer Family read over the S3 API](docs/images/s3ap-client-access-overview-en.svg)
 
