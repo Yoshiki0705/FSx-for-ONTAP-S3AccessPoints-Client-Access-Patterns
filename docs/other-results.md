@@ -25,7 +25,7 @@
 |---|---|
 | File Mover Express、LucidLink Connect、LucidLink Suite | このリポジトリの手動チェックリストだけです。他のリポジトリに記録なし |
 
-AWS Transfer Family 経由の制約（リネーム、追記、VPC 起点の拒否）の自環境での再現は、他のリポジトリには記録がなく、このリポジトリの [2026-12-05 の記録](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.md)にあります。Playbook の[制約ノートの該当節](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md#transfer-family-経由の制約と-1-回の実測)が、ガイドの記述を一次情報として、この記録を補足として転記しています。
+AWS Transfer Family 経由の制約（リネーム、追記、VPC 起点の拒否）を実機で再現した記録は、他のリポジトリにはなく、このリポジトリの [2026-12-05 の記録](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.md)にあります。Playbook の[制約ノートの該当節](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md#transfer-family-経由の制約と-1-回の実測)が、ガイドの記述を一次情報として、この記録を補足として転記しています。
 
 記録が増えたときは、この表から上の表へ移します。
 
