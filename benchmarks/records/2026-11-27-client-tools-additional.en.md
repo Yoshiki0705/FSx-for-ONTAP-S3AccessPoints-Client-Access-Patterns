@@ -48,7 +48,7 @@ Three access points were attached to one volume (VPC origin with `root`, VPC ori
 | `pcuser`: read the first 100 bytes of a file created by `root` | Succeeded |
 | `pcuser`: write to a volume whose root is owned by `root` (mode 755) | `AccessDenied` |
 | `pcuser`: write after changing the owner of the volume root to UID 65534 | Succeeded. The new file was owned by 65534:65534, mode 644 |
-| `pcuser`: overwrite a `root`-owned file (mode 644) in a 777 directory | Succeeded |
+| `pcuser`: overwrite a `root`-owned file (mode 644) in a 777 directory | Succeeded. The reason is checked in the [2026-12-06 record](2026-12-06-overwrite-permission-pcuser.en.md) |
 | List a VPC-origin access point from outside the VPC (a laptop) | `AccessDenied` (explicit deny in a resource-based policy) |
 | List, write, and `head-object` an internet-origin access point from the same laptop | Succeeded |
 | One 100 MiB part of an incomplete multipart upload (volume used space read through ONTAP REST) | 274,239,488 bytes before, with the part in place, and after the abort. Not visible over NFS. File-system-level usage and CloudWatch were not read in this record ([2026-11-30 record](2026-11-30-client-tools-followup.en.md#incomplete-multipart-upload-and-space-usage)) |
