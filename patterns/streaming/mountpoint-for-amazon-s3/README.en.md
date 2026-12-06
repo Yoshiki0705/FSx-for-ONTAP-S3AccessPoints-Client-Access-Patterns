@@ -2,11 +2,13 @@
 
 🌐 **Language**: [日本語](README.md) | **English**
 
-> **Confirmation level**: The version and the file operation behavior are confirmed from the official documents (`D`, 2026-11-24). Whether an FSx for ONTAP access point can be mounted is not stated and has not been measured (`C`). Measured (2026-11-24): It mounted with both alias and ARN. New writes, reads, overwrite and delete (with the flags), rename and append gave the same results as a mount of an ordinary bucket in the same run.
+> **Confirmation level**: The version and the file operation behavior are confirmed from the official documents (`D`, 2026-11-24). The documents do not say whether an FSx for ONTAP access point can be mounted. Measured (2026-11-24, once): It mounted with both alias and ARN. New writes, reads, overwrite and delete (with the flags), rename and append gave the same results as a mount of an ordinary bucket in the same run.
 
 ## Overview and target use cases
 
 A client that lets applications handle S3 objects with file operations such as `open` and `read`. FSx for ONTAP data has three paths: mounting through S3 Access Points, tools that use the S3 API directly, and a direct NFS or SMB mount. The comparison is in [Mountpoint for Amazon S3 and S3 Access Points: choosing between them](../../../docs/mountpoint-vs-s3-access-points.en.md).
+
+This page is a compatibility record of mounting an FSx for ONTAP access point with Mountpoint. No public material that describes this use was found, and it is not recommended as a use. For apps that use file paths, mount the volume over NFS or SMB. If the primary copy of the data is in an S3 general purpose bucket, mount that bucket with Mountpoint ([basis](../../../docs/mountpoint-vs-s3-access-points.en.md#is-there-a-basis-for-using-mountpoint-on-fsx-for-ontap-data)).
 
 ## Prerequisites
 
@@ -25,7 +27,7 @@ mount-s3 arn:aws:s3:region:account-id:accesspoint/my-access-point /path/to/mount
 mount-s3 my-access-point-hrzrlukc5m36ft7okagglf3gmwluquse1b-s3alias /path/to/mount
 ```
 
-The documents do not say whether the alias of an FSx for ONTAP access point (`-ext-s3alias`) can be given in this form (`C`). Stage 3 tries it.
+The documents do not say whether the alias of an FSx for ONTAP access point (`-ext-s3alias`) can be given in this form. On 2026-11-24 it mounted with both the alias and the ARN ([record](../../../benchmarks/records/2026-11-24-client-tools-stage3.en.md)).
 
 ## Verification steps
 
@@ -37,16 +39,16 @@ Run them in the Mountpoint section of the [stage 3 runbook](../../../benchmarks/
 - By default only creating new files is allowed. Overwrite needs `--allow-overwrite` and delete needs `--allow-delete`.
 - Rename and append apply only to S3 Express One Zone.
 - Creating a directory is a local-only operation, and an existing directory can be neither removed nor renamed.
-- The Mountpoint README says it does not support S3-compatible storage other than Amazon S3.
+- The Mountpoint README says it is designed for Amazon S3. It may work on other storage services with S3-like APIs, but those uses are not supported. It does not say whether FSx for ONTAP access points fall under this.
 
-The sources are [SEMANTICS.md](https://github.com/awslabs/mountpoint-s3/blob/main/doc/SEMANTICS.md) and the [README](https://github.com/awslabs/mountpoint-s3/blob/main/README.md) (read on 2026-11-24).
+The sources are [SEMANTICS.md](https://github.com/awslabs/mountpoint-s3/blob/main/doc/SEMANTICS.md) and the [README](https://github.com/awslabs/mountpoint-s3/blob/main/README.md) (SEMANTICS.md read on 2026-11-24, the README on 2026-12-06).
 
 ## How to choose
 
 | Item | Content |
 |---|---|
-| Suited to | Applications that mostly read large objects. Writing new files sequentially from one client |
-| Constraints | Whether it accepts FSx for ONTAP access points is unconfirmed. Rename and append are expected to be unavailable |
+| Suited to | For Mountpoint in general, applications that mostly read large objects, and writing new files sequentially from one client. No public material was found for using it on FSx for ONTAP access points ([basis](../../../docs/mountpoint-vs-s3-access-points.en.md#is-there-a-basis-for-using-mountpoint-on-fsx-for-ontap-data)) |
+| Constraints | The documents do not say whether it is supported. Rename and append failed, the same as on a general purpose bucket (2026-11-24) |
 | Other options | [How to choose](../../../docs/how-to-choose.en.md) |
 
 ## Cleanup and rollback
@@ -59,5 +61,5 @@ Unmount with `umount`. The access point and the bucket created in stage 3 are re
 |---|---|---|
 | Current version (1.25.0) | `D` | [Mountpoint changelog](https://github.com/awslabs/mountpoint-s3/blob/main/mountpoint-s3/CHANGELOG.md), 2026-12-04 (unchanged since 2026-11-24) |
 | File operation behavior | `D` | [SEMANTICS.md](https://github.com/awslabs/mountpoint-s3/blob/main/doc/SEMANTICS.md), 2026-11-24 |
-| Setup steps | `C` | - |
+| Setup steps | `M` | [2026-11-24 record](../../../benchmarks/records/2026-11-24-client-tools-stage3.en.md) |
 | Verification steps | `M` | [2026-11-24 record](../../../benchmarks/records/2026-11-24-client-tools-stage3.en.md) |
