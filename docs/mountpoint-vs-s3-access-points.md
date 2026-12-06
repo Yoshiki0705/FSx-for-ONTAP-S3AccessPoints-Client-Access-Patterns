@@ -10,7 +10,7 @@ FSx for ONTAP のデータに届く経路は、次の 3 つがあります。こ
 
 | 記号 | 経路 | 入口 | FSx for ONTAP での前提 |
 |---|---|---|---|
-| a | Mountpoint for Amazon S3 でアクセスポイントをマウントする | `mount-s3 <エイリアス> <マウント先>` | Mountpoint が FSx for ONTAP のアクセスポイントを受け付けるか、文書に記載なし（`C`）。Mountpoint の README は Amazon S3 以外の S3 互換ストレージをサポートしないと書く（S16） |
+| a | Mountpoint for Amazon S3 でアクセスポイントをマウントする | `mount-s3 <エイリアス> <マウント先>` | Mountpoint が FSx for ONTAP のアクセスポイントを受け付けるか、文書に記載なし。2026-11-24 にマウントと基本の操作が動くことを 1 回確認した。この使い方を示す公開の資料は見つかっていない（[下の節](#fsx-for-ontap-のデータに-mountpoint-を使う根拠の有無)） |
 | b | S3 API を直接使うツール（AWS CLI、s5cmd、rclone）でアクセスポイントに届く | `aws s3 ...`、`s5cmd ...`、`rclone ...` | ARN またはエイリアスを指定できる。指定できるかは、AWS CLI は文書にあり（S6）、s5cmd と rclone は記載なし（`C`） |
 | c | FSx for ONTAP のボリュームを NFS または SMB で直接マウントする（参考） | OS の `mount` | アクセスポイントを付けても、NFS と SMB での動作は変わらない（S4） |
 
@@ -32,12 +32,31 @@ FSx for ONTAP のデータに届く経路は、次の 3 つがあります。こ
 
 | 条件 | 先に検討する経路 | 確認が要ること |
 |---|---|---|
-| アプリケーションはファイルのパスしか受け付けず、読み出しが中心 | a または c | a は、Mountpoint が FSx for ONTAP のアクセスポイントを受け付けるかを実機で確認する。c は、クライアントの ID と ACL の設計 |
+| アプリケーションはファイルのパスしか受け付けず、データの正本が FSx for ONTAP のボリュームにある | c | クライアントの ID と ACL の設計。ボリュームへのネットワーク到達 |
+| アプリケーションはファイルのパスしか受け付けず、データの正本が S3 の汎用バケットにある | バケットを Mountpoint でマウントする（このページの経路の外） | 両者の間でデータを写すなら、[サーバー側コピー](server-side-copy.md) |
 | 一括コピー、定期同期、バッチの取り込み | b | ツールがアクセスポイントのエイリアスを受け付けるか、対応表が未対応とする操作を発行しないか |
 | リネーム、追記、権限変更を使うアプリケーション | c | S3 API 側から同じデータをどう使うか |
-| S3 側の権限を IAM とアクセスポイントで絞りたい | a または b | アクセスポイントのファイルシステムユーザーの権限が、実際の上限になる点 |
+| S3 側の権限を IAM とアクセスポイントで絞りたい | b | アクセスポイントのファイルシステムユーザーの権限が、実際の上限になる点 |
 | 別アカウントのバケットとの間でデータを移す | b | 同一リージョンのコピーだけ。[サーバー側コピー](server-side-copy.md) |
+
+## FSx for ONTAP のデータに Mountpoint を使う根拠の有無
+
+2026-12-06 に、Mountpoint を FSx for ONTAP のアクセスポイントに使う用途を、AWS の文書、AWS のブログ、AWS re:Post、Mountpoint の GitHub の Issue で探しました。この使い方を示す公開の資料は見つかりませんでした。見つからないことは、用途がないことの証明ではありません。
+
+読んだ資料の記述は次のとおりです（2026-12-06 に閲覧）。README は全文を読みました。ブログとユーザーガイドは、本文の全文を取得して、Mountpoint と mount の語を検索しました。
+
+| 資料 | 記述 |
+|---|---|
+| [Mountpoint の README](https://github.com/awslabs/mountpoint-s3/blob/main/README.md)（S16） | Amazon S3 のために設計されている。向く使い方として、S3 の大きなオブジェクトを多数のインスタンスから読む、大きなデータの一部を事前に予測できないまま読む、出力を S3 へ直接書く、の 3 つを挙げる。S3 に似た API を持つ他のストレージでは動く場合があるが、サポートの対象外とする |
+| AWS Storage Blog「[Bridge legacy and modern applications with Amazon S3 Access Points for Amazon FSx](https://aws.amazon.com/blogs/storage/bridge-legacy-and-modern-applications-with-amazon-s3-access-points-for-amazon-fsx/)」（2026-03-05 掲載） | ファイルを使う既存のアプリは、EC2 から NFS か SMB でファイルシステムをマウントする。コンテナのアプリは、AWS SDK でアクセスポイントを使う。Mountpoint は出てこない | <!-- allow:naming: verbatim page title -->
+| FSx for ONTAP ユーザーガイド「[Accessing your data via Amazon S3 access points](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/accessing-data-via-s3-access-points.html)」 | アクセスポイントの目的は、S3 で動くアプリとサービスから、ファイルのデータを移さずに使うこと。Mountpoint は出てこない |
+
+このリポジトリでは、次のように扱います。
+
+- ファイルのパスを使うアプリが FSx for ONTAP のボリュームのデータを使うなら、NFS か SMB でボリュームをマウントします（経路 c）。Mountpoint の書き込みの制約（上書き、追記、リネーム）を受けません。
+- データの正本が S3 の汎用バケットにあり、ファイルのパスで読むなら、そのバケットを Mountpoint でマウントします。Mountpoint の README が想定する使い方です。ボリュームとバケットの間でデータを写すときは、[サーバー側コピー](server-side-copy.md)を使います。
+- Mountpoint で FSx for ONTAP のアクセスポイントをマウントできたことは、互換性の記録として残します。用途としては勧めません。
 
 ## 2026-11-24 の実機確認の結果
 
-経路 a と経路 b は 2026-11-24 に 1 回ずつ実機で確かめました（[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)）。Mountpoint for Amazon S3 は、FSx for ONTAP のアクセスポイントをエイリアスでも ARN でもマウントできました。新規書き込み、読み出し、上書きと削除（フラグ付き）、リネーム、追記の結果は、同じ回の通常のバケットのマウントと同じでした。経路 c（NFS）は確かめていません。
+経路 a と経路 b は 2026-11-24 に 1 回ずつ実機で確かめました（[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)）。Mountpoint for Amazon S3 は、FSx for ONTAP のアクセスポイントをエイリアスでも ARN でもマウントできました。新規書き込み、読み出し、上書きと削除（フラグ付き）、リネーム、追記の結果は、同じ回の通常のバケットのマウントと同じでした。経路 c は、2026-11-27 に NFS v4.1 のマウントで、S3 API と同じファイルを読み書きできることを確かめました（[2026-11-27 の記録](../benchmarks/records/2026-11-27-client-tools-additional.md)）。

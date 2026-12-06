@@ -7,7 +7,7 @@ This page is a table for choosing a client tool by use case and requirements. Ev
 | Use case | Group to consider | Constraints to check for each option |
 |---|---|---|
 | Move large amounts of data by command or scheduled job | Ingest and transfer (AWS CLI, rclone, s5cmd, AWS Transfer Family, File Mover Express) | Authentication method, multipart handling, retry behavior, where it must run |
-| Present the data to applications or users like a file system | Streaming and mount (Mountpoint for Amazon S3, rclone mount, LucidLink Connect, LucidLink Suite) | Whether writes and deletes work, how consistency appears, cache location and size |
+| Present the data to applications or users like a file system | Streaming and mount (Mountpoint for Amazon S3, rclone mount, LucidLink Connect, LucidLink Suite) | Whether writes and deletes work, how consistency appears, cache location and size. For apps that use file paths, consider an NFS or SMB mount of the volume first. No public material was found for mounting an access point with Mountpoint ([basis](mountpoint-vs-s3-access-points.en.md#is-there-a-basis-for-using-mountpoint-on-fsx-for-ontap-data)) |
 | Call it as a tool from an AI client | MCP clients (Kiro, Claude Desktop) | Where the config file lives, how the server starts, how credentials are passed |
 
 ## Axes for choosing
