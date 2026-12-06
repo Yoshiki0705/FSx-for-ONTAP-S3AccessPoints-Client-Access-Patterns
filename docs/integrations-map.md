@@ -28,8 +28,8 @@ Amazon FSx for NetApp ONTAP（以下 FSx for ONTAP）の S3 Access Points は、
 | Dremio Cloud | 外部製品 | E8a: 読み取りと、結果の書き戻し | 公式の想定（NetApp と、ほぼ同じ内容の Dremio 自身のブログ） | なし | U11、U12 |
 | Snowflake | 外部製品 | E8b: 外部テーブル。検証 2026-05、読めた。条件は [use-cases の注 E8-b](use-cases.md) | 公開事例（著者の記事、1 環境） | なし | U13 |
 | Databricks | 外部製品 | E8c: 検証 2026-05、一部だけ読めた。条件は [use-cases の注 E8-c](use-cases.md) | 公開事例（著者の記事、1 環境） | なし | U14 |
-| ファイルパスとして使うアプリ | アプリ | N8: S3 API を使えないアプリへのファイルパスの提供 | 推定。マウントと基本操作は確認 | Mountpoint for Amazon S3 | 記録 |
-| 商用の転送・ストリーミング製品 | 外部製品 | E9: File Mover Express、LucidLink Connect、LucidLink Suite | 推定 | 商用ツール（手動チェックリスト） | tool-facts |
+| ファイルパスとして使うアプリ | アプリ | N8: S3 API を使えないアプリへのファイルパスの提供 | 出典なし。マウントと基本操作は確認 | Mountpoint for Amazon S3 | 記録 |
+| 商用の転送・ストリーミング製品 | 外部製品 | E9: File Mover Express、LucidLink Connect、LucidLink Suite | 出典なし | 商用ツール（手動チェックリスト） | tool-facts |
 
 ## クライアントツールごとの関わり
 
@@ -39,7 +39,7 @@ Amazon FSx for NetApp ONTAP（以下 FSx for ONTAP）の S3 Access Points は、
 | s5cmd | 大量転送（E6）、サーバー側コピー（N5、E4a、E4b）、定期ジョブ（E5） | 一覧、取得、書き込み、削除、サーバー側コピー（性能は未測定） | [patterns/ingest/s5cmd](../patterns/ingest/s5cmd/README.md) |
 | rclone | ほかのストレージとの同期（E7）、サーバー側コピー（N5、E4a、E4b） | 一覧、取得、書き込み、削除、サーバー側コピー。コピーには `--s3-storage-class FSX_ONTAP` が要った | [patterns/ingest/rclone](../patterns/ingest/rclone/README.md) |
 | Mountpoint for Amazon S3 | S3 API を使えないアプリへのファイルパス（N8） | エイリアスと ARN でのマウント、新規書き込み、読み出し、`--allow-overwrite --allow-delete` での上書きと削除 | [patterns/streaming/mountpoint-for-amazon-s3](../patterns/streaming/mountpoint-for-amazon-s3/README.md) |
-| MCP クライアント（Kiro、Claude Desktop） | AI クライアントからの一覧、読み取り、検索（N3 に近い構成） | なし（推定） | [patterns/mcp](../patterns/mcp/kiro/README.md) |
+| MCP クライアント（Kiro、Claude Desktop） | AI クライアントからの一覧、読み取り、検索（N3 に近い構成） | なし（出典なし） | [patterns/mcp](../patterns/mcp/kiro/README.md) |
 | 商用の転送・ストリーミング製品 | E9 | なし（手動チェックリストを利用者が記入） | [checklists/vendor](../checklists/vendor/file-mover-express/CHECKLIST.md) |
 
 ## 経路の選び方

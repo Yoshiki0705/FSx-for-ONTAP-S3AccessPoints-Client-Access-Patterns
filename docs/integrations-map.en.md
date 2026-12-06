@@ -28,8 +28,8 @@ The classes differ by the kind of public evidence, not by product merit. A targe
 | Dremio Cloud | External product | E8a: Reads, and writes results back | Official expectation (Dremio's own blog, with nearly the same content as the NetApp blog) | None | U11, U12 |
 | Snowflake | External product | E8b: An external table. Checked 2026-05; reads worked. Conditions in [note E8-b of Use cases](use-cases.en.md) | Public case (the author's article, one environment) | None | U13 |
 | Databricks | External product | E8c: Checked 2026-05; only partly worked. Conditions in [note E8-c of Use cases](use-cases.en.md) | Public case (the author's article, one environment) | None | U14 |
-| Apps that use file paths | App | N8: Provide file paths to apps that cannot use the S3 API | Estimate. Mount and basic operations checked | Mountpoint for Amazon S3 | Record |
-| Commercial transfer and streaming products | External product | E9: File Mover Express, LucidLink Connect, LucidLink Suite | Estimate | Commercial tools (manual checklist) | tool-facts |
+| Apps that use file paths | App | N8: Provide file paths to apps that cannot use the S3 API | No source. Mount and basic operations checked | Mountpoint for Amazon S3 | Record |
+| Commercial transfer and streaming products | External product | E9: File Mover Express, LucidLink Connect, LucidLink Suite | No source | Commercial tools (manual checklist) | tool-facts |
 
 ## What each client tool is involved in
 
@@ -39,7 +39,7 @@ The classes differ by the kind of public evidence, not by product merit. A targe
 | s5cmd | Bulk transfer (E6), server-side copy (N5, E4a, E4b), scheduled jobs (E5) | List, get, put, delete, server-side copy (performance not measured) | [patterns/ingest/s5cmd](../patterns/ingest/s5cmd/README.en.md) |
 | rclone | Sync with other storage (E7), server-side copy (N5, E4a, E4b) | List, get, put, delete, server-side copy. The copy needed `--s3-storage-class FSX_ONTAP` | [patterns/ingest/rclone](../patterns/ingest/rclone/README.en.md) |
 | Mountpoint for Amazon S3 | File paths for apps that cannot use the S3 API (N8) | Mount by alias and by ARN, new writes, reads, overwrite and delete with `--allow-overwrite --allow-delete` | [patterns/streaming/mountpoint-for-amazon-s3](../patterns/streaming/mountpoint-for-amazon-s3/README.en.md) |
-| MCP clients (Kiro, Claude Desktop) | List, read, and search from an AI client (a setup close to N3) | None (estimate) | [patterns/mcp](../patterns/mcp/kiro/README.en.md) |
+| MCP clients (Kiro, Claude Desktop) | List, read, and search from an AI client (a setup close to N3) | None (no source) | [patterns/mcp](../patterns/mcp/kiro/README.en.md) |
 | Commercial transfer and streaming products | E9 | None (the user fills in a manual checklist) | [checklists/vendor](../checklists/vendor/file-mover-express/CHECKLIST.en.md) |
 
 ## How to choose an entry
