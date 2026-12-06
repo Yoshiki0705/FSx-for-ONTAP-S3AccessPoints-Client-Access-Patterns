@@ -38,6 +38,7 @@ As a control that should succeed, run AWS CLI `put-object` (without `--storage-c
 
 - 1.2.0 always sends a storage class with uploads. The configuration accepts eight AWS classes, and anything else becomes `STANDARD` (`upload.go` in the source, read on 2026-12-06). The access point rejected `STANDARD` with `InvalidStorageClass` and accepted only `FSX_ONTAP` or no storage class. So uploads and hot folder ingest cannot be used.
 - Downloads work. The responses carried no checksum, so the SDK skipped response validation.
+- On 2026-12-06 I proposed upstream a change that accepts `FSX_ONTAP` or allows omitting the storage class ([issue #224](https://github.com/awslabs/filemoverexpress/issues/224)). I do not know when it will be addressed.
 
 ## How to choose
 
