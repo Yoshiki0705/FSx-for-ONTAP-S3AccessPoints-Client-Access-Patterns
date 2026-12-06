@@ -21,7 +21,7 @@ AWS CLI、s5cmd、rclone、Mountpoint for Amazon S3 の 4 つについて、現�
 | rclone | v1.76.0（2026-11-06） | `rclone copy`、`ls`、`sync`、`mount` | 文書に記載なし（`C`）。`force_path_style` の既定は `true`（`D`）で、S3 Access Points は仮想ホスト形式だけ（`D`、S2）なので、`false` にする必要があるかを測った。`true` でも `lsf` と `copyto` はエイリアスに届いた（[2026-11-30 の記録](../benchmarks/records/2026-11-30-client-tools-followup.md#force_path_style--true-での動作)、各 1 回。他の操作は未測定） | S2、S11、S12 |
 | Mountpoint for Amazon S3 | 1.25.0（2026-11-12） | `mount-s3 <バケット名またはアクセスポイント> <マウント先>` | S3 標準バケットとディレクトリバケットのアクセスポイントは、ARN またはエイリアスで指定できると記載（`D`）。FSx for ONTAP のアクセスポイントを指定できるかは、文書に記載なし（`C`） | S13、S15、S16 |
 
-段階 3 で使った版は、AWS CLI 2.38.0（AMI に同梱）、Mountpoint 1.24.0 です。最新版での動作は確認していません。AWS CLI 2.43.2 は、2026-12-05 に一部の操作を測りました（[記録](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.md)）。
+段階 3 で使った版は、AWS CLI 2.38.0（AMI に同梱）、Mountpoint 1.24.0 です。Mountpoint 1.25.0 は、2026-12-06 に同じケースを実行し、結果は同じでした（[記録](../benchmarks/records/2026-12-06-unmeasured-items-recheck.md)）。AWS CLI と s5cmd と rclone の最新版での動作は、確認していません。AWS CLI 2.43.2 は、2026-12-05 に一部の操作を測りました（[記録](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.md)）。
 
 2026-12-04 に最新版を再確認しました。AWS CLI は 2.42.2 から 2.43.2 に進みました。この間の変更履歴（[CHANGELOG](https://github.com/aws/aws-cli/blob/v2/CHANGELOG.rst)）には、`aws s3` コマンドと s3transfer に関する項目はなく、S3 の API の追加（`GetPart`、2.42.6）だけがあります。このリポジトリで測った操作には含まれません。s5cmd、rclone、Mountpoint の最新版は、2026-11-24 から変わっていません。
 

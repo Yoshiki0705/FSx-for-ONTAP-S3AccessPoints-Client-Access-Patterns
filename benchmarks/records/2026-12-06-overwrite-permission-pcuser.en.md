@@ -40,7 +40,7 @@ In the 2026-11-27 record ([additional checks](2026-11-27-client-tools-additional
 - Both overwrites that succeeded (`pcuser` and `root`) changed the inode. The file was re-created and swapped in, not rewritten in place.
 - A write by the same UID 65534 to `d777/f.txt` over NFS was refused, so a write that depends only on the file mode does not pass.
 - So the overwrite through the `pcuser` access point fits a replacement that the directory's write permission allows. How ONTAP implements this internally was not read in this record.
-- One configuration, each operation once. I did not test a directory with the sticky bit (`chmod +t`).
+- One configuration, each operation once. A directory with the sticky bit (`chmod +t`) was tested in [another record](2026-12-06-unmeasured-items-recheck.en.md#overwriting-in-a-directory-with-the-sticky-bit).
 ## Cleanup result
 I read back the two access points, the volume, the IAM role, and the comparison bucket as gone with describe and head calls. The EC2 instance showed `terminated`.
 ## References

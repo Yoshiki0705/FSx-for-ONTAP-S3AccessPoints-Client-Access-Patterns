@@ -2,7 +2,7 @@
 
 🌐 **言語**: **日本語** | [English](README.en.md)
 
-> **確認水準**: 版と S3 バックエンドの記載は公式文書で確認（`D`、2026-11-24）。FSx for ONTAP のアクセスポイントに対する動作は、次の実測（2026-11-24）のとおりです。`C` のまま残るのは、アクセスポイントでの `--checksum` による比較です。`force_path_style = false` でエイリアスに届き、`lsf`、`copyto`、取得、`delete` が通った。`check` はハッシュを照合できなかった。2026-11-30 の追跡確認（別のファイルシステム、各 1 回）では、`1 hashes could not be checked` は、ETag が MD5 でなく `md5chksum` もないために、ハッシュが空の組を数えた値だと確かめた（`0 differences` は中身の一致を示さない）。`force_path_style = true` でも `lsf` と `copyto` が通った（[2026-11-30 の記録](../../../benchmarks/records/2026-11-30-client-tools-followup.md)）。バケットからアクセスポイントへのサーバー側コピーは、既定ではコピー元の `STANDARD` を送って `InvalidStorageClass` で失敗し、`--s3-storage-class FSX_ONTAP` で成功した。
+> **確認水準**: 版と S3 バックエンドの記載は公式文書で確認（`D`、2026-11-24）。FSx for ONTAP のアクセスポイントに対する動作は、次の実測（2026-11-24）のとおりです。`C` のまま残るのは、アクセスポイントでの `--checksum` による比較です。`force_path_style = false` でエイリアスに届き、`lsf`、`copyto`、取得、`delete` が通った。`check` はハッシュを照合できなかった。2026-11-30 の追跡確認（別のファイルシステム、各 1 回）では、`1 hashes could not be checked` は、ETag が MD5 でなく `md5chksum` もないために、ハッシュが空の組を数えた値だと確かめた（`0 differences` は中身の一致を示さない）。`force_path_style = true` でも `lsf` と `copyto` が通った（[2026-11-30 の記録](../../../benchmarks/records/2026-11-30-client-tools-followup.md)）。2026-12-06 には、`sync`、`check --size-only`、`lsl`、`moveto`、`delete` も `true` で通り、`false` と同じ結果だった（[記録](../../../benchmarks/records/2026-12-06-unmeasured-items-recheck.md#rclone-の-force_path_style--true-での他の操作)）。バケットからアクセスポイントへのサーバー側コピーは、既定ではコピー元の `STANDARD` を送って `InvalidStorageClass` で失敗し、`--s3-storage-class FSX_ONTAP` で成功した。
 
 ## 概要と対象の利用場面
 
