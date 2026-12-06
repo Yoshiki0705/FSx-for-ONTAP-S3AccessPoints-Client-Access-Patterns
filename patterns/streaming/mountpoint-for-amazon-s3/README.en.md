@@ -2,7 +2,7 @@
 
 🌐 **Language**: [日本語](README.md) | **English**
 
-> **Confirmation level**: The version and the file operation behavior are confirmed from the official documents (`D`, 2026-11-24). The documents do not say whether an FSx for ONTAP access point can be mounted. Measured (2026-11-24, once): It mounted with both alias and ARN. New writes, reads, overwrite and delete (with the flags), rename and append gave the same results as a mount of an ordinary bucket in the same run.
+> **Confirmation level**: The version and the file operation behavior are confirmed from the official documents (`D`, 2026-11-24). The documents do not say whether an FSx for ONTAP access point can be mounted. Measured (2026-11-24, once): It mounted with both alias and ARN. New writes, reads, overwrite and delete (with the flags), rename and append gave the same results as a mount of an ordinary bucket in the same run. With 1.25.0, the success or failure of 20 probes also matched the bucket mount ([2026-12-06 record](../../../benchmarks/records/2026-12-06-unmeasured-items-recheck.en.md#mountpoint-1250)).
 
 ## Overview and target use cases
 
