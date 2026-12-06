@@ -2,7 +2,7 @@
 
 🌐 **Language**: [日本語](integrations-map.md) | **English**
 
-> **Classification**: The behavior of each integration target is as described in AWS and NetApp documents, blogs, and the author's validation articles (read on 2026-11-25, Japan time). What was run on real hardware is limited to the range in which four client tools work against S3 Access Points, recorded in the [2026-11-24 record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) and the [2026-11-27 record](../benchmarks/records/2026-11-27-client-tools-additional.en.md). The behavior of the integration targets' own services was not measured in this repository. The use case IDs (N1 to N8, E1 to E9) and source IDs (U1 to U14) are those in the tables of [Use cases](use-cases.en.md).
+> **Classification**: The behavior of each integration target is as described in AWS and NetApp documents, blogs, and the author's validation articles (read on 2026-11-25, Japan time). What was run on real hardware is limited to the range in which four client tools work against S3 Access Points, recorded in the [2026-11-24 record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) and the [2026-11-27 record](../benchmarks/records/2026-11-27-client-tools-additional.en.md). The behavior of the integration targets' own services was not measured in this repository. The use case IDs (N1 to N8, E1 to E9) and source IDs (U1 to U21) are those in the tables of [Use cases](use-cases.en.md).
 
 S3 Access Points on Amazon FSx for NetApp ONTAP (FSx for ONTAP below) show volume files to anything that reads the S3 API. When the other side reads the access point directly, no client tool is involved. Client tools matter on the other side of the operation: loading data, checking it, and moving it to and from buckets.
 
@@ -29,18 +29,18 @@ The classes differ by the kind of public evidence, not by product merit. A targe
 | Snowflake | External product | E8b: An external table. Checked 2026-05; reads worked. Conditions in [note E8-b of Use cases](use-cases.en.md) | Public case (the author's article, one environment) | None | U13 |
 | Databricks | External product | E8c: Checked 2026-05; only partly worked. Conditions in [note E8-c of Use cases](use-cases.en.md) | Public case (the author's article, one environment) | None | U14 |
 | Apps that use file paths | App | N8: Provide file paths to apps that cannot use the S3 API. Not recommended as a use ([basis](mountpoint-vs-s3-access-points.en.md#is-there-a-basis-for-using-mountpoint-on-fsx-for-ontap-data)) | No source. Mount and basic operations checked (compatibility record) | Mountpoint for Amazon S3 | Record |
-| Commercial transfer and streaming products | External product | E9: File Mover Express, LucidLink Connect, LucidLink Suite | No source | Commercial tools (manual checklist) | tool-facts |
+| Transfer and streaming products | External product | E9: File Mover Express (open source from awslabs), LucidLink Connect, LucidLink Suite. Not recommended as a use ([recheck](use-cases.en.md#rechecking-the-no-source-use-cases)) | No source | Each product (manual checklist) | tool-facts, U20, U21 |
 
 ## What each client tool is involved in
 
 | Tool | Integrations and use cases | Related operations run (not a test of the use case) | Pattern |
 |---|---|---|---|
-| AWS CLI | Loading and checking data (N1, N2, N7, E1, E3), server-side copy (N5, E4a, E4b), scheduled jobs (E5) | List, get, put, multipart, delete, server-side copy | [patterns/ingest/aws-cli](../patterns/ingest/aws-cli/README.en.md) |
-| s5cmd | Bulk transfer (E6), server-side copy (N5, E4a, E4b), scheduled jobs (E5) | List, get, put, delete, server-side copy (performance not measured) | [patterns/ingest/s5cmd](../patterns/ingest/s5cmd/README.en.md) |
-| rclone | Sync with other storage (E7), server-side copy (N5, E4a, E4b) | List, get, put, delete, server-side copy. The copy needed `--s3-storage-class FSX_ONTAP` | [patterns/ingest/rclone](../patterns/ingest/rclone/README.en.md) |
+| AWS CLI | Loading and checking data (N1, N2, N7, E1, E3), requesting server-side copies (N5, E4a, E4b; the FSx for ONTAP User Guide procedure uses it, U16) | List, get, put, multipart, delete, server-side copy | [patterns/ingest/aws-cli](../patterns/ingest/aws-cli/README.en.md) |
+| s5cmd | Compatibility record. E5 and E6 are not recommended as uses ([recheck](use-cases.en.md#rechecking-the-no-source-use-cases)) | List, get, put, delete, server-side copy (performance not measured) | [patterns/ingest/s5cmd](../patterns/ingest/s5cmd/README.en.md) |
+| rclone | Compatibility record. E7 is not recommended as a use ([recheck](use-cases.en.md#rechecking-the-no-source-use-cases)) | List, get, put, delete, server-side copy. The copy needed `--s3-storage-class FSX_ONTAP` | [patterns/ingest/rclone](../patterns/ingest/rclone/README.en.md) |
 | Mountpoint for Amazon S3 | None (N8 is a compatibility record and is not recommended as a use) | Mount by alias and by ARN, new writes, reads, overwrite and delete with `--allow-overwrite --allow-delete` | [patterns/streaming/mountpoint-for-amazon-s3](../patterns/streaming/mountpoint-for-amazon-s3/README.en.md) |
 | MCP clients (Kiro, Claude Desktop) | List, read, and search from an AI client (a setup close to N3) | None (no source) | [patterns/mcp](../patterns/mcp/kiro/README.en.md) |
-| Commercial transfer and streaming products | E9 | None (the user fills in a manual checklist) | [checklists/vendor](../checklists/vendor/file-mover-express/CHECKLIST.en.md) |
+| Transfer and streaming products | E9 (not recommended as a use) | None (the user fills in a manual checklist) | [checklists/vendor](../checklists/vendor/file-mover-express/CHECKLIST.en.md) |
 
 ## How to choose an entry
 

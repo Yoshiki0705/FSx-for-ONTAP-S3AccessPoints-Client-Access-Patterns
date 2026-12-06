@@ -6,9 +6,9 @@
 
 | 用途 | 検討する群 | 各選択肢で確認する制約 |
 |---|---|---|
-| コマンドや定期ジョブで大量のデータを移す | 取り込み・転送（AWS CLI、rclone、s5cmd、AWS Transfer Family、File Mover Express） | 認証方式、マルチパートの扱い、再試行の動作、実行場所の要件 |
+| コマンドや定期ジョブで大量のデータを移す | 取り込み・転送（AWS CLI、rclone、s5cmd、AWS Transfer Family、File Mover Express） | 認証方式、マルチパートの扱い、再試行の動作、実行場所の要件。バケットとボリュームの間なら、AWS CLI か S3 Batch Operations で呼ぶサーバー側コピーか、AWS DataSync を先に検討する。読み手がアクセスポイントを直接読めるなら、コピーしない（[再確認](use-cases.md#出典なしの用途の再確認)） |
 | アプリケーションやユーザーにファイルシステムのように見せる | ストリーミング・マウント（Mountpoint for Amazon S3、rclone mount、LucidLink Connect、LucidLink Suite） | 書き込みと削除の可否、整合性の見え方、キャッシュの位置と容量。ファイルのパスを使うアプリには、ボリュームの NFS か SMB のマウントを先に検討する。Mountpoint でアクセスポイントをマウントする使い方は、公開の資料が見つかっていない（[根拠の有無](mountpoint-vs-s3-access-points.md#fsx-for-ontap-のデータに-mountpoint-を使う根拠の有無)） |
-| AI クライアントからツールとして呼び出す | MCP クライアント（Kiro、Claude Desktop） | 設定ファイルの置き場所、サーバの起動方式、認証情報の渡し方 |
+| AI クライアントからツールとして呼び出す | MCP クライアント（Kiro、Claude Desktop） | 設定ファイルの置き場所、サーバの起動方式、認証情報の渡し方。AWS のブログが示すのは、Amazon Bedrock AgentCore の MCP ゲートウェイの先で AWS Lambda が読む構成（[再確認](use-cases.md#出典なしの用途の再確認)） |
 
 ## 選ぶときの軸
 

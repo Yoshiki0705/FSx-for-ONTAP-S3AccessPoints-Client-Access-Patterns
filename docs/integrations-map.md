@@ -2,7 +2,7 @@
 
 🌐 **言語**: **日本語** | [English](integrations-map.en.md)
 
-> **区分**: 連携先の動作は、AWS と NetApp の文書、ブログ、著者の検証記事の記述です（閲覧日 2026-11-25、日本時間）。実機で確かめたのは、4 つのクライアントツールが S3 Access Points に対して動く範囲だけで、[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)と [2026-11-27 の記録](../benchmarks/records/2026-11-27-client-tools-additional.md)にあります。連携先のサービス側の動作は、このリポジトリでは測っていません。用途の記号（N1〜N8、E1〜E9）と出典の記号（U1〜U14）は、[ユースケース](use-cases.md)の表のものです。
+> **区分**: 連携先の動作は、AWS と NetApp の文書、ブログ、著者の検証記事の記述です（閲覧日 2026-11-25、日本時間）。実機で確かめたのは、4 つのクライアントツールが S3 Access Points に対して動く範囲だけで、[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)と [2026-11-27 の記録](../benchmarks/records/2026-11-27-client-tools-additional.md)にあります。連携先のサービス側の動作は、このリポジトリでは測っていません。用途の記号（N1〜N8、E1〜E9）と出典の記号（U1〜U21）は、[ユースケース](use-cases.md)の表のものです。
 
 Amazon FSx for NetApp ONTAP（以下 FSx for ONTAP）の S3 Access Points は、S3 の API を読む相手に、ボリュームのファイルを見せます。相手が S3 Access Points を直接読むなら、クライアントツールは出てきません。クライアントツールが関わるのは、データを投入する、確認する、バケットとの間で移す、という操作の側です。
 
@@ -29,18 +29,18 @@ Amazon FSx for NetApp ONTAP（以下 FSx for ONTAP）の S3 Access Points は、
 | Snowflake | 外部製品 | E8b: 外部テーブル。検証 2026-05、読めた。条件は [use-cases の注 E8-b](use-cases.md) | 公開事例（著者の記事、1 環境） | なし | U13 |
 | Databricks | 外部製品 | E8c: 検証 2026-05、一部だけ読めた。条件は [use-cases の注 E8-c](use-cases.md) | 公開事例（著者の記事、1 環境） | なし | U14 |
 | ファイルパスとして使うアプリ | アプリ | N8: S3 API を使えないアプリへのファイルパスの提供。用途として勧めない（[根拠の有無](mountpoint-vs-s3-access-points.md#fsx-for-ontap-のデータに-mountpoint-を使う根拠の有無)） | 出典なし。マウントと基本操作は確認（互換性の記録） | Mountpoint for Amazon S3 | 記録 |
-| 商用の転送・ストリーミング製品 | 外部製品 | E9: File Mover Express、LucidLink Connect、LucidLink Suite | 出典なし | 商用ツール（手動チェックリスト） | tool-facts |
+| 転送・ストリーミング製品 | 外部製品 | E9: File Mover Express（awslabs の OSS）、LucidLink Connect、LucidLink Suite。用途として勧めない（[再確認](use-cases.md#出典なしの用途の再確認)） | 出典なし | 各製品（手動チェックリスト） | tool-facts、U20、U21 |
 
 ## クライアントツールごとの関わり
 
 | ツール | 関わる連携と用途 | 関連する操作の実測（用途の実測ではない） | パターン |
 |---|---|---|---|
-| AWS CLI | データの投入と確認（N1、N2、N7、E1、E3）、サーバー側コピー（N5、E4a、E4b）、定期ジョブ（E5） | 一覧、取得、書き込み、マルチパート、削除、サーバー側コピー | [patterns/ingest/aws-cli](../patterns/ingest/aws-cli/README.md) |
-| s5cmd | 大量転送（E6）、サーバー側コピー（N5、E4a、E4b）、定期ジョブ（E5） | 一覧、取得、書き込み、削除、サーバー側コピー（性能は未測定） | [patterns/ingest/s5cmd](../patterns/ingest/s5cmd/README.md) |
-| rclone | ほかのストレージとの同期（E7）、サーバー側コピー（N5、E4a、E4b） | 一覧、取得、書き込み、削除、サーバー側コピー。コピーには `--s3-storage-class FSX_ONTAP` が要った | [patterns/ingest/rclone](../patterns/ingest/rclone/README.md) |
+| AWS CLI | データの投入と確認（N1、N2、N7、E1、E3）、サーバー側コピーの呼び出し（N5、E4a、E4b。FSx for ONTAP ユーザーガイドの手順が使う、U16） | 一覧、取得、書き込み、マルチパート、削除、サーバー側コピー | [patterns/ingest/aws-cli](../patterns/ingest/aws-cli/README.md) |
+| s5cmd | 互換性の記録。E5 と E6 は用途として勧めない（[再確認](use-cases.md#出典なしの用途の再確認)） | 一覧、取得、書き込み、削除、サーバー側コピー（性能は未測定） | [patterns/ingest/s5cmd](../patterns/ingest/s5cmd/README.md) |
+| rclone | 互換性の記録。E7 は用途として勧めない（[再確認](use-cases.md#出典なしの用途の再確認)） | 一覧、取得、書き込み、削除、サーバー側コピー。コピーには `--s3-storage-class FSX_ONTAP` が要った | [patterns/ingest/rclone](../patterns/ingest/rclone/README.md) |
 | Mountpoint for Amazon S3 | なし（N8 は互換性の記録で、用途として勧めない） | エイリアスと ARN でのマウント、新規書き込み、読み出し、`--allow-overwrite --allow-delete` での上書きと削除 | [patterns/streaming/mountpoint-for-amazon-s3](../patterns/streaming/mountpoint-for-amazon-s3/README.md) |
 | MCP クライアント（Kiro、Claude Desktop） | AI クライアントからの一覧、読み取り、検索（N3 に近い構成） | なし（出典なし） | [patterns/mcp](../patterns/mcp/kiro/README.md) |
-| 商用の転送・ストリーミング製品 | E9 | なし（手動チェックリストを利用者が記入） | [checklists/vendor](../checklists/vendor/file-mover-express/CHECKLIST.md) |
+| 転送・ストリーミング製品 | E9（用途として勧めない） | なし（手動チェックリストを利用者が記入） | [checklists/vendor](../checklists/vendor/file-mover-express/CHECKLIST.md) |
 
 ## 経路の選び方
 

@@ -61,9 +61,9 @@ People starting out face a first choice about where the data lives: keep the vol
 | E3 | Serverless and container apps read shared data | Read configuration files, reference data, content, and model files through the S3 API | Official expectation | No | AWS CLI | U5 |
 | E4a | Server-side copy from bucket to volume | Load bucket data into the volume (for example from a partner's bucket) | Official expectation (U8) | Bucket-to-volume copy (3 tools) | AWS CLI, s5cmd, rclone | U8, Record |
 | E4b | Server-side copy from volume to bucket | Move to an archive storage class, use bucket features (lifecycle, event notifications), or export to another team's bucket. The archive, lifecycle, and event notification examples are in the Playbook note, not in U8 | Official expectation (U8 for the copy itself; the Playbook [note](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-points-server-side-copy-use-cases.md) (Japanese) for the uses) | Volume to bucket copy (four copy methods, 2026-11-27). The Playbook also has a measurement record | AWS CLI, s5cmd, rclone (rclone needs `--s3-storage-class STANDARD`) | U8, record, Playbook |
-| E5 | Backup, sync, and ingest from scheduled jobs | A cron or scheduled job syncs volume files with a bucket or other storage. The access point does not support S3 event notifications, so detecting updates means running on a schedule (U15, U13). An ingest path that synthesizes notifications can report healthy while notifications are dropped, so monitor it by comparing object counts with loaded rows (U13, the author's one environment) | No source | List, get, put, delete (once each). Scheduled runs not measured | AWS CLI, s5cmd, rclone | Record |
-| E6 | Parallel transfer of many files | Transfer many files in parallel | No source | Get and put of one file at a time. Parallel transfer not measured | s5cmd, AWS CLI | Record |
-| E7 | Sync with other clouds and storage | rclone syncs between multiple backends | No source | rclone list, get, put, delete (one backend only) | rclone | Record |
+| E5 | Backup, sync, and ingest from scheduled jobs | A cron or scheduled job syncs volume files with a bucket or other storage. The access point does not support S3 event notifications, so detecting updates means running on a schedule (U15, U13). An ingest path that synthesizes notifications can report healthy while notifications are dropped, so monitor it by comparing object counts with loaded rows (U13, the author's one environment) | No source ([recheck](#rechecking-the-no-source-use-cases)) | List, get, put, delete (once each). Scheduled runs not measured | AWS CLI, s5cmd, rclone | Record |
+| E6 | Parallel transfer of many files | Transfer many files in parallel | No source ([recheck](#rechecking-the-no-source-use-cases)) | Get and put of one file at a time. Parallel transfer not measured | s5cmd, AWS CLI | Record |
+| E7 | Sync with other clouds and storage | rclone syncs between multiple backends | No source ([recheck](#rechecking-the-no-source-use-cases)) | rclone list, get, put, delete (one backend only) | rclone | Record |
 | E8a | Dremio reads the access point | Reads, and writes results back | Official expectation (Dremio's own blog, with nearly the same content as the NetApp blog) | None | None | U11, U12 |
 | E8b | Snowflake reads the access point | Checked 2026-05; reads worked. Conditions in note E8-b | Public case (the author's article, one environment) | None | None | U13 |
 | E8c | Databricks reads the access point | Checked 2026-05; only partly worked. Conditions in note E8-c | Public case (the author's article, one environment) | None | None | U14 |
@@ -75,9 +75,26 @@ The three E8 rows follow the same order of items: when and where it was checked,
 - Note E8-c (Databricks): checked 2026-05 (DBR 17.3 LTS, ap-northeast-1). Direct reads with an instance profile and boto3 worked only on a Dedicated cluster inside a Databricks customer-managed VPC (Databricks' term) that is the same VPC as the file system; in a Databricks-managed VPC with VPC peering it timed out on read. Only the driver node was checked; Spark executors were not. This path sits outside Unity Catalog governance (PoC use). For a Unity Catalog external location, the author's 2026-05-26 addendum says the `access_point` field was never generally available and was removed from the documentation, and that the partial success is best read as an unsupported side effect. The staging path that the top of U14 recommends (using FPolicy) cannot be used, because FPolicy does not see writes through S3 Access Points (the 2026-09 correction in U13). How Databricks' own documentation treats it was not confirmed.
 - Reading through an external product can change where data is processed and stored. For example, Snowflake COPY INTO makes a copy in Snowflake-managed storage, and Cortex cross-region inference can route data to another Region (U13). An official expectation is not a basis for procurement.
 
-| E9 | Commercial file transfer and streaming products | File Mover Express, LucidLink Connect, and LucidLink Suite use the access point | No source | No (the checklist is filled in by the user) | Commercial tools | tool-facts |
+| E9 | Commercial file transfer and streaming products | File Mover Express, LucidLink Connect, and LucidLink Suite use the access point | No source ([recheck](#rechecking-the-no-source-use-cases)) | No (the checklist is filled in by the user) | Commercial tools | tool-facts |
 
 The server-side copy in E4 is not needed when the data is only handed to a service that can read the access point directly (Athena, Glue, Bedrock Knowledge Bases). The decision table is in the Playbook [server-side copy use cases](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-points-server-side-copy-use-cases.md) (Japanese).
+
+## Rechecking the no-source use cases
+
+On 2026-12-06 I searched again, in AWS documentation and blogs, AWS re:Post, and each product's documentation, for the use cases marked "No source" (N8, E5, E6, E7, E9) and for the patterns that have no content yet (rclone mount, LucidLink, MCP clients). These were uses inferred from the operations I checked, not problems that users had described in public material.
+
+First, about copies between a bucket and a volume. With server-side copy (U8), the data does not pass through the client that requests the copy. A caller that requests the copy is still needed. The FSx for ONTAP User Guide uses the AWS CLI (`aws s3api copy-object`, `aws s3 cp`, `aws s3 mv`) as that caller (U16). For large numbers of copies, the Playbook has a record of running them with S3 Batch Operations. The reason to use a client tool is to request copies, load data, and check it, not to relay the data.
+
+| Use case | The use I had assumed | What public material shows | How this repository treats it |
+|---|---|---|---|
+| E5 Sync from scheduled jobs | A scheduled job copies volume files to a bucket | re:Post has a question about real-time sync from FSx for ONTAP to an S3 bucket (U19). In the Mycom case on the AWS blog, the second copy that had been kept in a bucket for analytics was dropped, and analytics now read the access point directly (U17). When a copy in a bucket is needed, AWS DataSync documents transfers between Amazon S3 and FSx for ONTAP (configured as an NFS or SMB location, U18) | Not recommended as a use. If the reader can read the access point directly, do not copy. If a bucket feature is needed, use server-side copy or AWS DataSync |
+| E6 Parallel transfer of many files | Send many files in parallel with s5cmd | No public material found. For large numbers of copies between a bucket and a volume, the Playbook has a record of S3 Batch Operations | Not recommended as a use. The s5cmd results are kept as a compatibility record |
+| E7 Sync with other clouds | Sync with storage in other clouds using rclone | No public material found. AWS DataSync documents transfers between other cloud storage and FSx for ONTAP (an agent is required, U18) | Not recommended as a use. The rclone results are kept as a compatibility record |
+| E9 Transfer and streaming products | File Mover Express, LucidLink Connect, and LucidLink Suite use the access point | File Mover Express is open source software that awslabs publishes under Apache-2.0, for transfers between a local file system and an S3 bucket (U20). LucidLink Connect links objects in S3-compatible storage into a LucidLink filespace (U21). Neither product's documentation mentions FSx for ONTAP access points. I did not read the LucidLink Suite documentation this time | Stays "No source". The checklists stay, but this is not recommended as a use |
+| N8, and mounting with rclone mount or LucidLink | Present the access point as a file path | As with Mountpoint, no public material found. The AWS blog shows NFS or SMB for file-based applications ([basis](mountpoint-vs-s3-access-points.en.md#is-there-a-basis-for-using-mountpoint-on-fsx-for-ontap-data)) | Not recommended as a use. If a file path is needed, mount the volume over NFS or SMB |
+| MCP clients (Kiro, Claude Desktop) | Read access point files from an AI client | The AWS blog shows AWS Lambda reading the access point behind the Amazon Bedrock AgentCore MCP gateway (U7, N3). No material was found for running an S3 MCP server in a local AI client against an access point | Consider the N3 setup first. The pattern pages stay without content |
+
+"Not recommended as a use" in this table does not mean that it does not work. It means that it does not connect to a problem shown in public material, so this repository cannot give users a reason to use it. If a real request is found, the table will be updated with the situation and the source.
 
 ## Splitting new and existing users
 
@@ -115,7 +132,7 @@ You choose a network origin when you create an access point. The two options eac
 
 ## Source list
 
-All sources were read on 2026-11-25 (Japan time).
+All sources were read on 2026-11-25 (Japan time), except U16 to U21, whose dates are in each row.
 
 | ID | Source | URL |
 |---|---|---|
@@ -134,6 +151,12 @@ All sources were read on 2026-11-25 (Japan time).
 | U13 | The author's validation article: Snowflake and S3 Access Points | https://dev.to/aws-builders/snowflake-and-fsx-for-ontap-s3-access-points-from-access-denied-to-working-external-tables-9k8 |
 | U14 | The author's validation article: Databricks and S3 Access Points (includes the 2026-05 check and the 2026-05-26 addendum) | https://dev.to/aws-builders/databricks-and-fsx-for-ontap-s3-access-points-a-layer-by-layer-validation-of-observed-boundaries-p4d |
 | U15 | FSx for ONTAP User Guide: Access point compatibility | https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/access-points-for-fsxn-object-api-support.html |
+| U16 | FSx for ONTAP User Guide: Copying a file from an Amazon S3 bucket using an S3 access point (viewed on 2026-12-06) | https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/copy-object-bucket-to-ap.html |
+| U17 | AWS Storage Blog: How Mycom optimized its SaaS data fabric with Amazon S3 Access Points and Amazon FSx for NetApp ONTAP (posted 2026-11-17, viewed on 2026-12-06) | https://aws.amazon.com/blogs/storage/how-mycom-optimized-its-saas-data-fabric-with-amazon-s3-access-points-and-amazon-fsx-for-netapp-ontap/ |
+| U18 | AWS DataSync User Guide: Where can I transfer my data with AWS DataSync? (viewed on 2026-12-06) | https://docs.aws.amazon.com/datasync/latest/userguide/working-with-locations.html |
+| U19 | AWS re:Post: Real time sync from FSx ONTAP to s3 (question, viewed on 2026-12-06) | https://repost.aws/questions/QUcxjn8UNBQbifNgx8RA2CWg/real-time-sync-from-fsx-ontap-to-s3 | <!-- allow:naming: verbatim page title -->
+| U20 | README of awslabs/filemoverexpress (viewed on 2026-12-06) | https://github.com/awslabs/filemoverexpress |
+| U21 | LucidLink: LucidLink Connect Overview (viewed on 2026-12-06) | https://support.lucidlink.com/hc/en-us/articles/49404760111757-LucidLink-Connect-Overview |
 | Record | This repository's 2026-11-24 real-environment check | [2026-11-24-client-tools-stage3.en.md](../benchmarks/records/2026-11-24-client-tools-stage3.en.md) |
 | tool-facts | This repository's tool fact check | [tool-facts.en.md](tool-facts.en.md) |
 
