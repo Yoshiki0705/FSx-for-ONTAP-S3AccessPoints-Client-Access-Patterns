@@ -32,7 +32,7 @@ Sent plus received bytes are the difference of the transmitted and received byte
 | Bucket to volume | `rclone copyto --s3-storage-class FSX_ONTAP` | Succeeded | 969,668 | Matched |
 | Volume to bucket | `aws s3 cp` | Succeeded | 3,026,741 | Matched |
 
-Where the sent and received bytes were below 0.1% of the object size, I judged that the data did not pass through the client's network (at most 3,358,458 bytes for 6 GiB). It is an inference from the difference on the client's network interface, and I did not observe what happens inside AWS. The 6 GiB reference that overlaps download and upload is in the [2026-11-30 record](2026-11-30-client-tools-followup.en.md#reference-that-overlaps-download-and-upload-for-6-gib). The criterion is described in the [2026-11-24 record](2026-11-24-client-tools-stage3.en.md#server-side-copy-results).
+Where the sent and received bytes were below 0.1% of the object size, I judged that the data did not pass through the client's network (at most 3,358,458 bytes for 6 GiB). The conclusion rests only on the difference on the client's network interface. Which path the data takes inside AWS is not visible from the client, so it was not observed. The 6 GiB reference that overlaps download and upload is in the [2026-11-30 record](2026-11-30-client-tools-followup.en.md#reference-that-overlaps-download-and-upload-for-6-gib). The criterion is described in the [2026-11-24 record](2026-11-24-client-tools-stage3.en.md#server-side-copy-results).
 ## Use alongside NFS (version 4.1)
 | Operation | Result |
 |---|---|

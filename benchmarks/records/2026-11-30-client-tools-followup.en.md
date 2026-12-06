@@ -40,7 +40,7 @@ With `aws s3 cp s3://<bucket>/big - | aws s3 cp - s3://<access point>/ref --expe
 | Attempt 1 | `CompleteMultipartUpload` returned `ServiceUnavailable` three times and failed (768 `UploadPart` calls had succeeded) |
 | Attempt 2 | `CompleteMultipartUpload` failed with `InsufficientCapacity` ("Maximum storage capacity of file system has been reached") |
 | Attempt 3 | Succeeded (the result in the first two rows) |
-In attempts 1 and 2 the 6 GiB source file was still on the volume, so there was not enough free space for the object. After I deleted the source file from the volume, the same command succeeded. That free space was the cause is an inference from this order; I did not compare by changing other conditions. One observation each.
+In attempts 1 and 2 the 6 GiB source file was still on the volume, so there was not enough free space for the object. After I deleted the source file from the volume, the same command succeeded. The only change was the source file, and the error message of attempt 2 ("Maximum storage capacity of file system has been reached") points to a lack of capacity, so I concluded that the cause was a lack of free space. I did not vary any other condition. One observation each.
 ## Incomplete multipart upload and space usage
 To avoid deduplication effects, I sent 20 distinct random 100 MiB parts (2,000 MiB in total), left the upload incomplete, and read usage at three places.
 | Source | Around the part uploads | After the abort |

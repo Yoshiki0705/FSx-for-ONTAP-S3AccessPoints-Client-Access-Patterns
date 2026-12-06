@@ -40,7 +40,7 @@ rclone v1.76.0 のソース（`fs/operations/check.go`、`fs/operations/operatio
 | 1 回目 | `CompleteMultipartUpload` が `ServiceUnavailable` を 3 回返して失敗（`UploadPart` は 768 回成功していた） |
 | 2 回目 | `CompleteMultipartUpload` が `InsufficientCapacity`（「Maximum storage capacity of file system has been reached」）で失敗 |
 | 3 回目 | 成功（上の 2 行の結果） |
-1 回目と 2 回目は、ボリュームに 6 GiB の元ファイルが残っていて、オブジェクトの分の空きがない状態でした。元ファイルをボリュームから消したあと、同じコマンドが成功しました。失敗の原因が空き容量であることは、この順序からの推論で、他の条件を変えた比較はしていません。各 1 回の観測です。
+1 回目と 2 回目は、ボリュームに 6 GiB の元ファイルが残っていて、オブジェクトの分の空きがない状態でした。元ファイルをボリュームから消したあと、同じコマンドが成功しました。変えたのは元ファイルの有無だけで、2 回目のエラーメッセージ（「Maximum storage capacity of file system has been reached」）も容量不足を示しているので、原因は空き容量の不足と判断しました。他の条件を変えた比較はしていません。各 1 回の観測です。
 ## 完了していないマルチパートアップロードと使用量
 重複排除の影響を避けるため、重ならない乱数の 100 MiB のパートを 20 個（計 2,000 MiB）送り、完了させずに残して、使用量を 3 か所で読みました。
 | 読み取り元 | パート送信前後 | 中止後 |

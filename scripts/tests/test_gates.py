@@ -6,12 +6,14 @@ import unittest
 
 from helpers import PB_SHA, PLAYBOOK, SP, TAG, tree
 
+import _common
 import check_pins
 import check_pins_exist
 import check_make_targets
 import check_markdown
 import check_matrix
 import check_naming
+import check_prose_labels
 import check_parity
 import check_public_safety
 
@@ -86,6 +88,36 @@ class Naming(unittest.TestCase):
     def test_allow_marker(self):
         r = tree({"a.md": f"title {FSXN} <!-- allow:naming -->\n"})
         self.assertEqual(check_naming.scan(r), [])
+
+
+class ProseLabels(unittest.TestCase):
+    BAD = (
+        "本番で root を避けるのは、" + "筆者の" + "推奨です。",
+        "代替の方法（" + "筆者の" + "推定。確認していません）",
+        "Avoiding root is " + "my " + "recommendation.",
+        "原因は" + "順序からの" + "推論です。",
+        "- **" + "限界" + ":** AWS 内部の動きは観測していません。",
+        "どのツールを選ぶかは、" + "次の" + "目安で決められます。",
+        "## " + "自" + "環境での再現",
+    )
+
+    def test_each_label_fails(self):
+        for bad in self.BAD:
+            with self.subTest(bad=bad):
+                self.assertTrue(check_prose_labels.scan(tree({"a.md": bad + "\n"})))
+
+    def test_sourced_prose_passes(self):
+        ok = "AWS のユーザーガイドは、root（UID 0）に結び付けると、すべてのファイル操作が許可されると書いています。\n- 分からないこと: AWS のサービスの中の経路。\n## 自分の環境で検証をなぞる手順\n"
+        self.assertEqual(check_prose_labels.scan(tree({"a.md": ok})), [])
+
+    def test_allow_marker_and_fences(self):
+        r = tree(
+            {"a.md": "引用: " + "筆者の" + "推定 <!-- allow:prose -->\n```\n" + "筆者の" + "推定\n```\n"}
+        )
+        self.assertEqual(check_prose_labels.scan(r), [])
+
+    def test_repository_is_clean(self):
+        self.assertEqual(check_prose_labels.scan(_common.ROOT), [])
 
 
 class PublicSafety(unittest.TestCase):
