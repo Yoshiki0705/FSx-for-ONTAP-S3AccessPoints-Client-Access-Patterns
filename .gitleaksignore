@@ -1,0 +1,6 @@
+# Findings that exist only in already-published git history.
+# The current tree has no finding (gitleaks detect --no-git reports 0).
+# Each line is a fingerprint: <commit>:<file>:<rule>:<line>. No secret value is stored here.
+# Do not add a line for a finding that is present in the current tree; fix the file instead.
+7d62f5506cd10131d2c9a47671ac989fbd03921c:benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.en.md:private-ip-address:13
+7d62f5506cd10131d2c9a47671ac989fbd03921c:benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.md:private-ip-address:13
