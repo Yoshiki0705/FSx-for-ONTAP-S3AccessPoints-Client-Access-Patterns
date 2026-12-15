@@ -35,7 +35,7 @@ TEXT_SUFFIXES = {
     ".svg",
     ".drawio",
 }
-TEXT_NAMES = {"Makefile", "LICENSE", ".gitignore", ".gitkeep", "CODEOWNERS"}
+TEXT_NAMES = {"Makefile", "LICENSE", ".gitignore", ".gitleaksignore", ".gitkeep", "CODEOWNERS"}
 BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".pdf", ".ico", ".pyc"}
 
 PLAYBOOK_REPO_URL = "github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook"
