@@ -41,6 +41,7 @@ Run them in the rclone section of the [stage 3 runbook](../../../benchmarks/stag
 - The constraints on the access point side are in the Playbook.
 - Server-side copy happens only when the source and destination use the same remote. The default of `--s3-copy-cutoff` is 4.656 GiB and the maximum is 5 GiB.
 - A comparison with `--checksum` assumes the MD5 can be read from the ETag. The result against an FSx for ONTAP access point is unconfirmed (`C`). The ETag of an object uploaded as a single part was `<hex>-1`, not an MD5.
+- A migration from another cloud can use an access point as its destination. A copy from a public Google Cloud Storage bucket (7 files) worked without going through a bucket, and the md5 read over NFS matched the source ([2026-12-21 record](../../../benchmarks/records/2026-12-21-cross-cloud-copy-and-incomplete-upload-cleanup.en.md)).
 
 ## How to choose
 
@@ -62,3 +63,4 @@ A configuration file remains on the client. The configuration created in stage 3
 | S3 backend options | `D` | [rclone S3 documentation](https://rclone.org/s3/), 2026-11-24 |
 | Setup steps | `C` | - |
 | Verification steps | `M` | [2026-11-24 record](../../../benchmarks/records/2026-11-24-client-tools-stage3.en.md), [2026-11-30 record](../../../benchmarks/records/2026-11-30-client-tools-followup.en.md) |
+| Copy from Google Cloud Storage | `M` | [2026-12-21 record](../../../benchmarks/records/2026-12-21-cross-cloud-copy-and-incomplete-upload-cleanup.en.md) |
