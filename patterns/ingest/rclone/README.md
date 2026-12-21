@@ -41,6 +41,7 @@ no_check_bucket = true
 - アクセスポイント側の制約は Playbook にあります。
 - サーバー側コピーは、コピー元とコピー先で同じリモートを使うときだけです。`--s3-copy-cutoff` の既定は 4.656 GiB、最大は 5 GiB です。
 - `--checksum` による比較は、MD5 を ETag から読む前提です。FSx for ONTAP のアクセスポイントでの結果は未確認です（`C`）。単一パートでアップロードしたオブジェクトの ETag は `<16 進>-1` で、MD5 ではありませんでした。
+- ほかのクラウドからの移行は、移行先にアクセスポイントを指定できます。公開の Google Cloud Storage のバケット（7 ファイル）から、バケットを経由せずにコピーでき、NFS で読んだ md5 が元と一致しました（[2026-12-21 の記録](../../../benchmarks/records/2026-12-21-cross-cloud-copy-and-incomplete-upload-cleanup.md)）。
 
 ## 選び方
 
@@ -62,3 +63,4 @@ no_check_bucket = true
 | S3 バックエンドの設定項目 | `D` | [rclone の S3 ドキュメント](https://rclone.org/s3/)、2026-11-24 |
 | 設定手順 | `C` | - |
 | 確認手順 | `M` | [2026-11-24 の記録](../../../benchmarks/records/2026-11-24-client-tools-stage3.md)、[2026-11-30 の記録](../../../benchmarks/records/2026-11-30-client-tools-followup.md) |
+| Google Cloud Storage からのコピー | `M` | [2026-12-21 の記録](../../../benchmarks/records/2026-12-21-cross-cloud-copy-and-incomplete-upload-cleanup.md) |

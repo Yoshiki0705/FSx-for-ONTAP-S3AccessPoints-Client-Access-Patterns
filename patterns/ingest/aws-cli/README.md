@@ -36,6 +36,7 @@ aws s3 cp s3://arn:aws:s3:us-west-2:123456789012:accesspoint/myaccesspoint/mykey
 - アクセスポイント側の制約（条件付き書き込み、バージョニング、アップロードのサイズ上限など）は Playbook にあります。
 - S3 から S3 へのマルチパートのコピーでは、既定の `--copy-props` が `HeadObject`、`GetObjectTagging`、`PutObjectTagging` を追加で呼びうる。`--copy-props none` で避けられます。
 - `aws s3 cp --no-overwrite` が、条件付き書き込みを使って上書きを防ぐのかは、文書に記載がありません（`C`）。
+- アクセスポイントは S3 Lifecycle に対応しないので、完了していないマルチパートアップロードは自動で中止されません。[abort-incomplete-uploads.sh](abort-incomplete-uploads.sh) が、指定した時間より古いものを一覧し、`--apply` を付けたときだけ中止します（実機で 1 回確認。[2026-12-21 の記録](../../../benchmarks/records/2026-12-21-cross-cloud-copy-and-incomplete-upload-cleanup.md)）。
 
 ## 選び方
 
@@ -57,3 +58,4 @@ aws s3 cp s3://arn:aws:s3:us-west-2:123456789012:accesspoint/myaccesspoint/mykey
 | ARN とエイリアスの指定 | `D` | 上の 2 つの AWS ドキュメント、2026-11-24 |
 | 設定手順 | `C` | - |
 | 確認手順 | `M` | [2026-11-24 の記録](../../../benchmarks/records/2026-11-24-client-tools-stage3.md) |
+| 完了していないアップロードの片付け | `M` | [2026-12-21 の記録](../../../benchmarks/records/2026-12-21-cross-cloud-copy-and-incomplete-upload-cleanup.md) |

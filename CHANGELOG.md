@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added `patterns/ingest/aws-cli/abort-incomplete-uploads.sh` with tests: lists and aborts incomplete multipart uploads on an access point, which has no S3 Lifecycle. Added the 2026-12-21 record (ja/en): an rclone copy from a public Google Cloud Storage bucket to an access point, and a real run of the script.
 - Added the 2026-11-30 follow-up record (ja/en): the s5cmd API for a 6 GiB copy from CloudTrail, what rclone `check` reports for a hash-less pair, `force_path_style = true`, the 6 GiB download-and-upload reference, and space usage of an incomplete multipart upload. Updated the pages that had left these open.
 - Added the 2026-11-27 additional checks record (ja/en): server-side copy from volume to bucket, copies over 5 GiB, use alongside NFS, and splitting access points. Removed the process notes and open-item lists from the records, runbook, and docs.
 

@@ -36,6 +36,7 @@ Run them in the AWS CLI section of the [stage 3 runbook](../../../benchmarks/sta
 - The constraints on the access point side (conditional writes, versioning, the upload size limit and so on) are in the Playbook.
 - In a multipart S3-to-S3 copy, the default `--copy-props` may make extra `HeadObject`, `GetObjectTagging` and `PutObjectTagging` calls. `--copy-props none` avoids them.
 - The documents do not say whether `aws s3 cp --no-overwrite` uses a conditional write to prevent an overwrite (`C`).
+- Access points do not support S3 Lifecycle, so incomplete multipart uploads are not aborted automatically. [abort-incomplete-uploads.sh](abort-incomplete-uploads.sh) lists the ones older than a given age and aborts them only with `--apply` (checked once on real hardware; [2026-12-21 record](../../../benchmarks/records/2026-12-21-cross-cloud-copy-and-incomplete-upload-cleanup.en.md)).
 
 ## How to choose
 
@@ -57,3 +58,4 @@ Nothing remains on the client. The S3 Access Points and the bucket created in st
 | Specifying an ARN and an alias | `D` | The two AWS documents above, 2026-11-24 |
 | Setup steps | `C` | - |
 | Verification steps | `M` | [2026-11-24 record](../../../benchmarks/records/2026-11-24-client-tools-stage3.en.md) |
+| Cleaning up incomplete uploads | `M` | [2026-12-21 record](../../../benchmarks/records/2026-12-21-cross-cloud-copy-and-incomplete-upload-cleanup.en.md) |
