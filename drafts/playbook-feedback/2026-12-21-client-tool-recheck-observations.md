@@ -1,8 +1,8 @@
 # Playbook フィードバック下書き / Playbook feedback draft
 > 提出は利用者の承認後です。組織名、アカウント ID、リソース ID、実際のアクセスポイント別名を書きません。 / Submit only after the user approves. Do not write organization names, account IDs, resource IDs, or real access point aliases.
-- 種別 / Kind: Issue（観測ごとに分ける） / Issue (one per observation)
+- 種別 / Kind: Issue の代わりに、Playbook の変更 1 件（E〜I と、Transfer Family の 5.5 GiB のアップロードの 1 回の測定をまとめた） / instead of Issues, one Playbook change (E to I, plus the single 5.5 GiB Transfer Family upload)
 - 宛先 / Destination: Playbook
-- 状態 / Status: 下書き / draft
+- 状態 / Status: 反映済み（Playbook の PR #544、コミット `72afa2b`、2026-12-21） / reflected (Playbook PR #544, commit `72afa2b`, 2026-12-21)
 - 関係する文書と節 / Related document and section: https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md （Transfer Family の行、Object Lifecycle の行） / (the Transfer Family row and the Object Lifecycle row), https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/client-access/README.md （オブジェクト側の補足 / the note on the object column）, https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/playbooks/03-migrate/notes/saas-source-migration-scoping.md
 
 2026-12-06 と 2026-12-21 の記録にある観測のうち、Playbook に記録がないものです（Playbook の `main`（`09f3230`）を 2026-12-21 に `git grep` して確認）。Playbook はすでに、VPC 起点のアクセスポイントが Transfer Family を拒否することと、Object Lifecycle が非対応であることを書いています。ここに挙げるのは、その先の事実です。 / Observations from the 2026-12-06 and 2026-12-21 records that the Playbook does not have (checked with `git grep` on its `main`, `09f3230`, on 2026-12-21). The Playbook already records that a VPC-origin access point rejects Transfer Family and that Object Lifecycle is unsupported. The items here go beyond those.
@@ -33,7 +33,7 @@
 ## 成功した対照 / Control that succeeded
 観測 E は、`root` のアクセスポイントで同じファイルを上書きして成功した。観測 F は、ポリシーを外した後の成功と、同じポリシーのもとでの VPC 内の EC2 の成功。観測 G は、比較用のバケットで同じスクリプトが 1 件を中止した。観測 H は、同じコピーを比較用のバケットへ行って成功した。観測 I は、バケットのマウントとの比較。 / E: overwriting the same file through a `root` access point succeeded. F: success after removing the policy, and success from the EC2 instance in the VPC under the policy. G: the same script aborted one upload on a comparison bucket. H: the same copy to a comparison bucket succeeded. I: comparison with a bucket mount.
 ## 提案する変更 / Proposed change
-観測ごとに別の Issue にする。 / One Issue per observation.
+提出時の案は観測ごとの Issue だった。実際は、下の内容を 1 件の変更として Playbook に入れた。 / The draft proposed one Issue per observation; the content below went into the Playbook as one change instead.
 - E: アクセスポイントの書き込みとファイルの権限の節に、スティッキービットのあるディレクトリでは、ファイルシステムユーザーが所有者でないファイルを上書きできないこと。上書きがファイルの置き換えなら合う結果だが、ONTAP の内部実装は読んでいない。 / E: in the section on access point writes and file permissions, that a file system user cannot overwrite a file it does not own in a sticky directory. This fits overwrite being a file replacement; ONTAP internals were not read.
 - F: 制約ノートの Transfer Family の行（インターネット起点を使う）に、インターネット起点のアクセスポイントに `aws:SourceVpc` の拒否を付けると Transfer Family も拒否されること。 / F: on the constraints note's Transfer Family row (use Internet origin), that adding an `aws:SourceVpc` deny to the Internet-origin access point also blocks Transfer Family.
 - G: 制約ノートの Object Lifecycle の行に、`AbortIncompleteMultipartUpload` のルールの代わりに、`ListMultipartUploads` と `AbortMultipartUpload` で定期的に中止する必要があること。このリポジトリのスクリプトへのリンク。 / G: on the constraints note's Object Lifecycle row, that incomplete uploads must be aborted with `ListMultipartUploads` and `AbortMultipartUpload` instead of an `AbortIncompleteMultipartUpload` rule, with a link to this repository's script.
