@@ -168,6 +168,44 @@ LABELS: dict[str, dict[str, str]] = {
     "e_client": {"ja": "S3 API", "en": "S3 API"},
     "e_copy": {"ja": "コピー ※2", "en": "Copy *2"},
     "e_services": {"ja": "S3 API", "en": "S3 API"},
+    "d2_ec2": {"ja": "Amazon EC2<br>(S3 クライアントツール)", "en": "Amazon EC2<br>(S3 client tools)"},
+    "d2_transfer": {
+        "ja": "AWS Transfer Family<br>(SFTP、VPC の外)",
+        "en": "AWS Transfer Family<br>(SFTP, outside the VPC)",
+    },
+    "d2_ap_vpc": {
+        "ja": "S3 Access Points<br>(VPC 起点、pcuser)",
+        "en": "S3 Access Points<br>(VPC origin, pcuser)",
+    },
+    "d2_ap_net": {
+        "ja": "S3 Access Points<br>(インターネット起点、root)",
+        "en": "S3 Access Points<br>(internet origin, root)",
+    },
+    "d2_fsx": {
+        "ja": "Amazon FSx for NetApp ONTAP<br>(ボリューム)",
+        "en": "Amazon FSx for NetApp ONTAP<br>(volume)",
+    },
+    "d2_nfs": {"ja": "NFS / SMB<br>の利用者", "en": "NFS / SMB<br>users"},
+    "d2_policy": {"ja": "① IAM とポリシー", "en": "(1) IAM and policies"},
+    "d2_perm": {"ja": "② ファイルの権限", "en": "(2) File permissions"},
+    "d3_transfer": {
+        "ja": "AWS Transfer Family<br>(SFTP、名前の変更と追記は不可)",
+        "en": "AWS Transfer Family<br>(SFTP, no rename or append)",
+    },
+    "d3_ec2": {"ja": "Amazon EC2<br>(S3 クライアントツール)", "en": "Amazon EC2<br>(S3 client tools)"},
+    "d3_ap": {
+        "ja": "S3 Access Points<br>(Lifecycle は非対応)",
+        "en": "S3 Access Points<br>(no S3 Lifecycle)",
+    },
+    "d3_fsx": {
+        "ja": "Amazon FSx for NetApp ONTAP<br>(容量はボリュームの空きまで)",
+        "en": "Amazon FSx for NetApp ONTAP<br>(capacity: the volume's free space)",
+    },
+    "d3_s3": {"ja": "Amazon S3<br>(汎用バケット)", "en": "Amazon S3<br>(general purpose bucket)"},
+    "d3_sftp": {"ja": "SFTP", "en": "SFTP"},
+    "d3_api": {"ja": "S3 API", "en": "S3 API"},
+    "d3_write": {"ja": "書き込み", "en": "Writes"},
+    "d3_copy": {"ja": "サーバー側コピー", "en": "Server-side copy"},
     "notes": {
         "ja": (
             "<b>補足</b><br>"
@@ -364,7 +402,88 @@ def _overview() -> Diagram:
     )
 
 
-DIAGRAMS = (_overview(),)
+def _design() -> Diagram:
+    """Part 2: a request through an access point is checked twice, by policy and by file permission.
+
+    Two rows, one per access point configuration measured on real hardware: the VPC-origin access
+    point with the non-root user pcuser, used from EC2, and the internet-origin access point with
+    root, used by Transfer Family from outside the VPC. Both land on the same volume, which NFS /
+    SMB users keep using.
+    """
+    return Diagram(
+        name="s3ap-access-point-design",
+        diagram_id="s3ap-access-point-design",
+        width=980,
+        height=450,
+        rects=(
+            Rect("aws_cloud", "group", "aws_cloud", 10, 10, 960, 430),
+            Rect("d2_nfs", "box", "d2_nfs", 820, 305, 140, 50),
+        ),
+        nodes=(
+            Node("d2_ec2", "ec2", "d2_ec2", 140, 90),
+            Node("d2_transfer", "transfer", "d2_transfer", 140, 290),
+            Node("d2_ap_vpc", "s3_access_point", "d2_ap_vpc", 430, 106),
+            Node("d2_ap_net", "s3_access_point", "d2_ap_net", 430, 306),
+            Node("d2_fsx", "fsx_ontap", "d2_fsx", 700, 290),
+        ),
+        edges=(
+            Edge("d2_e1", "d2_ec2", "d2_ap_vpc", "d2_policy", exit_at=(1.0, 0.5), entry_at=(0.0, 0.5)),
+            Edge("d2_e2", "d2_transfer", "d2_ap_net", "d2_policy", exit_at=(1.0, 0.5), entry_at=(0.0, 0.5)),
+            Edge("d2_e3", "d2_ap_vpc", "d2_fsx", "d2_perm", exit_at=(1.0, 0.5), entry_at=(0.5, 0.0)),
+            Edge("d2_e4", "d2_ap_net", "d2_fsx", "d2_perm", exit_at=(1.0, 0.5), entry_at=(0.0, 0.5)),
+            Edge("d2_e5", "d2_fsx", "d2_nfs", "", exit_at=(1.0, 0.5), entry_at=(0.0, 0.5), plain=True),
+        ),
+    )
+
+
+def _limits() -> Diagram:
+    """Part 3: where running the volume like a bucket breaks an assumption.
+
+    The labels carry the three differences the post measures: the access point has no S3 Lifecycle
+    (incomplete uploads stay until aborted), the volume holds only its free space, and Transfer
+    Family SFTP cannot rename or append. The bucket below is reached by server-side copy.
+    """
+    return Diagram(
+        name="s3ap-operations-limits",
+        diagram_id="s3ap-operations-limits",
+        width=980,
+        height=560,
+        rects=(Rect("aws_cloud", "group", "aws_cloud", 10, 10, 960, 540),),
+        nodes=(
+            Node("d3_transfer", "transfer", "d3_transfer", 140, 60),
+            Node("d3_ec2", "ec2", "d3_ec2", 140, 250),
+            Node("d3_ap", "s3_access_point", "d3_ap", 460, 266),
+            Node("d3_fsx", "fsx_ontap", "d3_fsx", 780, 250),
+            Node("d3_s3", "s3", "d3_s3", 600, 410),
+        ),
+        edges=(
+            Edge("d3_e1", "d3_transfer", "d3_ap", "d3_sftp", exit_at=(1.0, 0.5), entry_at=(0.5, 0.0)),
+            Edge("d3_e2", "d3_ec2", "d3_ap", "d3_api", exit_at=(1.0, 0.5), entry_at=(0.0, 0.5)),
+            Edge(
+                "d3_e3",
+                "d3_ap",
+                "d3_fsx",
+                "d3_write",
+                exit_at=(1.0, 0.5),
+                entry_at=(0.0, 0.5),
+                label_at=0.4,
+                label_offset=(0, -14),
+            ),
+            Edge(
+                "d3_e4",
+                "d3_ap",
+                "d3_s3",
+                "d3_copy",
+                exit_at=(1.0, 0.5),
+                entry_at=(0.5, 0.0),
+                label_at=0.75,
+                label_offset=(-80, 10),
+            ),
+        ),
+    )
+
+
+DIAGRAMS = (_overview(), _design(), _limits())
 
 # --- icons -------------------------------------------------------------------------------------
 
@@ -463,7 +582,9 @@ def render(diagram: Diagram, lang: str, uris: dict[str, str]) -> str:
     lines += ["      </root>", "    </mxGraphModel>", "  </diagram>", "</mxfile>", ""]
     xml = "\n".join(lines)
     # A note marker must also appear on a label in the figure, or the note points at nothing.
-    note_text = label("notes", lang)
+    # Only a diagram that draws the notes box has notes to check.
+    note_keys = [r.label for r in diagram.rects if r.kind == "note"]
+    note_text = " ".join(label(k, lang) for k in note_keys)
     figure_text = " ".join(
         label(k, lang)
         for k in {e.label for e in diagram.edges if e.label}
