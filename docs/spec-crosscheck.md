@@ -38,7 +38,7 @@
 | 要求量がファイルシステムの処理能力を超えると、`503 Slow Down` や `Service Unavailable` になる | トラブルシューティング | ボリュームの空きが足りないときも、完了の段階で `ServiceUnavailable` になった。空きを作って同じアップロード ID で完了をやり直すと成功したので、要求量ではなく空きの不足が原因と判断した（[2026-12-25](../benchmarks/records/2026-12-25-sync-capacity-concurrency-checks.md)） | 文書にない場面での観測 |
 | アクセスポイントを使うと、ファイルシステムあたりのボリューム数の上限が下がる | [Quotas](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/limits.html) | 測っていない（理由: 範囲外）。値と HA ペア数ごとの違いは Quotas の「Maximum number of volumes」の行にある | 未測定 |
 | スループット容量ごとのネットワークとディスクの基準値とバースト | Performance | 性能は測っていない（理由: 範囲外。どの記録も成否の確認）。この構成の値は、Performance の「第 1 世代 Single-AZ、ほかのリージョン」の表の 128 MBps の行にある | 未測定 |
-| object store server のある SVM には、アクセスポイントを付けられない | 上の 6 ページには書かれていない。Adoption-Playbook の制約ノートの記述 | object store server を持つ SVM には、アクセスポイントが付いていなかった。付けられないことは確かめていない（2026-12-25 の CLI の記録） | 未測定 |
+| object store server のある SVM には、アクセスポイントを付けられない | 上の 6 ページには書かれていない。Adoption-Playbook の制約ノートの記述 | 専用の SVM で、object store server があると `FAILED`（理由のメッセージが既存のサーバーの削除を求める）、消すと `AVAILABLE`。失敗は作成の応答ではなく、そのあとの状態に出た（[2026-12-25 の object store server の記録](../benchmarks/records/2026-12-25-object-store-server-svm-check.md)） | 一致（AWS の文書には記載がない） |
 
 ## 一致しなかった行の扱い
 

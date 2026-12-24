@@ -27,6 +27,7 @@ The measurements that were done are in [`records/`](records/), in date order:
 - 2026-12-24: [a check of the requests the clients send (no connection to AWS)](records/2026-12-24-client-request-check.en.md)
 - 2026-12-25: [real-hardware checks of `rclone sync` deletion, recovery from a full volume, concurrent updates, and copies across separate remotes](records/2026-12-25-sync-capacity-concurrency-checks.en.md)
 - 2026-12-25: [real-hardware check of the ONTAP CLI commands that confirm access point prerequisites](records/2026-12-25-ontap-cli-prerequisite-commands.en.md)
+- 2026-12-25: [real-hardware check of attaching an access point on an SVM that has an ONTAP object store server](records/2026-12-25-object-store-server-svm-check.en.md)
 
 ## Scripts
 

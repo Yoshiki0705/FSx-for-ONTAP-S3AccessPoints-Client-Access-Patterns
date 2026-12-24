@@ -40,11 +40,10 @@
 | 同上 | advanced（`set -privilege advanced`） | 受け付けた。`UNIX UID: root`、`GID: daemon` が出た。トラブルシューティングのページが示す成功例と同じ形 |
 
 - `show-creds` は、advanced 権限でしか受け付けられませんでした。トラブルシューティングのページは、このコマンドを `fsxadmin` で実行すると書いていますが、権限のレベルは書いていません（2026-12-25 に読んだ版）。実行する前に `set -privilege advanced` を入れ、終わったら `set -privilege admin` に戻します。
-- object store server を持つ SVM には、アクセスポイントが 1 つも付いていませんでした。アクセスポイントが付いているのは、ほかの 3 つの SVM のボリュームです。Adoption-Playbook の制約ノートは、object store server のある SVM にはアクセスポイントを付けられないと書いています。今回の構成はこの記述と食い違いませんが、付けられないことを確かめたわけではありません。この制約は、照らした 3 ページには書かれていませんでした。
+- object store server を持つ SVM には、アクセスポイントが 1 つも付いていませんでした。アクセスポイントが付いているのは、ほかの 3 つの SVM のボリュームです。Adoption-Playbook の制約ノートは、object store server のある SVM にはアクセスポイントを付けられないと書いています。今回の構成はこの記述と食い違いません。付けられないことは、同じ日に専用の SVM で確かめました（[記録](2026-12-25-object-store-server-svm-check.md)）。この制約は、照らした 3 ページには書かれていませんでした。
 
 ## 測っていないこと
 
-- object store server を持つ SVM のボリュームに、アクセスポイントを付ける操作（理由: 範囲外。その SVM は共有の検証環境で使われていて、アクセスポイントの作成がその SVM の ONTAP の S3 の設定に影響するかを、事前に確かめられていない）。
 - SMB の利用者（`-win-name`）での `show-creds`（理由: 範囲外。この確認のアクセスポイントは、UNIX のユーザーで作っている）。
 
 ## 参照
