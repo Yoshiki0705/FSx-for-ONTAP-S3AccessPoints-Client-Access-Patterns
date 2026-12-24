@@ -45,6 +45,7 @@ AI エージェント向けの索引は [llms.txt](llms.txt) と [AGENTS.md](AGE
 - 2026-12-06: s5cmd、rclone、rclone mount、File Mover Express からボリュームへデータを集める操作（[記録](benchmarks/records/2026-12-06-client-tools-aggregation.md)。File Mover Express 1.2.0 のアップロードは失敗）、前に測っていなかった項目の再確認（[記録](benchmarks/records/2026-12-06-unmeasured-items-recheck.md)）、`pcuser` のアクセスポイントでの上書きと権限（[記録](benchmarks/records/2026-12-06-overwrite-permission-pcuser.md)）
 - 2026-12-21: Google Cloud Storage から rclone でアクセスポイントへ直接コピーする操作と、完了していないマルチパートアップロードを片付けるスクリプト（[記録](benchmarks/records/2026-12-21-cross-cloud-copy-and-incomplete-upload-cleanup.md)）
 - 2026-12-24: クライアントの要求の確認（[記録](benchmarks/records/2026-12-24-client-request-check.md)）。AWS に接続せず、手元で立てた模擬の S3 エンドポイントで、rclone、AWS CLI、s5cmd が送る要求のヘッダーだけを確かめました。FSx for ONTAP の応答を再現した結果ではなく、成功や失敗を示す記録ではありません。
+- 2026-12-25: `rclone sync` の削除、容量不足の復旧、同時更新、リモートを分けたコピーの実機確認（[記録](benchmarks/records/2026-12-25-sync-capacity-concurrency-checks.md)）。1 構成で各操作を 1 回ずつ実行したサンプル測定です。
 
 LucidLink は、Enterprise プランの契約が要るため試していません。利用者が手元で記入するチェックリストは [checklists/vendor](checklists/vendor) にあります。ツールごとの利用者の課題と確かめた範囲は、[ツールごとの確認結果の表](docs/tool-results.md#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)にあります。変更の履歴は [CHANGELOG.md](CHANGELOG.md)（英語）にあります。
 

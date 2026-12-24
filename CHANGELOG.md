@@ -2,6 +2,9 @@
 
 Entries are grouped under the date of the record or change they describe. The Japanese original of every record sits next to the English file.
 
+## 2026-12-25
+- Added the 2026-12-25 record (ja/en): on real hardware, `rclone sync` deleting files written over NFS, a multipart upload to a full volume and recovery by completing the same upload ID again, a 20 MiB `--no-overwrite`, an overwrite after an NFS write, Mountpoint 1.26.0 reading NFS-written files, and server-side copy across separate rclone remotes. Replaced the matching "not measured" lines in the pattern READMEs, the compatibility matrix, and `docs/how-to-choose`.
+
 ## 2026-12-24
 
 - Added the 2026-12-24 record (ja/en): what rclone, AWS CLI, and s5cmd send, checked against a mock S3 endpoint set up locally, without connecting to AWS. It does not reproduce FSx for ONTAP's responses and shows no success or failure.

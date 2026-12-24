@@ -25,6 +25,7 @@ The measurements that were done are in [`records/`](records/), in date order:
 - 2026-12-06: [Mountpoint 1.25.0 and a recheck of items not measured earlier](records/2026-12-06-unmeasured-items-recheck.en.md)
 - 2026-12-21: [copy from another cloud, and cleaning up incomplete uploads](records/2026-12-21-cross-cloud-copy-and-incomplete-upload-cleanup.en.md)
 - 2026-12-24: [a check of the requests the clients send (no connection to AWS)](records/2026-12-24-client-request-check.en.md)
+- 2026-12-25: [real-hardware checks of `rclone sync` deletion, recovery from a full volume, concurrent updates, and copies across separate remotes](records/2026-12-25-sync-capacity-concurrency-checks.en.md)
 
 ## Scripts
 

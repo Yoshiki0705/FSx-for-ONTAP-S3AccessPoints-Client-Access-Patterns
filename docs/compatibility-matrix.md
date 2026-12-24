@@ -61,7 +61,7 @@ AWS Transfer Family のマルチパートが `C` なのは、SFTP の裏でサ�
 >
 > - 原則: 「AWS の対応表」が未対応の操作をツールが発行すると、その操作は失敗するはずです。ただし、未対応の操作が必ず失敗するとは限りません。
 > - `aws s3 cp --no-overwrite`: どの方式で上書きを防ぐかは、AWS CLI の文書に書かれていません。実機のアクセスポイントでは、2.38.0（2026-11-24）と 2.43.2（2026-12-05）のどちらも、デバッグログに `If-None-Match` を送る要求が出て、アクセスポイントが `NotImplemented` で拒否しました（2.43.2 のファイルは 1 MiB。2.38.0 のファイルの大きさは記録していません）。
-> - 8 MiB を超えるファイル: 実機では測っていません（理由: 範囲外）。AWS に接続しない確認で、この Mac の AWS CLI 2.38.3 が 20 MiB のアップロードで `If-None-Match: *` を CompleteMultipartUpload にだけ付けたことを見ただけで、転送クライアントは記録していません（[記録](../benchmarks/records/2026-12-24-client-request-check.md)）。
+> - 8 MiB を超えるファイル: 実機で 20 MiB の `--no-overwrite` を測ると、`UploadPart` は成功し、`CompleteMultipartUpload` が `NotImplemented` で失敗しました（AWS CLI 2.38.0、転送クライアントは `crt`、1 回、[記録](../benchmarks/records/2026-12-25-sync-capacity-concurrency-checks.md)）。AWS に接続しない確認でも、この Mac の AWS CLI 2.38.3 が 20 MiB のアップロードで `If-None-Match: *` を CompleteMultipartUpload にだけ付けたことを確認しています（[記録](../benchmarks/records/2026-12-24-client-request-check.md)）。
 > - ListObjectVersions: 対応表が未対応とするもう 1 つの行です。どのツールでも発行を確かめていません。別のリポジトリ（[fsxn-lakehouse-integrations の互換性マトリクス](https://github.com/Yoshiki0705/fsxn-lakehouse-integrations/blob/84724f54d7510016718002e6a16fec540ef88378/docs/en/compatibility-matrix.md)、英語）は、AWS の文書が未対応と書くのに、エラーにならず `VersionId` が `null` の結果を返した操作として載せています。このリポジトリでは再現していません。Playbook の制約ノートは未対応と書きます。<!-- spoke-checked: size-boundary -->
 
 > **実測で埋めたセル**: `M` のセルの多くは、ツールがその操作を発行したことを、ツールのデバッグログで確かめた結果です（[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)）。例外と、`C` が残る理由は、ツールごとに次のとおりです。

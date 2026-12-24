@@ -74,7 +74,7 @@ rclone copy gcs:cloud-samples-data/storage ap:<エイリアス>/<プレフィッ
 
 ### サーバー側コピーのストレージクラスの指定
 
-同じリモートの中で、バケットとアクセスポイントの間をコピーするときは、コピーの向きに合わせて指定します。rclone の S3 の文書は、サーバー側コピーを使うには、コピー元とコピー先に同じリモートを使うと書いています。別のリモートにすると、サーバー側コピーにならず、データがクライアントを通る可能性があります。設定の異なるリモートの間でサーバー側の操作を許す `--server-side-across-configs` も、rclone の文書にあります。別のリモートで測っていません（理由: 範囲外）。別のリモートにするなら、コピーの前後にクライアントの送受信のバイト数（`/proc/net/dev` など）を比べて確かめます。
+同じリモートの中で、バケットとアクセスポイントの間をコピーするときは、コピーの向きに合わせて指定します。rclone の S3 の文書は、サーバー側コピーを使うには、コピー元とコピー先に同じリモートを使うと書いています。別のリモートにすると、サーバー側コピーにならず、データがクライアントを通る可能性があります。設定の異なるリモートの間でサーバー側の操作を許す `--server-side-across-configs` も、rclone の文書にあります。256 MiB のコピーで測ると、リモートを 1 つにしたときはクライアントを通ったデータが 0 MiB、リモートを 2 つにしたときは 531 MiB、2 つにして `--server-side-across-configs` を付けたときは 0 MiB でした。3 通りとも SHA-256 は一致しました（2026-12-25、各 1 回、[記録](../../../benchmarks/records/2026-12-25-sync-capacity-concurrency-checks.md)）。別のリモートにするなら、コピーの前後にクライアントの送受信のバイト数（`/proc/net/dev` など）を比べて確かめます。
 
 | コピーの向き | 付けるオプション | 指定しないときの結果 |
 |---|---|---|
@@ -109,7 +109,7 @@ rclone delete ap:<エイリアス>/<プレフィックス>/check.txt
 - アクセスポイント側の制約は、Adoption-Playbook の制約ノートにあります。
 - NFS や SMB の利用者がファイルを書くプレフィックスへ `rclone sync` するときは、先に `rclone sync --dry-run` を実行し、消える予定のファイルの一覧に、NFS や SMB の側で書いたファイルがないことを確かめます。確かめられないときは、転送先のファイルを消さない `copy` を使います。
   - 根拠: rclone の文書は、`sync` が転送先にだけあるファイルを削除すると書いています（[rclone sync の文書](https://rclone.org/commands/rclone_sync/)）。
-  - 測っていないこと: `sync` が、転送元に最初からなく NFS で書かれたファイルを消すか（理由: 範囲外。この記録の目的は転送の成否の確認で、NFS や SMB で書かれたファイルとの共存は対象にしていません。NFS と SMB の側の記録の所在は、Adoption-Playbook の[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/reference/verification-evidence-locator.md)にあります）。
+  - 測ったこと: `sync` は、転送元になく NFS で書かれたファイルとディレクトリを消しました。`--dry-run` はそれらを削除対象として一覧に出し、`copy` は消しませんでした（2026-12-25、各 1 回、[記録](../../../benchmarks/records/2026-12-25-sync-capacity-concurrency-checks.md)）。NFS と SMB の側の記録の所在は、Adoption-Playbook の[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/reference/verification-evidence-locator.md)にあります。
 - `sync` は、向きを取り違えるとボリュームのデータを消すので、初めて実行するときは `--dry-run` を付けます。251 ファイルのローカルのディレクトリで、1 ファイルを消して再実行すると、転送先の同じファイルが削除されました（2026-12-06、1 回）。
 - サーバー側コピーには、コピーの向きに合わせた `--s3-storage-class` を付けます（表は「設定手順」）。付けないと、コピー元のストレージクラスを、コピー先への要求にそのまま付けて送ります（rclone 1.76.0 のソースの読み取りと、2026-12-24 の模擬のエンドポイントでの要求の確認）。汎用バケットのオブジェクトは `STANDARD`、アクセスポイントのオブジェクトは `FSX_ONTAP` として送られるため、指定しないと「設定手順」の表の失敗になりました（各 1 回、256 MiB）。`--s3-storage-class` を指定すると、指定した値が優先されます。ローカルのファイルをアップロードする `copyto` は、ストレージクラスを付けないので、指定なしで成功しました。
 - 5 GiB を超えるコピー元でも、追加の指定なしで `copyto` を使えます。コピー元が `--s3-copy-cutoff`（既定 4.656 GiB、最大 5 GiB）を超えるため、マルチパートのコピーに切り替わり、6 GiB で成功しました（2 パート、両方向、各 1 回。[2026-12-06 の記録](../../../benchmarks/records/2026-12-06-unmeasured-items-recheck.md)）。Adoption-Playbook の[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/reference/verification-evidence-locator.md)に、5 GiB の境界の記録の所在があります。

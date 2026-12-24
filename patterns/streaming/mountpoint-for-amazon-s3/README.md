@@ -9,13 +9,13 @@
 > - マウント: エイリアスと ARN のどちらでもマウントできました。成否は、同じ測定で試した S3 汎用バケットのマウントと一致しました（1.25.0 は 20 項目、[記録](../../../benchmarks/records/2026-12-06-unmeasured-items-recheck.md#mountpoint-1250)）。
 > - 既定のフラグ: 新規ファイルの作成と読み出しだけが成功し、上書き、追記、削除は `Operation not permitted` で失敗しました。
 > - `--allow-overwrite --allow-delete`: 上書きと削除が成功しました。名前の変更（`Function not implemented`）と追記（`Operation not permitted`）は、この 2 つのフラグを付けても失敗しました。
-> - 未確認: NFS や SMB で書いたファイルを Mountpoint から読む操作は測っていません（理由: 範囲外。確認手順は、Mountpoint で書いたファイルだけを読みます）。FSx for ONTAP のアクセスポイントが Mountpoint のサポート対象かは、文書に記載がありません。
+> - NFS で書いたファイルを Mountpoint 1.26.0 の `--read-only` マウントから読む操作は、1 回測りました（8 MiB の SHA-256 が一致。[記録](../../../benchmarks/records/2026-12-25-sync-capacity-concurrency-checks.md)）。SMB は測っていません。FSx for ONTAP のアクセスポイントが Mountpoint のサポート対象かは、文書に記載がありません。
 
 ## 概要と対象の利用場面
 
 S3 のオブジェクトを、`open` や `read` のファイル操作で扱うためのクライアントです。FSx for ONTAP のデータには、S3 Access Points 経由のマウント、S3 API を直接使うツール、NFS または SMB の直接マウントの 3 つの経路があります。使い分けは [Mountpoint for Amazon S3 と S3 Access Points の使い分け](../../../docs/mountpoint-vs-s3-access-points.md) にあります。
 
-想定する使い方は、IAM ロールで S3 を読むように組んだ Linux の計算環境から、NAS 側（NFS や SMB のクライアント）が書いたボリュームのデータを読む場面です。この使い方は測っていません（理由: 範囲外。確認手順は、Mountpoint で書いたファイルだけを読みます）。この使い方を FSx for ONTAP について示した AWS と Mountpoint の公式文書は、2026-12-06 の確認では見つかっていません（探した範囲は[根拠の有無](../../../docs/mountpoint-vs-s3-access-points.md#fsx-for-ontap-のデータに-mountpoint-を使う根拠の有無)）。ファイルのパスを使うアプリで NFS や SMB が使えるなら、NFS か SMB でボリュームをマウントする方が、Mountpoint の書き込みの制約を受けません。データの正本が S3 の汎用バケットにあるなら、そのバケットを Mountpoint でマウントします。
+想定する使い方は、IAM ロールで S3 を読むように組んだ Linux の計算環境から、NAS 側（NFS や SMB のクライアント）が書いたボリュームのデータを読む場面です。この使い方のうち、NFS で書いたファイルの読み取りは Mountpoint 1.26.0 の `--read-only` で 1 回測りました（[記録](../../../benchmarks/records/2026-12-25-sync-capacity-concurrency-checks.md)）。SMB は測っていません。この使い方を FSx for ONTAP について示した AWS と Mountpoint の公式文書は、2026-12-06 の確認では見つかっていません（探した範囲は[根拠の有無](../../../docs/mountpoint-vs-s3-access-points.md#fsx-for-ontap-のデータに-mountpoint-を使う根拠の有無)）。ファイルのパスを使うアプリで NFS や SMB が使えるなら、NFS か SMB でボリュームをマウントする方が、Mountpoint の書き込みの制約を受けません。データの正本が S3 の汎用バケットにあるなら、そのバケットを Mountpoint でマウントします。
 
 ## 前提
 
@@ -100,7 +100,7 @@ mount-s3 <エイリアス> /path/to/mount --region <リージョン> --debug --l
   - 根拠: Mountpoint の文書では、`mkdir` は S3 に変更を加えないローカルの操作で、ファイルを書いてアップロードするまで他のクライアントから見えません。
   - 観測: 既定のフラグのマウントでは、`mkdir` とその下への書き込みが成功しました（1.24.0）。フラグ付きのマウントでは、`mkdir` が失敗しました（終了コードは 1.24.0 と 1.25.0 のどちらも 1）。1.25.0 のメッセージは `File exists` でした。直前の既定のフラグのマウントが同じ名前のディレクトリの下にファイルを書いていて、そのキーのプレフィックスが既にあったためです（汎用バケットのマウントも同じ。[記録](../../../benchmarks/records/2026-12-06-unmeasured-items-recheck.md)の追記）。成功したのは既定のフラグのマウント、失敗したのは同名のプレフィックスが既にあるフラグ付きのマウントで、版の差ではありません。
   - 測っていないこと: 1.24.0 のメッセージ（ログが残っておらず確認できていません）。
-- NFS や SMB で書いたファイルの Mountpoint からの見え方は、測っていません（理由: 範囲外）。
+- NFS で書いたファイルは、Mountpoint 1.26.0 の `--read-only` マウントから読めました（8 MiB の SHA-256 が一致）。あとから書いたファイルは 2 秒後に見え、書き込みは `Read-only file system` で失敗しました（1 回、[記録](../../../benchmarks/records/2026-12-25-sync-capacity-concurrency-checks.md)）。SMB は測っていません。
   - 根拠: Mountpoint の文書では、既定では、ほかのクライアントが作った新しいオブジェクトはすぐに見えます。既存のオブジェクトを変えたときは、`stat` が古い情報を最大 1 秒（既定）返すことがあります。キャッシュを有効にすると、見え方は `--metadata-ttl`（既定 1 分）まで古くなりえます（SEMANTICS.md、2026-12-24 に閲覧）。
   - 測っていないこと: これは S3 の汎用バケットについての記述で、NFS で書いたファイルに当たるかは確かめていません（理由: 範囲外）。
 - 上書きの防止: `--allow-overwrite` を付けなくても、新しいファイルの作成の確認と書き込みの完了の間に別のクライアントが同じキーを作ると、Mountpoint はそれを置き換えます（Mountpoint の文書）。
