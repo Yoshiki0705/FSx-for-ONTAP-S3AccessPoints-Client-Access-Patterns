@@ -2,25 +2,124 @@
 
 🌐 **言語**: **日本語** | [English](use-cases.en.md)
 
-> **区分**: このページの用途は、公開された文書と記事から集めた想定です。出典の閲覧日は 2026-11-25（日本時間）です。実機で確かめたのは、4 つのクライアントツール（AWS CLI、s5cmd、rclone、Mountpoint for Amazon S3）が S3 Access Points に対して動く範囲だけで、[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)と [2026-11-27 の記録](../benchmarks/records/2026-11-27-client-tools-additional.md)にあります。用途そのものの性能、費用、運用の確認は含みません。
+> **区分**: このページの用途は、公開された文書と記事から集めた想定で、実機で確かめた範囲ではありません。用途そのものの性能、費用、運用の確認は含みません。
 
-Amazon FSx for NetApp ONTAP（以下 FSx for ONTAP）のボリュームに S3 Access Points を付けると、NFS や SMB で置いたファイルを S3 の API で読み書きできます。このページは、その使われ方を 3 つの面から整理します。オンプレミスの ONTAP での S3 の使われ方、FSx for ONTAP を新しく使う利用者の用途、すでに使っている利用者の用途です。どの用途にクライアントツールが関わるかは、[連携先の一覧](integrations-map.md)に表で示します。
+Amazon FSx for NetApp ONTAP（以下 FSx for ONTAP）のボリュームに S3 Access Points を付けると、NFS や SMB で置いたファイルを S3 の API で読み書きできます。このページは、自分の用途（分析、RAG、SFTP の受け渡し、バケットとの間のコピー、定期ジョブなど）が想定されているか、その想定が公開事例と公式の想定のどちらに基づくかを引くためのページです。クライアントツールごとの結果と制約は、[クライアントツールの確認結果](tool-results.md#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)にあります。
 
-## 根拠の区分
+Playbook は、FSx for ONTAP の S3 Access Points の仕様と上限、選定の判断を持つ別のリポジトリです（[Adoption-Playbook](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook)）。このページは Playbook の記述を写さず、リンクで指します。
+
+| 知りたいこと | 読む節 |
+|---|---|
+| 想定されている用途と、その根拠が公開事例か公式の想定か | [新規利用者の想定用途](#fsx-for-ontap-を新しく使う利用者の想定用途)、[既存利用者の想定用途](#すでに-fsx-for-ontap-を使っている利用者の想定用途)、[根拠の区分](#根拠の区分と表を判断に使える範囲) |
+| 新規と既存の利用者で、最初に何を決めるか | [新規と既存の利用者で最初に決めることの違い](#新規と既存の利用者で最初に決めることの違い) |
+| アクセスポイントへ通す経路（S3 API、NFS・SMB、Mountpoint、バケットへのコピー）の選択 | [アクセスポイントへ通す経路の選び方](#アクセスポイントへ通す経路の選び方) |
+| VPC の外のサービス（Transfer Family、Snowflake）を使うときに、ネットワーク起点（アクセスポイントを使える接続元。作るときに VPC かインターネットを選ぶ）をどちらにするか | [VPC かインターネットかのネットワーク起点の選び方](#vpc-かインターネットかのネットワーク起点の選び方) |
+| 自分のツール（AWS CLI、s5cmd、rclone、rclone mount、Mountpoint、File Mover Express、LucidLink）で何を確かめ、何が制約か | [クライアントツールの利用者の課題と FSx for ONTAP への集約](tool-results.md#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)。ツールを選ぶ段階の確認項目は[選び方](how-to-choose.md) |
+| 完了していないマルチパートアップロードの片付け | 下の用途 E5 と、[片付けの手順](../patterns/ingest/aws-cli/README.md) |
+| 使いたい AWS サービスや製品に、クライアントツールが関わるか | [連携先の一覧](integrations-map.md) |
+| 自分が確かめていない項目（SMB、50 GiB、Athena など）が、他のリポジトリで確かめられているか | [他のリポジトリで確認済みの結果](other-results.md) |
+| オンプレミスの ONTAP の S3 NAS バケットと、S3 Access Points の違い（参考） | [オンプレミスの S3 NAS バケットと S3 Access Points の違い](#オンプレミスの-s3-nas-バケットと-s3-access-points-の違い) |
+
+## 根拠の区分と表を判断に使える範囲
+
+出典の閲覧日は 2026-11-25（日本時間。U16〜U28 は出典一覧の各行に記載）です。実機で確かめたのは、AWS CLI、s5cmd、rclone、rclone mount、Mountpoint for Amazon S3、File Mover Express、Transfer Family 経由の SFTP の、アクセスポイントに対する操作です。1 構成で各操作を 1 回ずつ実行し、2026-11-24 から 2026-12-21 までの記録にあります（記録の一覧は、[クライアントツールの確認結果](tool-results.md#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)の表の前の段落）。
 
 | 区分 | 意味 | 扱い |
 |---|---|---|
 | 公開事例 | 第三者または著者が、実際の環境で試した結果を公開している | 出典の環境と日付を添える。ほかの環境で同じとは書かない |
 | 公式の想定 | AWS または NetApp の文書、ブログ、構成例が、その用途を想定として書いている | 「動く」とは書かず、「想定されている」と書く |
-| 出典なし | 公開された出典がなく、検証した操作から考えた使い方（`candidate`） | 数値を書かない。確かめるまで「出典なし」のままにする |
+| 出典なし | 公開された出典がなく、検証した操作から考えた使い方（`C`、未確認） | 数値を書かない。確かめるまで「出典なし」のままにする |
 
-用途の表には「関連する操作の実測」の列を置きます。これは用途の実測ではありません。2026-11-24 の記録で動作を確かめた操作の名前だけを書き、用途そのもの（性能、運用、整合）は未測定です。
+用途の表には「関連する操作の実測」の列を置きます。これは用途の実測ではありません。このリポジトリの記録で動作を確かめた操作の名前だけを書き、用途そのもの（性能、運用、整合）の確認は含みません。この列が「なし」の行でも、Athena、Glue、Lambda、Snowflake など連携先の動作は、Playbook と他の Spoke（Playbook を入口にして特定のテーマを受け持つ別のリポジトリ。このリポジトリは、クライアントツールを受け持つ Spoke）に記録があるものを[他のリポジトリで確認済みの結果](other-results.md)にまとめています。記録の場所は、Playbook の[検証結果の所在の索引](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/reference/verification-evidence-locator.md)でも引けます。
 
 公式の想定は、導入や調達、監査の根拠には使えません。製品ごとに区分が違うのは、公開された根拠の種類が違うためで、製品の優劣ではありません。
 
-## オンプレミスの ONTAP での S3 の使われ方
+## FSx for ONTAP を新しく使う利用者の想定用途
 
-オンプレミスの ONTAP は、ボリュームを S3 のバケットのように見せる機能（S3 NAS バケット）を ONTAP 9.12.1 から持ちます。NetApp の文書が挙げる用途は次のとおりです。FSx for ONTAP の S3 Access Points とは別の機能で、同じ ONTAP の S3 の考え方がオンプレミスでどう使われてきたかの参考として置いています。公開された導入事例は、2026-11-25 の検索（NetApp の文書、技術レポート、ブログ）では見つけられませんでした。
+「新しく使う」は、これから FSx for ONTAP を入れる、または入れる前に S3 側の要件を決めたい利用者です。
+
+| # | 用途 | 内容 | 根拠の区分 | 関連する操作の実測（用途の実測ではない） | 関わるクライアントツール | 出典 |
+|---|---|---|---|---|---|---|
+| N1 | ファイル共有のデータへの SQL 分析 | NFS や SMB に置かれたファイルを、Amazon Athena と AWS Glue Data Catalog で問い合わせる | 公式の想定 | なし | AWS CLI（データ投入と確認） | U6 |
+| N2 | 文書共有を元にした RAG | Amazon Bedrock Knowledge Bases が、共有に置かれた文書を読み込む。アクセスポイントを通した読み取りは、アクセスポイントに設定した 1 つのファイルシステムユーザー（ONTAP がボリュームのファイル権限を評価するときのユーザー。UNIX のボリュームには UNIX のユーザー、NTFS のボリュームには Windows のユーザーを指定する）の権限で評価される（[Managing access point access](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/s3-ap-manage-access-fsxn.html)）。文書の更新を反映する方法（同期の再実行など）は、出典に書かれておらず未確認 | 公式の想定 | なし | AWS CLI（文書の投入と確認） | U6、U5 |
+| N3 | EDA のログの AI 分析 | NFS に書かれたシミュレーションのログを、Amazon Quick と Amazon Bedrock AgentCore から読む構成例 | 公式の想定（U7 の構成例） | なし | なし（サービスが直接読む） | U7 |
+| N4 | 外部との SFTP 受け渡し | AWS Transfer Family の SFTP、FTPS、FTP の入口を、アクセスポイントの先のボリュームにつなぐ。前提（U9）: ONTAP 9.17.1 以降。ファイルシステムとアクセスポイントが同一リージョン・同一アカウント。指定はエイリアスのみ（ARN は不可）。制約: リネームと追記は未対応で、WinSCP の一時ファイル名のアップロードは失敗する。Transfer Family は VPC の外から要求するので、ネットワーク起点が VPC のアクセスポイントは拒否され、インターネット起点では動いた | 公式の想定 | SFTP の操作（各 1 回）。リネーム、一時名からのリネーム、追記は失敗し、VPC 起点は拒否された（[2026-12-05 の記録](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.md)）。インターネット起点で 1 MiB と 5.5 GiB のアップロードが成功した（5.5 GiB は 1 回、[2026-12-06 の記録](../benchmarks/records/2026-12-06-unmeasured-items-recheck.md)）。サイズの上限の境界は、Playbook の[検証結果の所在の索引](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/reference/verification-evidence-locator.md)から引ける | なし（Transfer Family が API を呼ぶ） | U6、U9 |
+| N5 | バケットのデータをボリュームへ初期投入 | パートナーのバケットのデータを、マウントせずにボリュームへコピーする | 公式の想定 | バケット→ボリュームのコピー（AWS CLI、s5cmd、rclone） | AWS CLI、s5cmd、rclone | U8 |
+| N6 | 動画のストリーミング配信 | ボリュームの HLS 動画を Amazon CloudFront で配信する | 公式の想定 | なし | なし | U6 |
+| N7 | ファイル投入のサーバーレス処理 | AWS Lambda でサムネイルの生成、文書からのテキスト抽出、音声の書き起こしをする | 公式の想定 | なし | AWS CLI（動作確認） | U6 |
+| N8 | アプリが S3 API を使えない環境へのファイルパス提供 | S3 API を前提にしないアプリへ、アクセスポイントをファイルパスとして見せる。ファイルのパスを使うアプリの第一候補は NFS か SMB のマウントで、AWS のブログもこの形を示している。rclone mount は NFS や SMB で接続できない端末から、Mountpoint は S3 向けに組んだ計算環境から使う選択肢になる（[ツールごとの確認結果の表](tool-results.md#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)） | 出典なし | Mountpoint と rclone mount のマウントと基本操作 | Mountpoint for Amazon S3、rclone mount | 記録 |
+
+新しく使う利用者には、データの置き場所を決める選択肢が最初にあります。ボリュームを正本にしてアクセスポイントで読む、バケットを正本にして必要な分だけをボリュームへコピーする、の 2 つです。N5 は後者の入口です。
+
+## すでに FSx for ONTAP を使っている利用者の想定用途
+
+「すでに使っている」は、NFS や SMB のアプリがボリュームを使っている利用者です。既存のアプリは変えず、読み手を足す用途が中心です。
+
+| # | 用途 | 内容 | 根拠の区分 | 関連する操作の実測（用途の実測ではない） | 関わるクライアントツール | 出典 |
+|---|---|---|---|---|---|---|
+| E1 | 既存の NAS データへ分析と AI の読み手を足す | アプリは NFS や SMB のまま、Amazon SageMaker、Amazon Athena、AWS Glue などが同じデータを読む | 公式の想定 | なし | AWS CLI | U5、U10 |
+| E2 | オンプレミスの ONTAP から移したデータの S3 利用 | SnapMirror で FSx for ONTAP へ移したデータに、アクセスポイントで S3 の読み手をつなぐ | 公式の想定（NetApp と Dremio の、ほぼ同じ内容のブログ 2 本） | なし | なし | U10、U11、U12 |
+| E3 | サーバーレスとコンテナのアプリが共有データを読む | 設定ファイル、参照データ、コンテンツ、モデルのファイルなどを、S3 API で読む | 公式の想定 | なし | AWS CLI | U5 |
+| E4a | バケットからボリュームへのサーバー側コピー | バケットのデータをボリュームへ入れる（パートナーのバケットからの取り込みなど） | 公式の想定（U8） | バケット→ボリュームのコピー（3 ツール） | AWS CLI、s5cmd、rclone | U8、記録 |
+| E4b | ボリュームからバケットへのサーバー側コピー | アーカイブ用のストレージクラスへの退避、バケットの機能（ライフサイクル、イベント通知）の利用、他チームのバケットへの書き出し。出典: 退避、ライフサイクル、イベント通知の記述は Playbook のノートにあり、U8 にはない | 公式の想定（U8 はコピー自体、Playbook の[ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-points-server-side-copy-use-cases.md)が用途） | ボリューム→バケットのコピー（4 つのコピーの方法、2026-11-27）。Playbook にも実測の記録がある | AWS CLI、s5cmd、rclone（rclone は `--s3-storage-class STANDARD` が要る） | U8、記録、Playbook |
+| E5 | 定期ジョブでのバックアップ、同期、取り込み | cron や定期ジョブから、ボリュームのファイルをバケットや他のストレージと同期する。制約: アクセスポイントは S3 のイベント通知に対応しないので、更新の検知は定期実行になる（U15）。S3 Lifecycle にも対応しないので、完了していないマルチパートアップロードは自分で中止する（U15）。片付けの手順は[AWS CLI の手順書](../patterns/ingest/aws-cli/README.md)、実機の結果は[2026-12-21 の記録](../benchmarks/records/2026-12-21-cross-cloud-copy-and-incomplete-upload-cleanup.md)にある | 出典なし（[ツールごとの確認結果の表](tool-results.md#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)） | 一覧、取得、書き込み、削除（1 回ずつ）。ローカルのディレクトリからの `rclone sync` 4 回。完了していないアップロード 2 件の一覧と中止（各 1 回）。cron などの定期実行は測っていない | AWS CLI、s5cmd、rclone | U15、記録 |
+| E6 | 大量のファイルの並列転送 | 多数のファイルを並列に転送する | 出典なし（[ツールごとの確認結果の表](tool-results.md#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)） | s5cmd で 4 KiB を 5,000 個と 64 MiB を 20 個を既定の並列度で書き込み、NFS で件数と SHA-256 が一致（1 回、2026-12-06）。並列度を変えた比較と性能は測っていない | s5cmd、AWS CLI | 記録 |
+| E7 | ほかのクラウドやストレージとの同期 | rclone で、複数のバックエンドの間を同期する | 出典なし（[ツールごとの確認結果の表](tool-results.md#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)） | rclone の一覧、取得、書き込み、削除、ローカルのディレクトリと Google Cloud Storage の公開バケット（7 ファイル）からの同期（2 種類の移行元、各 1 回。件数の多い移行と大きなファイルは測っていない） | rclone | 記録 |
+| E8a | Dremio がアクセスポイントを読む | 読み取り、結果の書き戻し | 公式の想定（NetApp と、ほぼ同じ内容の Dremio 自身のブログ） | なし | なし | U11、U12 |
+| E8b | Snowflake がアクセスポイントを読む | 検証 2026-05、読めた。条件は注 E8-b | 公開事例（著者の記事、1 環境） | なし | なし | U13 |
+| E8c | Databricks がアクセスポイントを読む | 検証 2026-05、一部だけ読めた。条件は注 E8-c | 公開事例（著者の記事、1 環境） | なし | なし | U14 |
+| E9 | ファイル転送・ストリーミング製品の利用 | File Mover Express、LucidLink Connect がアクセスポイントを使う | 出典なし（[ツールごとの確認結果の表](tool-results.md#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)） | File Mover Express 1.2.0 は、ダウンロードが成功し、アップロードは `InvalidStorageClass` で失敗した（2026-12-06）。LucidLink Connect は試していない（チェックリストは利用者が記入） | 各製品 | tool-facts、U20、U21 |
+
+E8 の 3 行は、同じ項目（検証の時期と環境、動いたこと、動かなかったこと、各社の文書での扱い）の順に書きます。区分の違いは公開された根拠の種類の違いで、製品の優劣ではありません。
+
+- 注 E8-a（Dremio）: 検証の記述はなく、読み取りと、結果の FSx for ONTAP の S3 バケットへの書き戻しが、ブログに構成として書かれている。各社の文書での扱いは確認していない（U11、U12）。
+- 注 E8-b（Snowflake）: 検証は 2026-05（Standard edition、ap-northeast-1、ONTAP 9.17.1）。ステージに `AWS_ACCESS_POINT_ARN` を指定すると読め、指定しないと LIST は通り SELECT は失敗した。検証したアクセスポイントは、ネットワーク起点がインターネットで、起点が VPC のアクセスポイントは Snowflake の SaaS から使えない（U13）。Snowflake 自身の文書では、対応構成として確認していない（U13 自身が、公式の対応構成ではないと書く）。通知を自分で作って取り込む構成（Snowflake の取り込みの仕組み）は、通知が捨てられても取り込みの状態が正常と報告しうるので、オブジェクト数と読み込んだ行数を突き合わせて監視する（U13）。
+- 注 E8-c（Databricks）: 検証は 2026-05（DBR 17.3 LTS、ap-northeast-1）。Instance Profile と boto3 による直接の読み取りは、利用者が管理する VPC（Databricks の用語で customer-managed VPC）の中で、FSx for ONTAP と同じ VPC に置いた Dedicated クラスターだけで通り、Databricks が管理する VPC（VPC ピアリング）では read timeout だった。ドライバーノードだけの検証で、Spark のエグゼキューターは未検証。この経路は Unity Catalog のガバナンスの外にある（PoC 向け）。Unity Catalog の External Location は、著者の追記（2026-05-26）が、`access_point` フィールドは一般提供でなく文書から削除されており、部分的な成功は非対応の副作用と読むのが妥当、と書く。U14 の冒頭の判断表が推奨するステージング経路（FPolicy を使う構成）は、S3 Access Points 経由の書き込みを FPolicy が検知しないため使えない（U13 の 2026-09 の訂正）。各社の文書では、対応構成として確認していない。
+- 外部製品へ読ませると、データの処理場所や保存場所が変わりうる。たとえば Snowflake の COPY INTO は、Snowflake が管理するストレージへの複製を作り、Cortex の cross-region inference は別リージョンへ流しうる（U13）。公式の想定は、調達の根拠にならない。
+
+E4 のサーバー側コピーは、アクセスポイントを直接読めるサービス（Athena、Glue、Bedrock Knowledge Bases）へ渡すだけなら要りません。判断の表は、Playbook の[サーバー側コピーのユースケース](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-points-server-side-copy-use-cases.md)にあります。
+
+## 新規と既存の利用者で最初に決めることの違い
+
+| 観点 | 新しく使う利用者 | すでに使っている利用者 |
+|---|---|---|
+| 最初の問い | データをどちらに置くか（ボリュームかバケットか） | 既存のアプリを変えずに、読み手をどう足すか |
+| アクセスポイントの役割 | 分析、AI、受け渡しの入口を最初から設計に入れる | 既存のボリュームに、あとから読み手の入口を付ける |
+| クライアントツールの出番 | 初期投入、動作確認 | 定期ジョブ、バケットとの間の移動 |
+| 先に確かめる制約 | アクセスポイントが対応する S3 操作の範囲 | 既存アプリの書き込みとアクセスポイントの読み取りの見え方 |
+
+2 つの利用者の用途は重なります。N5 と E4 は同じ操作で、違いは、それが最初に一度だけか、運用の中で繰り返されるかです。
+
+## アクセスポイントへ通す経路の選び方
+
+同じデータを使う経路は、次の 5 つです。どれにも向く場面と制約があります。この表が、アクセスポイントへ通す 5 つの経路の選び方の正本です。ツールを選ぶ段階の確認項目と失敗の場面は[選び方](how-to-choose.md)が、連携先の側から見た入口は[連携先の一覧](integrations-map.md)の 3 つの入口が正本です。その 3 つは、この表の 3 つの経路（S3 API の直接利用、バケットへのコピー、NFS や SMB のマウント）に当たります。
+
+表の「確認の状況」の「確認済み」は、実機の記録があることです。このリポジトリの記録は、[確認水準](../README.md#確認水準)の `M` です。他のリポジトリの記録は、このリポジトリで再実行していないので `M` ではなく、リンク先の区分に従います。「文書上」は公式ドキュメントにだけ書かれている（`D` に当たる）こと、「未確認」は `C` に当たります。「範囲外」は、このリポジトリが扱わないものです。
+
+| 経路 | 向く場面 | 制約 | 確認の状況（確認済み / 文書上 / 未確認 / 範囲外） |
+|---|---|---|---|
+| アクセスポイントを S3 の API で直接使う | 読み手が S3 API に対応し、アクセスポイントのエイリアスか ARN を指定できる | 条件付き書き込み（`If-None-Match`）は未対応で、`aws s3 cp --no-overwrite` は失敗した（U15）。ストレージクラスは、`STANDARD` が `InvalidStorageClass` で失敗し、指定なしと `FSX_ONTAP` は成功した（そのほかは測っていない）。そのほかの上限は [Playbook の制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) | 確認済み（このリポジトリの記録。AWS CLI、s5cmd、rclone、File Mover Express の操作、2026-11-24 から 2026-12-21） |
+| ボリュームを NFS や SMB でマウントする | アプリがファイルパスを前提にする。名前の変更や追記が要る | ホストからボリュームへのネットワーク到達と、マウントの権限が要る | 確認済み（他のリポジトリの記録。Playbook の実測で、UNIX と NTFS のボリューム。SMB は workgroup の SVM と Linux の cifs クライアント）。このリポジトリの検証には含まない。詳細は[他のリポジトリで確認済みの結果](other-results.md) |
+| Mountpoint for Amazon S3 や rclone mount でファイルパスとして見せる | S3 向けに組んだ Linux の計算環境（Mountpoint）や、NFS や SMB で接続できない端末（rclone mount）から使う。ファイルのパスを使うアプリには、まず「ボリュームを NFS や SMB でマウントする」の経路を検討する | 既定では上書き、追記、削除ができない。リネームは汎用バケットでは対応しない（S3 Express One Zone のみ。Mountpoint の SEMANTICS.md）。上書きを許可しない既定でも、存在確認の後に別のクライアントがアップロードすると置き換わりうる | 確認済み（このリポジトリの記録。Mountpoint は 2026-11-24 と 2026-12-06、rclone mount は 2026-12-06。[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)） |
+| バケットへサーバー側コピーする | バケット側の機能が要る。または正本がバケットにある | 複製が 2 か所になる。コピーされるのは中身だけで、所有者、モード、更新時刻は、コピー先の設定とコピーした時刻になった（Playbook の実測。ファイルシステムユーザーが root の構成のみ。root 以外は測っていない）。コピーは同一リージョン内（U8）。ファイルシステム間（FSx for OpenZFS を含む）のコピーは U8 にあるが、このリポジトリの範囲外 | 確認済み（このリポジトリの記録。バケット→ボリュームを 3 ツールで 2026-11-24、ボリューム→バケットを 2026-11-27、6 GiB の両方向を 2026-12-06）。Playbook にも記録がある |
+| SnapMirror や AWS DataSync で複製や移行をする | ボリューム単位の複製、属性を保つ移行 | このリポジトリはクライアントツールが対象のため扱わない | 範囲外 |
+
+軸ごとの比較は、[Mountpoint と S3 Access Points の使い分け](mountpoint-vs-s3-access-points.md)と、[選び方](how-to-choose.md)にあります。
+
+## VPC かインターネットかのネットワーク起点の選び方
+
+アクセスポイントを作るときに、ネットワーク起点（アクセスポイントを使える接続元）を選びます。2 つの選択肢に、向く場面と制約があります。
+
+| 起点 | 向く場面 | 制約 | 確認の状況 |
+|---|---|---|---|
+| VPC | 自分の VPC の中のクライアントが使う | VPC の外から呼ぶサービス（Snowflake、AWS Transfer Family）は、この起点のアクセスポイントを使えない（U13、U9） | 確認済み（このリポジトリの検証で使った EC2 から、VPC 内で使った。VPC の外の Mac からの一覧は拒否され（2026-11-27）、Transfer Family からの一覧とアップロードも拒否された（2026-12-05）。1 構成、各操作 1 回） |
+| インターネット | VPC の外から呼ぶサービスが使う | 公開の入口ではなく、IAM とアクセスポイントのポリシー、ファイルシステムユーザーの権限が制御になる。U9 は、通信が AWS のバックボーンを通ると書く。root でなく最小権限のユーザーを選ぶ。VPC の外から呼ぶサービスのために、このアクセスポイントに `aws:SourceVpc` で VPC の外を拒否するポリシーを付けると、そのサービスも拒否された（Transfer Family で確認、2026-12-06） | 確認済み（このリポジトリの記録。VPC の外の Mac と Transfer Family から操作できた。2026-11-27、2026-12-05、2026-12-06。1 構成、各操作 1 回）。U9、U13 の記述とも一致 |
+
+## オンプレミスの S3 NAS バケットと S3 Access Points の違い
+
+この節は、S3 NAS バケットと S3 Access Points を同じ機能として扱わないために置いています。使える操作の範囲が違います。
+
+オンプレミスの ONTAP は、ボリュームを S3 のバケットのように見せる機能（S3 NAS バケット）を ONTAP 9.12.1 から持ちます（U2、2026-11-25 閲覧。版は変わりうるので、現行の NetApp の文書で確かめてください）。NetApp の文書が挙げる用途は次のとおりです。FSx for ONTAP の S3 Access Points とは別の機能で、同じ ONTAP の S3 の考え方がオンプレミスでどう使われてきたかの参考として置いています。公開された導入事例は、2026-11-25 の検索（NetApp の文書、技術レポート、ブログ）では見つけられませんでした。
 
 | # | 用途 | 内容 | 根拠の区分 | 出典 |
 |---|---|---|---|---|
@@ -33,110 +132,9 @@ Amazon FSx for NetApp ONTAP（以下 FSx for ONTAP）のボリュームに S3 Ac
 
 S3 NAS バケットは、通常のバケットの動作と違う点があります。NetApp の文書は、バージョニング、ライフサイクル、Object Lock の取得操作などを未対応とし、マルチパートアップロードは ONTAP 9.16.1 以降の条件付きで対応するとしています（U2）。FSx for ONTAP の S3 Access Points の対応範囲は別に決まっていて、Playbook の[制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md)にあります。両者を同じ機能として扱わないでください。
 
-## FSx for ONTAP を新しく使う利用者の想定用途
-
-「新しく使う」は、これから FSx for ONTAP を入れる、または入れる前に S3 側の要件を決めたい利用者です。
-
-| # | 用途 | 内容 | 根拠の区分 | 関連する操作の実測（用途の実測ではない） | 関わるクライアントツール | 出典 |
-|---|---|---|---|---|---|---|
-| N1 | ファイル共有のデータへの SQL 分析 | NFS や SMB に置かれたファイルを、Amazon Athena と AWS Glue Data Catalog で問い合わせる | 公式の想定 | なし | AWS CLI（データ投入と確認） | U6 |
-| N2 | 文書共有を元にした RAG | Amazon Bedrock Knowledge Bases が、共有に置かれた文書を読み込む。権限は、Access Point のファイルシステムユーザー 1 つに集約される（U9）。文書の更新を反映する方法（同期の再実行など）は、出典に書かれておらず未確認 | 公式の想定 | なし | AWS CLI（文書の投入と確認） | U6、U5 |
-| N3 | EDA のログの AI 分析 | NFS に書かれたシミュレーションのログを、Amazon Quick と Amazon Bedrock AgentCore から読む構成例 | 公式の想定（U7 の構成例） | なし | なし（サービスが直接読む） | U7 |
-| N4 | 外部との SFTP 受け渡し | AWS Transfer Family の SFTP、FTPS、FTP の入口を、Access Point の先のボリュームにつなぐ。前提は U9 に書かれている。ONTAP 9.17.1 以降、ファイルシステムと Access Point が同一リージョン・同一アカウント、指定はエイリアスのみ（ARN は不可）、リネームと追記は未対応（WinSCP の一時ファイル名のアップロードは失敗する）。Transfer Family は VPC の外から要求するため、ネットワーク起点が VPC の Access Point は拒否される。本検証の構成（起点が VPC）は、そのままは使えない | 公式の想定 | SFTP の操作（各 1 回）。リネーム、一時名からのリネーム、追記は失敗し、VPC 起点は拒否された（[記録](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.md)） | なし（Transfer Family が API を呼ぶ） | U6、U9 |
-| N5 | バケットのデータをボリュームへ初期投入 | パートナーのバケットのデータを、マウントせずにボリュームへ写す | 公式の想定 | バケット→ボリュームのコピー（AWS CLI、s5cmd、rclone） | AWS CLI、s5cmd、rclone | U8 |
-| N6 | 動画のストリーミング配信 | ボリュームの HLS 動画を Amazon CloudFront で配信する | 公式の想定 | なし | なし | U6 |
-| N7 | ファイル投入のサーバーレス処理 | AWS Lambda でサムネイルの生成、文書からのテキスト抽出、音声の書き起こしをする | 公式の想定 | なし | AWS CLI（動作確認） | U6 |
-| N8 | アプリが S3 API を使えない環境へのファイルパス提供 | S3 API を前提にしないアプリへ、Access Point をファイルパスとして見せる。ファイルのパスを使うアプリの第一候補は NFS か SMB のマウントで、AWS のブログもこの形を示している。rclone mount は NFS や SMB で接続できない端末から、Mountpoint は S3 向けに組んだ計算環境から使う選択肢になる（[集約の表](#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)） | 出典なし | Mountpoint と rclone mount のマウントと基本操作 | Mountpoint for Amazon S3、rclone mount | 記録 |
-
-新しく使う利用者には、データの置き場所を決める選択肢が最初にあります。ボリュームを正本にして Access Point で読む、バケットを正本にして必要な分だけをボリュームへコピーする、の 2 つです。N5 は後者の入口です。
-
-## すでに FSx for ONTAP を使っている利用者の想定用途
-
-「すでに使っている」は、NFS や SMB のアプリがボリュームを使っている利用者です。既存のアプリは変えず、読み手を足す用途が中心です。
-
-| # | 用途 | 内容 | 根拠の区分 | 関連する操作の実測（用途の実測ではない） | 関わるクライアントツール | 出典 |
-|---|---|---|---|---|---|---|
-| E1 | 既存の NAS データへ分析と AI の読み手を足す | アプリは NFS や SMB のまま、Amazon SageMaker、Amazon Athena、AWS Glue などが同じデータを読む | 公式の想定 | なし | AWS CLI | U5、U10 |
-| E2 | オンプレミスの ONTAP から移したデータの S3 利用 | SnapMirror で FSx for ONTAP へ移したデータに、Access Point で S3 の読み手をつなぐ | 公式の想定（NetApp と Dremio の、ほぼ同じ内容のブログ 2 本） | なし | なし | U10、U11、U12 |
-| E3 | サーバーレスとコンテナのアプリが共有データを読む | 設定ファイル、参照データ、コンテンツ、モデルのファイルなどを、S3 API で読む | 公式の想定 | なし | AWS CLI | U5 |
-| E4a | バケットからボリュームへのサーバー側コピー | バケットのデータをボリュームへ入れる（パートナーのバケットからの取り込みなど） | 公式の想定（U8） | バケット→ボリュームのコピー（3 ツール） | AWS CLI、s5cmd、rclone | U8、記録 |
-| E4b | ボリュームからバケットへのサーバー側コピー | アーカイブ用のストレージクラスへの退避、バケットの機能（ライフサイクル、イベント通知）の利用、他チームのバケットへの書き出し。退避、ライフサイクル、イベント通知の記述は Playbook のノートにあり、U8 にはない | 公式の想定（U8 はコピー自体、Playbook の[ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-points-server-side-copy-use-cases.md)が用途） | ボリューム→バケットのコピー（4 つのコピーの方法、2026-11-27）。Playbook にも実測の記録がある | AWS CLI、s5cmd、rclone（rclone は `--s3-storage-class STANDARD` が要る） | U8、記録、Playbook |
-| E5 | 定期ジョブでのバックアップ、同期、取り込み | cron や定期ジョブから、ボリュームのファイルをバケットや他のストレージと同期する。Access Point は S3 のイベント通知に対応しないため、更新の検知は定期実行になる（U15、U13）。通知を自作する取り込みは、通知が捨てられてもパイプが正常と報告しうるので、オブジェクト数と読み込んだ行数の突き合わせで監視する（U13、著者の 1 環境） | 出典なし（[集約の表](#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)） | 一覧、取得、書き込み、削除（1 回ずつ）。定期実行は未測定 | AWS CLI、s5cmd、rclone | 記録 |
-| E6 | 大量のファイルの並列転送 | 多数のファイルを並列に転送する | 出典なし（[集約の表](#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)） | 取得と書き込みを 1 ファイルずつ。並列転送は未測定 | s5cmd、AWS CLI | 記録 |
-| E7 | ほかのクラウドやストレージとの同期 | rclone で、複数のバックエンドの間を同期する | 出典なし（[集約の表](#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)） | rclone の一覧、取得、書き込み、削除（1 つのバックエンドのみ） | rclone | 記録 |
-| E8a | Dremio が Access Point を読む | 読み取り、結果の書き戻し | 公式の想定（NetApp と、ほぼ同じ内容の Dremio 自身のブログ） | なし | なし | U11、U12 |
-| E8b | Snowflake が Access Point を読む | 検証 2026-05、読めた。条件は注 E8-b | 公開事例（著者の記事、1 環境） | なし | なし | U13 |
-| E8c | Databricks が Access Point を読む | 検証 2026-05、一部だけ読めた。条件は注 E8-c | 公開事例（著者の記事、1 環境） | なし | なし | U14 |
-
-E8 の 3 行は、同じ項目（検証の時期と環境、動いたこと、動かなかったこと、各社の文書での扱い）の順に書きます。区分の違いは公開された根拠の種類の違いで、製品の優劣ではありません。
-
-- 注 E8-a（Dremio）: 検証の記述はなく、読み取りと、結果の FSx for ONTAP の S3 バケットへの書き戻しが、ブログに構成として書かれている。各社の文書での扱いは確認していない（U11、U12）。
-- 注 E8-b（Snowflake）: 検証は 2026-05（Standard edition、ap-northeast-1、ONTAP 9.17.1）。ステージに `AWS_ACCESS_POINT_ARN` を指定すると読め、指定しないと LIST は通り SELECT は失敗した。検証した Access Point は、ネットワーク起点がインターネットで、起点が VPC の Access Point は Snowflake の SaaS から使えない（U13）。Snowflake 自身の文書では、対応構成として確認していない（U13 自身が、公式の対応構成ではないと書く）。
-- 注 E8-c（Databricks）: 検証は 2026-05（DBR 17.3 LTS、ap-northeast-1）。Instance Profile と boto3 による直接の読み取りは、利用者が管理する VPC（Databricks の用語で customer-managed VPC）の中で、FSx for ONTAP と同じ VPC に置いた Dedicated クラスターだけで通り、Databricks が管理する VPC（VPC ピアリング）では read timeout だった。ドライバーノードだけの検証で、Spark のエグゼキューターは未検証。この経路は Unity Catalog のガバナンスの外にある（PoC 向け）。Unity Catalog の External Location は、著者の追記（2026-05-26）が、`access_point` フィールドは一般提供でなく文書から削除されており、部分的な成功は非対応の副作用と読むのが妥当、と書く。U14 の冒頭の判断表が推奨するステージング経路（FPolicy を使う構成）は、S3 Access Points 経由の書き込みを FPolicy が検知しないため使えない（U13 の 2026-09 の訂正）。各社の文書では、対応構成として確認していない。
-- 外部製品へ読ませると、データの処理場所や保存場所が変わりうる。たとえば Snowflake の COPY INTO は、Snowflake が管理するストレージへの複製を作り、Cortex の cross-region inference は別リージョンへ流しうる（U13）。公式の想定は、調達の根拠にならない。
-
-| E9 | ファイル転送・ストリーミング製品の利用 | File Mover Express、LucidLink Connect が Access Point を使う | 出典なし（[集約の表](#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)） | なし（チェックリストは利用者が記入） | 各製品 | tool-facts、U20、U21 |
-
-E4 のサーバー側コピーは、Access Point を直接読めるサービス（Athena、Glue、Bedrock Knowledge Bases）へ渡すだけなら要りません。判断の表は、Playbook の[サーバー側コピーのユースケース](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-points-server-side-copy-use-cases.md)にあります。
-
-## クライアントツールの利用者の課題と FSx for ONTAP への集約
-
-このリポジトリが扱う主な使い方は、クライアントツールから S3 Access Points を通して FSx for ONTAP のボリュームにデータを集め、同じデータを NFS や SMB の利用者とツールの利用者の両方が使う形です。データをバケットへ写すのではなく、ボリュームを正本にします。S3 API で集めたデータをボリュームで正本として扱う構成は、[S3-Burst-on-ONTAP-Files](https://github.com/Yoshiki0705/S3-Burst-on-ONTAP-Files) にもあります。
-
-どのツールにも、そのツールを選ぶ利用者の課題があります。下の表は、ツールの公開資料にある課題、FSx for ONTAP に集めたときの形、2026-12-06 までに確かめた範囲、制約を並べたものです。表の順番は優劣ではありません。
-
-| ツール | 利用者の課題（出典） | FSx for ONTAP に集めたときの形 | 確かめた範囲 | 制約 |
-|---|---|---|---|---|
-| AWS CLI | スクリプトからの投入と確認。サーバー側コピーの指示（U16） | 投入、確認、バケットとの間のコピー | 一覧、取得、書き込み、マルチパート、削除、サーバー側コピー（[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)） | `--no-overwrite` は失敗する。`--storage-class STANDARD` を付けた書き込みは `InvalidStorageClass` で失敗する（[2026-12-06 の記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md)） |
-| s5cmd | 多数のファイルを並列に転送する（U22） | 計算結果や収集したデータを、一括でボリュームへ入れる | 4 KiB を 5,000 個と 64 MiB を 20 個、エラーなし。NFS で件数と SHA-256 が一致。`-n` で既存のキーを飛ばせた（[2026-12-06 の記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md)） | 5 GiB を超えるコピー元のサーバー側コピーは失敗した（[2026-11-30 の記録](../benchmarks/records/2026-11-30-client-tools-followup.md)）。性能は測っていない |
-| rclone | 約 150 のストレージの間で移行と同期をする。README が挙げる例は、S3 互換のオブジェクトストレージ（Google Cloud Storage、Azure Blob Storage、Backblaze B2、Cloudflare R2、MinIO、Ceph、Wasabi）、ファイル共有サービス（Google Drive、Microsoft OneDrive、Dropbox、Box）、プロトコル（SFTP、SMB、WebDAV、FTP、HDFS）（U28）。AWS のブログには、Dropbox と Google Drive から S3 へ移す手順がある（U23） | 移行元のデータを、バケットではなくボリュームへ直接移す | ローカルのディレクトリからの同期と差分の同期。2 回目は転送 0 件、1 件の変更・追加・削除のあとは転送 2 件・削除 1 件（[2026-12-06 の記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md)）。Dropbox などからの移行そのものは試していない | 元の更新時刻はオブジェクトのメタデータに入り、NFS や SMB からはアップロードした時刻に見える。`check` はハッシュを比べられない。サーバー側コピーには `--s3-storage-class FSX_ONTAP` が要る |
-| rclone mount | 手元の端末から、クラウドのストレージをドライブとして使う。`--vfs-cache-mode writes` で通常のファイル操作に対応する（U24） | NFS や SMB で接続できない端末から、HTTPS でボリュームを使う | 作成、追記、途中の書き換え、名前の変更、上書き、削除が成功。名前の変更は、同じアクセスポイントの中のサーバー側コピーと削除で行われた（[2026-12-06 の記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md)）。VPC の外の端末からは試していない | `chmod` は反映されない。シンボリックリンクは失敗した。空のディレクトリは残らない。名前の変更は 2 段で、途中で失敗すると両方の名前が残りうる |
-| Mountpoint for Amazon S3 | 大きなデータを、多数のインスタンスから高いスループットで読む（[Mountpoint の README](https://github.com/awslabs/mountpoint-s3/blob/main/README.md)、AWS のブログ） | NAS 側で作られたデータを、S3 向けに組んだ Linux の計算環境が読む | マウント、新規書き込み、読み出し、フラグ付きの上書きと削除（[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)） | 既定では上書き、追記、削除ができず、名前の変更はできない。FSx for ONTAP のアクセスポイントがサポートの対象かは、文書に書かれていない（[使い分け](mountpoint-vs-s3-access-points.md)） |
-| File Mover Express | 撮影や制作の現場から、素材を整合性を確かめながら取り込む。監視フォルダから自動で送る（U20） | 撮った素材を、編集者が SMB で使うボリュームへ直接入れる | ダウンロードは成功した。アップロードは 1.2.0 で `InvalidStorageClass` になり、失敗した（[2026-12-06 の記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md)） | アップロードにストレージクラスを必ず付け、`FSX_ONTAP` を指定する設定がない。1.2.0 の時点では、取り込みには使えない。上流への提案は [Issue #224](https://github.com/awslabs/filemoverexpress/issues/224) |
-| LucidLink Connect | 離れた拠点の編集者が、大きな素材をダウンロードせずに開く。既存の S3 のデータを、コピーせずにファイルスペースへリンクする（U21、U25） | NAS 側で作られたボリュームのデータを、コピーせずに離れた拠点へ見せる | 試していない。Enterprise プランの追加機能で、料金は個別の見積もり（U26） | リンクしたファイルは読み取り専用で、上書きしたものは LucidLink 側の形式で保存される。元のオブジェクトが変わると、リンクを作り直すまで読めない（U25）。完成した素材のように、更新が少ないデータに向く |
-| LucidLink のファイルスペース（利用者のストレージに置く形） | ファイルスペースの置き場を、利用者のオブジェクトストレージにする（U26。Enterprise プランの Bring your own storage） | 集める形にならない（下の注） | 試していない | — |
-
-**LucidLink のファイルスペースを置く形についての注:** LucidLink のファイルスペースは、デスクトップにドライブとしてマウントする共有ドライブです。データは、オブジェクトストレージに、ブロックに分けて暗号化した LucidLink 独自の形式で置かれます。データは LucidLink のクライアントを通してだけ読み書きでき、バケットに直接置いたり、バケットから直接読んだりはできないと、LucidLink の文書は書いています（U25、U27）。そのため、FSx for ONTAP のアクセスポイントを S3 形式の置き場として使えたとしても、ボリュームに置かれるのは LucidLink のブロックで、元のファイルではありません。NFS や SMB の利用者は、ファイルとして読めません。LucidLink がアクセスポイントを置き場として受け付けるかは、確かめていません。FSx for ONTAP にデータを集めて NFS や SMB の利用者と共有するなら、ファイルをそのままの形でリンクする LucidLink Connect が合います。
-
-**バケットへのコピーとの関係:** サーバー側コピー（U8）では、データはコピーを指示したクライアントを通りません。それでも、指示する呼び出し元は要り、FSx for ONTAP ユーザーガイドの手順は AWS CLI を使います（U16）。バケットに複製が要る場面（バケット側の機能、他のチームのバケットへの書き出し）では、サーバー側コピーか AWS DataSync（U18）を使います。AWS のブログの Mycom の事例は、分析のためにバケットに持っていた 2 つ目のコピーをやめ、ボリュームを直接読む形に変えました（U17）。
-
-## 新規と既存の分け方
-
-| 観点 | 新しく使う利用者 | すでに使っている利用者 |
-|---|---|---|
-| 最初の問い | データをどちらに置くか（ボリュームかバケットか） | 既存のアプリを変えずに、読み手をどう足すか |
-| Access Point の役割 | 分析、AI、受け渡しの入口を最初から設計に入れる | 既存のボリュームに、あとから読み手の入口を付ける |
-| クライアントツールの出番 | 初期投入、動作確認 | 定期ジョブ、バケットとの間の移動 |
-| 先に確かめる制約 | Access Point が対応する S3 操作の範囲 | 既存アプリの書き込みと Access Point の読み取りの見え方 |
-
-2 つの利用者の用途は重なります。N5 と E4 は同じ操作で、違いは、それが最初に一度だけか、運用の中で繰り返されるかです。
-
-## 経路の選び方
-
-同じデータを使う経路は、次の 5 つです。どれにも向く場面と制約があります。
-
-| 経路 | 向く場面 | 制約 | 確認の状況（確認済み / 文書上 / 未確認 / 範囲外） |
-|---|---|---|---|
-| Access Point を S3 の API で直接使う | 読み手が S3 API に対応し、アクセスポイントのエイリアスか ARN を指定できる | 条件付き書き込み（`If-None-Match`）は未対応で、`aws s3 cp --no-overwrite` は失敗した（U15）。ストレージクラスは `FSX_ONTAP` だけ。そのほかの上限は [Playbook の制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) | 確認済み（4 ツールの操作、2026-11-24） |
-| ボリュームを NFS や SMB でマウントする | アプリがファイルパスを前提にする。名前の変更や追記が要る | ホストからボリュームへのネットワーク到達と、マウントの権限が要る | 確認済み（Playbook の実測。UNIX と NTFS のボリューム、SMB は workgroup の SVM と Linux の cifs。詳細は[他のリポジトリで確認済みの結果](other-results.md)）。このリポジトリでは測っていない |
-| Mountpoint for Amazon S3 や rclone mount でファイルパスとして見せる | S3 向けに組んだ Linux の計算環境（Mountpoint）や、NFS や SMB で接続できない端末（rclone mount）から使う。ファイルのパスを使うアプリには、まず上の NFS や SMB のマウントを検討する | 既定では上書き、追記、削除ができない。リネームは汎用バケットでは対応しない（S3 Express One Zone のみ。Mountpoint の SEMANTICS.md）。上書きを許可しない既定でも、存在確認の後に別のクライアントがアップロードすると置き換わりうる | 確認済み（2026-11-24、[記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)） |
-| バケットへサーバー側コピーする | バケット側の機能が要る。または正本がバケットにある | 複製が 2 か所になる。写るのは中身だけで、所有者、モード、更新時刻は、コピー先の設定とコピーした時刻になった（Playbook の実測。ファイルシステムユーザーが root の構成のみ。root 以外は未測定）。コピーは同一リージョン内（U8）。ファイルシステム間（FSx for OpenZFS を含む）のコピーは U8 にあるが、このリポジトリの範囲外 | 確認済み（バケット→ボリュームを 3 ツールで、2026-11-24）。ボリューム→バケットは Playbook の記録 |
-| SnapMirror や AWS DataSync で複製や移行をする | ボリューム単位の複製、属性を保つ移行 | このリポジトリはクライアントツールが対象のため扱わない | 範囲外 |
-
-軸ごとの比較は、[Mountpoint と S3 Access Points の使い分け](mountpoint-vs-s3-access-points.md)と、[選び方](how-to-choose.md)にあります。
-
-## ネットワーク起点の選び方
-
-Access Point を作るときに、ネットワーク起点を選びます。2 つの選択肢に、向く場面と制約があります。
-
-| 起点 | 向く場面 | 制約 | 確認の状況 |
-|---|---|---|---|
-| VPC | 自分の VPC の中のクライアントが使う | VPC の外から呼ぶサービス（Snowflake、AWS Transfer Family）は、この起点の Access Point を使えない（U13、U9） | 確認済み（本検証の EC2 から、VPC 内で使った） |
-| インターネット | VPC の外から呼ぶサービスが使う | 公開の入口ではなく、IAM とアクセスポイントのポリシー、ファイルシステムユーザーの権限が制御になる。U9 は、通信が AWS のバックボーンを通ると書く。root でなく最小権限のユーザーを選ぶ | 文書上（U9、U13）。本検証では未確認 |
-
 ## 出典一覧
 
-閲覧日は、U16〜U28 を除いて 2026-11-25（日本時間）です。U16〜U28 は各行に書いています。
+閲覧日は、U16〜U28 を除いて 2026-11-25（日本時間）です。U16〜U28 は各行に書いています。U19 は欠番です。「記録」は、このリポジトリの実機の記録のうち、各行の「関連する操作の実測」の列に書いたものです。
 
 | ID | 出典 | URL |
 |---|---|---|
@@ -167,11 +165,11 @@ Access Point を作るときに、ネットワーク起点を選びます。2 �
 | U26 | LucidLink: Plans and pricing（2026-12-06 に閲覧） | https://www.lucidlink.com/pricing |
 | U27 | LucidLink: Access Filespace data through an S3 proxy (gateway)（2026-12-06 に閲覧） | https://support.lucidlink.com/hc/en-us/articles/31125540936845-Access-Filespace-data-through-an-S3-proxy-gateway |
 | U28 | rclone の README（2026-12-06 に閲覧） | https://github.com/rclone/rclone |
-| 記録 | このリポジトリの 2026-11-24 の実機確認 | [2026-11-24-client-tools-stage3.md](../benchmarks/records/2026-11-24-client-tools-stage3.md) |
+| 記録 | このリポジトリの実機確認の入口（2026-11-24。2026-12-21 までの記録は、確認結果の表の前の段落に一覧がある） | [2026-11-24-client-tools-stage3.md](../benchmarks/records/2026-11-24-client-tools-stage3.md) |
 | tool-facts | このリポジトリのツールの事実確認 | [tool-facts.md](tool-facts.md) |
 
-## 読み方の前提
+## 表の読み方の前提
 
 - 表にない連携先は、未対応を意味しません。
-- Snowflake と Databricks の構成は、著者の 1 環境での検証記事です。各社自身の文書が FSx for ONTAP の Access Point を対応構成として載せているかは、この表では扱いません。
+- Snowflake と Databricks の構成は、著者の 1 環境での検証記事です。各社自身の文書が FSx for ONTAP のアクセスポイントを対応構成として載せているかは、この表では扱いません。
 - 出典には、本文を開いて読んだものだけを載せています。

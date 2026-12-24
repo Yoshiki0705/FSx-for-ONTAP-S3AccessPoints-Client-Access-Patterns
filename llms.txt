@@ -1,37 +1,42 @@
 # FSx for ONTAP S3 Access Points Client Access Patterns
-
-> A repository under the Amazon FSx for NetApp ONTAP Adoption Playbook. It records how client tools (AWS CLI, s5cmd, rclone, Mountpoint for Amazon S3, and commercial transfer products) behave against S3 Access Points attached to FSx for ONTAP volumes. It holds use cases, an integration map, a compatibility matrix, checklists, and one dated record from a real environment. It does not copy specifications or limits; the Playbook holds them.
-
+> A repository under the Amazon FSx for NetApp ONTAP Adoption Playbook. It records how client tools (AWS CLI, s5cmd, rclone, Mountpoint for Amazon S3, and commercial transfer products) behave against S3 Access Points attached to FSx for ONTAP volumes. It holds use cases, an integration map, a compatibility matrix, per-tool setup pages, checklists, and ten dated records (2026-11-24 to 2026-12-25; the 2026-12-24 record is a request check without AWS). It does not copy specifications or limits; the Playbook holds them.
 How to read the confidence marks. There are two separate systems. Do not mix them.
-
-- The compatibility matrix uses `M` (run and recorded, with a link), `D` (read in official documentation, with URL and date), and `C` (unconfirmed, no numbers). The definition is in [confirmation-levels](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/agent/confirmation-levels.md).
-- The use cases and the integration map use three evidence classes: public case, official expectation, and estimate. An official expectation or an estimate must not be quoted as "works". Their "related operations run" column names operations that were run, not a test of the use case.
-
-Numbers mean something only with the environment stated next to them. The one record is one configuration, one run per operation, no performance numbers.
-
+- The compatibility matrix uses `M` (run on real hardware and recorded, with a link; a failed run is `M` too), `D` (read in official documentation, with URL and date), and `C` (unconfirmed, no numbers). The definition is in [confirmation-levels](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/agent/confirmation-levels.md).
+- The use cases and the integration map use three evidence classes: public case (`公開事例`), official expectation (`公式の想定`), and no source (`出典なし`). An official expectation or a use with no source must not be quoted as "works". Their "related operations run" column names operations that were run, not a test of the use case.
+Numbers mean something only with the environment stated next to them. Every record is one configuration, one run per operation, and has no performance numbers. The 2026-12-24 record connected to no AWS service and shows only what the clients send.
 ## Start here
-
 - [README (English)](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/README.en.md): scope and reading order. Japanese original: [README.md](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/README.md)
+- [Compatibility matrix](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/compatibility-matrix.en.md): per tool and operation, with confidence mark. It is the index of what each record confirmed. Japanese: [compatibility-matrix.md](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/compatibility-matrix.md)
+- [How to choose](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/how-to-choose.en.md): the axes for choosing a client tool by purpose, options per use case, and the failures confirmed on real hardware, with constraints listed for every option. The table of five paths to an access point is in the use-cases page
+- [Per-tool guides](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/patterns/README.en.md): a table of the 11 tools with a link to each setup page. Japanese: [README.md](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/patterns/README.md)
 - [AGENTS.md](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/AGENTS.md): conventions and verification steps for coding agents (Japanese)
-
 ## Documents
-
-- [Use cases](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/use-cases.en.md): on-premises ONTAP S3, and expected use by new and existing FSx for ONTAP users. Japanese: [use-cases.md](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/use-cases.md)
+- [Use cases](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/use-cases.en.md): on-premises ONTAP S3, expected use by new and existing FSx for ONTAP users, and the table of five paths to an access point. Japanese: [use-cases.md](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/use-cases.md)
+- [Client tool results](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/tool-results.en.md): per tool, the users' problem, the form when data is collected on FSx for ONTAP, what was checked, and the constraints. Japanese: [tool-results.md](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/tool-results.md)
 - [Integration map](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/integrations-map.en.md): AWS services and products against use cases, and which client tool is involved. Japanese: [integrations-map.md](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/integrations-map.md)
-- [Compatibility matrix](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/compatibility-matrix.en.md): per tool and operation, with confidence mark
 - [Tool facts](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/tool-facts.en.md): versions and how each tool names an access point, from official documents
-- [How to choose](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/how-to-choose.en.md): choosing a client tool by purpose, with constraints listed for every option
 - [Mountpoint and S3 Access Points](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/mountpoint-vs-s3-access-points.en.md): three paths compared on the same axes
 - [Server-side copy and client tools](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/server-side-copy.en.md): which tool issues which copy API
+- [Results from other repositories](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/other-results.en.md): read it before writing "not measured"; it lists results confirmed elsewhere and items deliberately not measured
+- [Relations among the Playbook and the two Spokes](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/spoke-relations.en.md): what each repository holds
 - [Reference pins](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/docs/reference-pins.md): the pinned Playbook commit and Serverless-Patterns tag (Japanese)
-
 ## Records
-
-- [2026-11-24 real-environment record](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/benchmarks/records/2026-11-24-client-tools-stage3.en.md): four tools, one configuration, one run per operation
-- [Stage 3 runbook](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/benchmarks/stage3-runbook.en.md): how to repeat the record. Dry run by default; real runs need cost approval
-
-## Optional
-
-- [Patterns](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/tree/main/patterns): per-tool setup pages (ingest, streaming, MCP clients)
-- [Vendor checklists](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/tree/main/checklists/vendor): manual checklists for commercial tools, filled in by the user
+Every record has a Japanese original (without `.en`) next to the English file.
+- [2026-11-24, four client tools](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/benchmarks/records/2026-11-24-client-tools-stage3.en.md): AWS CLI, s5cmd, rclone, Mountpoint for Amazon S3
+- [2026-11-27, additional checks](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/benchmarks/records/2026-11-27-client-tools-additional.en.md): server-side copy from volume to bucket, copies over 5 GiB, use alongside NFS, separate access points
+- [2026-11-30, follow-up checks](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/benchmarks/records/2026-11-30-client-tools-followup.en.md): the s5cmd API for a 6 GiB copy, `rclone check` on a hash-less pair, `force_path_style = true`, space used by an incomplete multipart upload
+- [2026-12-05, Transfer Family and AWS CLI 2.43.2](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.en.md): SFTP operations, and a re-run of the AWS CLI cases
+- [2026-12-06, collecting data onto the volume](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/benchmarks/records/2026-12-06-client-tools-aggregation.en.md): s5cmd, rclone, rclone mount, File Mover Express 1.2.0 (its upload failed)
+- [2026-12-06, items not measured before](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/benchmarks/records/2026-12-06-unmeasured-items-recheck.en.md): 6 GiB server-side copy, `force_path_style`, sticky-bit directories, `aws:SourceVpc` deny, Mountpoint 1.25.0
+- [2026-12-06, overwrite and permissions with `pcuser`](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/benchmarks/records/2026-12-06-overwrite-permission-pcuser.en.md): which directory modes allow an overwrite
+- [2026-12-21, copy from Google Cloud Storage and incomplete-upload cleanup](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/benchmarks/records/2026-12-21-cross-cloud-copy-and-incomplete-upload-cleanup.en.md): rclone copy to an access point, and a real run of `abort-incomplete-uploads.sh`
+- [2026-12-24, what the clients send](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/benchmarks/records/2026-12-24-client-request-check.en.md): request headers of rclone, AWS CLI, and s5cmd, checked against a mock S3 endpoint set up locally, with no AWS connection. It does not reproduce FSx for ONTAP's responses and shows no success or failure
+- [2026-12-25, sync deletion, full-volume recovery, concurrent updates, separate remotes](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/benchmarks/records/2026-12-25-sync-capacity-concurrency-checks.en.md): sample measurements on real hardware, one configuration, each operation once
+- [Real-environment runbook (stage3)](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/benchmarks/stage3-runbook.en.md): how to repeat the records. Dry run by default; real runs need cost approval
+- [abort-incomplete-uploads.sh](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/blob/main/patterns/ingest/aws-cli/abort-incomplete-uploads.sh): lists incomplete multipart uploads on an access point and aborts them only with `--apply`
+## Related repositories
 - [Playbook](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook): specifications and limits of S3 Access Points. A question of the form "what is the limit on X" is answered there
+- [Serverless-Patterns](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns): the other Spoke; implementations of the serverless processing that follows
+## Optional
+- [Patterns directory](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/tree/main/patterns): the directory tree behind the per-tool guides (ingest, streaming, MCP clients)
+- [Vendor checklists](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns/tree/main/checklists/vendor): manual checklists for commercial tools, filled in by the user

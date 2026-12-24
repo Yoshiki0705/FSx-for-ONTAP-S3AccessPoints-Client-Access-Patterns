@@ -4,7 +4,7 @@
 
 ## 概要
 
-FSx for ONTAP の S3 Access Points をクライアントツールから使うときの手順、チェックリスト、測定記録、互換性マトリクスを持つリポジトリです（Spoke）。全体の入口は Adoption-Playbook（以下 Playbook）で、S3 Access Points の仕様と上限、他サービスとの選定に影響する FSx for ONTAP のコア仕様は Playbook が持ち、ここには複製しません。FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns（以下 Serverless-Patterns）は、後続のサーバーレス処理の実装を持つ兄弟の Spoke です。参照の固定は [docs/reference-pins.md](docs/reference-pins.md) の 2 つに限ります（Playbook はコミット SHA、Serverless-Patterns はリリースタグ）。
+FSx for ONTAP の S3 Access Points をクライアントツールから使うときの手順、チェックリスト、測定記録、互換性マトリクスを持つリポジトリです。全体の入口は Adoption-Playbook（以下 Playbook）で、S3 Access Points の仕様と上限、他サービスとの選定に影響する FSx for ONTAP のコア仕様は Playbook が持ち、ここには複製しません。このリポジトリは、Playbook を入口とする Spoke（テーマごとに分けた別リポジトリ）の 1 つです。FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns（以下 Serverless-Patterns）は、後続のサーバーレス処理の実装を持つもう 1 つの Spoke です。参照の固定は [docs/reference-pins.md](docs/reference-pins.md) の 2 つに限ります（Playbook はコミット SHA、Serverless-Patterns はリリースタグ）。
 
 ## 詳細知識の所在
 
@@ -16,11 +16,22 @@ FSx for ONTAP の S3 Access Points をクライアントツールから使うと
 | 参照の固定（Playbook のコミット、Serverless-Patterns のタグ）の更新 | [docs/reference-pins.md](docs/reference-pins.md) |
 | 他のリポジトリで確認済みの結果、未確認と書く前の検索 | [docs/other-results.md](docs/other-results.md) |
 | 言語の追加 | [docs/adding-a-language.md](docs/adding-a-language.md) |
+| ツール別の手順（`patterns/`）、測定記録（`benchmarks/records/`）の場所 | [README.md](README.md) の「確認した範囲」と「対象ツール」、[patterns/README.md](patterns/README.md) の 11 ツールの表。記録を足したら、README の「確認した範囲」の日付ごとの一覧、CHANGELOG、[llms.txt](llms.txt) の記録の一覧に足す。結果が変わるときは、さらに [docs/tool-results.md](docs/tool-results.md) の表と「使った記録」の段落、[docs/how-to-choose.md](docs/how-to-choose.md) の失敗の場面の表を直す。[docs/use-cases.md](docs/use-cases.md) と [docs/integrations-map.md](docs/integrations-map.md) の冒頭の「区分」にある記録の範囲（日付）も直す |
 | 実機ベンチマーク | [benchmarks/README.md](benchmarks/README.md) |
 | ベンダーの「できない」を書く、仕様を引く | [Playbook の証拠の方針](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/evidence-policy.md)、[Playbook の技術主張の書き方](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/agent/domain-knowledge.md) |
 | Playbook 全体の規約（命名、中立性、公開安全） | [Playbook の AGENTS.md](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/AGENTS.md) |
 
 命名、ベンダー中立性、公開安全の規約の本体は Playbook 側にあり、ここには写しません。このリポジトリでの機械検査は `scripts/check_naming.py` と `scripts/check_public_safety.py` です。
+
+## 選び方の文書の正本
+
+「選び方」に当たる内容は 3 つの文書に分かれています。どの文書が何の正本かを下の表で決め、文書の本文は「正本」の語をこの表に合わせます。内容を足すときは、正本の側に書き、他の文書にはリンクだけを置きます。
+
+| 内容 | 正本 |
+|---|---|
+| アクセスポイントへ通す 5 つの経路の向く場面と制約、ネットワーク起点（VPC かインターネット）の選び方 | [docs/use-cases.md](docs/use-cases.md) |
+| ツールを選ぶ段階の確認項目（5 つの問い）と、失敗の場面の表 | [docs/how-to-choose.md](docs/how-to-choose.md) |
+| 連携先（AWS サービスと製品）から見た入口の選び方 | [docs/integrations-map.md](docs/integrations-map.md) |
 
 ## このリポジトリ固有の規則
 
@@ -28,7 +39,8 @@ FSx for ONTAP の S3 Access Points をクライアントツールから使うと
 2. `candidate` のセルと記述に数値を書かない。ツールの版、上限、対応状況は、公式ドキュメントで確認できるまで記憶から書かない。
 3. 商用ツールの操作は、利用者の承認なしに実行しない。手動チェックリストは利用者が手元で記入する。
 4. 実機ベンチマークは、費用の見込みと後片付けの手順を示して承認を得てから実行する。CI では実行しない。計画に入れる前に、Playbook と AWS の文書が「選ばない」「上級者向け」と書いている構成でないかを、該当ノートを開いて確かめる。該当する構成は測らず、[docs/other-results.md](docs/other-results.md) の「測らない項目と理由」に載せる。
-5. 「実施していない」「測っていない」「確認していない」と書く前に、`make spoke-search Q='"語" "語"'` で Playbook と他の Spoke の記録を探す（`origin/main` の内容を読む。作業コピーは読まない）。記録があれば [docs/other-results.md](docs/other-results.md) に載せ、本文はそこへリンクする。見つからなかった項目も、同じページの表に検索日つきで載せる。
+5. 「実施していない」「測っていない」「確認していない」と書く前に、`make spoke-search Q='"語" "語"'` で Playbook と他の Spoke の記録を探す（`origin/main` の内容を読む。作業コピーは読まない）。記録があれば [docs/other-results.md](docs/other-results.md) に載せ、本文はそこへリンクする。見つからなかった項目も、同じページの表に検索日つきで載せる。検索は Playbook の `tools/spoke_search.py` が行う。[docs/other-results.md](docs/other-results.md) の確認日は、一覧を検索し直した日に更新し、一部の行だけを別の日に検索し直したときは、その行の本文に日付を書く。読者向けの本文には、検索コマンドを書かない。
+6. 選択肢を比べる文書（[docs/how-to-choose.md](docs/how-to-choose.md) など）は、各選択肢に同じ項目の制約を同じ形式で書き、推す選択肢にも制約を書く。制約は、公式ドキュメントの出典か自分の測定の記録があるものだけを書き、確認できなければ `candidate` と書く。「優れている」「劣る」「競合」のように優劣を示す語は使わない。
 
 不可逆または公開に関わる操作（リポジトリの作成、リモートの追加、push、Playbook や Serverless-Patterns への Issue や PR の提出）は、利用者の承認を得てから行います。
 

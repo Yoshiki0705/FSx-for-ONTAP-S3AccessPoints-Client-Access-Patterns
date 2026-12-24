@@ -62,7 +62,7 @@
 - ネットワーク起点が VPC のアクセスポイントは、Transfer Family のユーザーからは一覧もアップロードも `Permission denied` でした。文書が「VPC 起点は Transfer Family の要求を拒否する」と書く内容と同じ結果です。
 - 一時名でアップロードする SFTP クライアントは、リネームで失敗し、一時名のファイルがボリュームに残ります。AWS の文書は、WinSCP の一時名のアップロードの無効化を求めています。ここでは WinSCP を使っていません。
 ## 測っていないこと
-- Transfer Family で 5 GiB 以上のアップロードをしたときの動作。
+- Transfer Family で 5 GiB 以上のアップロードをしたときの動作。2026-12-06 に 5.5 GiB で 1 回測り、成功した（[記録](2026-12-06-unmeasured-items-recheck.md)）。
 - FTP、FTPS、AD の認証、カスタムの ID プロバイダ。
 - WinSCP などの他の SFTP クライアント。
 - 並列の転送、性能、所要時間。
@@ -83,3 +83,15 @@
 | クライアント用の IAM ロールとインスタンスプロファイル | `NoSuchEntity` |
 | S3 バケット | 404 |
 タグ（`Run=20261205-1300`）の検索では、終了済みの EC2 が 1 件だけ残って見えました。終了したインスタンスは、しばらくタグ検索に残ります。
+
+## 追記（2026-12-24）: 生ログからの追記
+
+上の本文が書いていない AWS CLI 2.43.2 のデバッグログの内容を、非公開の退避先にあるクライアントのログ（公開していません）から足します。本文の測定結果は変えていません。各項目は 1 回の実行です。
+
+| 項目 | 条件 | 確かめた内容 |
+|---|---|---|
+| 64 MiB の送信が使った転送クライアント | AWS CLI 2.43.2。`aws s3 cp --debug` で 64 MiB を、汎用バケット、アクセスポイントのエイリアス、ARN の 3 つへ各 1 回 | 3 つとも `Auto resolved s3 transfer client to: crt`。デバッグログの `PutObject` の要求は各 1 回で、`CreateMultipartUpload` と `UploadPart` の要求はない。パートの数は、このログからは分からない。本文の 2.38.0 の「8 パート」は、2.43.2 では確かめていない |
+| `--no-overwrite` の要求とエラー（アクセスポイント） | AWS CLI 2.43.2。1 MiB のファイルを、直前の `cp` で作成済みのキーへ。エイリアスと ARN で各 1 回 | `PUT /awscli/1m.bin` に `If-None-Match: *`。応答は `NotImplemented`（`A header you provided implies functionality that is not implemented`）。CLI の出力は `upload failed: ... An error occurred (NotImplemented) when calling the PutObject operation: A header you provided implies functionality that is not implemented` |
+| `--no-overwrite` の応答（汎用バケット） | 同じ条件で汎用バケットへ 1 回 | 同じ `If-None-Match: *` を送り、HTTP 412 の `PreconditionFailed`（`At least one of the pre-conditions you specified did not hold`、`Condition` は `If-None-Match`）。CLI のデバッグログに `warning: Skipping file <ローカルのパス> as it already exists on s3://<バケット>/awscli/1m.bin`。コマンドの終了コードは 0。本文の表の汎用バケットの「成功」は、既存のキーを飛ばした結果です |
+
+- アクセスポイントが `NotImplemented` を返すのは、`If-None-Match: *` を付けた `PutObject` です。汎用バケットへの同じ要求は、キーが既にあるため HTTP 412 になり、AWS CLI は既存のキーを飛ばして終了コード 0 で終わりました。

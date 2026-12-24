@@ -2,7 +2,9 @@
 
 🌐 **Language**: [日本語](pattern.md) | **English**
 
-> **Confirmation level**: `candidate` (unconfirmed). Steps and constraints are not written until they are confirmed by official documentation or your own measurement.
+> **Confirmation level**: `C` (`candidate`, unconfirmed). `M` means you ran it yourself, `D` means an official document says so, and `C` means neither (see the [legend](../compatibility-matrix.en.md)). Steps and constraints are not written until they are confirmed by official documentation or your own measurement.
+>
+> **Results**: Write after confirming. List as bullets what succeeded, what failed, and what was not measured (with the reason category), with the measured version and date.
 
 ## Overview and target use cases
 
@@ -34,7 +36,7 @@ Not written yet. Link to the Playbook for S3 Access Points constraints; write to
 |---|---|
 | Suited to | Unconfirmed |
 | Constraints | Unconfirmed |
-| Other options | [How to choose](../docs/how-to-choose.en.md) |
+| Other options | [How to choose](../how-to-choose.en.md) |
 
 ## Cleanup and rollback
 

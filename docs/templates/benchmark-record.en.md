@@ -11,7 +11,7 @@ Save it as `benchmarks/records/<date>-<tool>-<scenario>.md`.
 | Item | Entry |
 |---|---|
 | Unique ID (date and sequence) | (fill in) |
-| Measurement date (JST; state the basis) | (fill in) |
+| Measurement date (JST or UTC; state the basis) | (fill in) |
 | Region | (fill in) |
 | Layout, throughput capacity, storage type and capacity | (fill in) |
 | Version, with how it was checked | (fill in) |

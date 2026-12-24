@@ -1,19 +1,20 @@
-# 段階 3 の手順書: 実機での確認
+# 実機確認の手順書（stage3）
 
 🌐 **言語**: **日本語** | [English](stage3-runbook.en.md)
 
-> **実行の条件**: 実機の実行は費用が発生します。利用者の承認と費用の上限の範囲内でだけ実行します。スクリプトは既定で何も作らない dry run で、`--execute` を付けたときだけ作ります。ID、アカウント ID、エイリアスの実値は、リポジトリの外の設定ファイルに置き、記録では伏せます。
+> **実行の条件**: 実機の実行は費用が発生します。実行する人が費用の上限を決め、承認を得た範囲内でだけ実行します。このリポジトリの測定では、上限を 20 USD にしました。スクリプトは既定で何も作らない dry run で、`--execute` を付けたときだけ作ります。ID、アカウント ID、エイリアスの実値は、リポジトリの外の設定ファイルに置き、記録では伏せます。
 
 ## 目的と範囲
 
-AWS CLI、s5cmd、rclone、Mountpoint for Amazon S3 が、FSx for ONTAP の S3 Access Points に対して何をできるかを、ケースごとに実機で確かめます。あわせて、サーバー側コピー（`CopyObject`、`UploadPartCopy`）を各ツールが発行するかを確かめます。AWS Transfer Family、File Mover Express、LucidLink は対象外です。
+`stage3` は、実際の FSx for ONTAP にアクセスポイントを作り、クライアントツールの動作を測る段階の呼び名です。ファイル名、スクリプト名、記録の名前に使っています。この手順書では、AWS CLI、s5cmd、rclone、Mountpoint for Amazon S3 が、FSx for ONTAP の S3 Access Points に対して何をできるかを、ケースごとに実機で確かめます。あわせて、サーバー側コピー（`CopyObject`、`UploadPartCopy`）を各ツールが発行するかを確かめます。AWS Transfer Family、File Mover Express、rclone mount、s5cmd の多数のファイルの取り込みは、このスクリプトの対象外です。これらは、2026-12-05 と 2026-12-06 の記録の操作の表が手順です。LucidLink は、契約が要るため試していません（理由: 予算）。
 
 ## 承認の条件と上限
 
 - 費用の上限は 20 USD です。[費用の見積もり](#費用の見積もり)が上限を超える場合は、何も作りません。
+- 前提は、既存の FSx for ONTAP のファイルシステム 1 つと、その SVM、検証専用のボリュームの分（20 GiB）の空き容量、クライアントを置く VPC、サブネット、セキュリティグループです。記録の環境は、第 1 世代 `SINGLE_AZ_1` のファイルシステムでした。ファイルシステムの料金は、[費用の見積もり](#費用の見積もり)に含まれません。
 - 既存の FSx for ONTAP は変更しません。作るのは、検証専用のボリューム 1 つ、S3 Access Points 1 つ、S3 バケット 1 つ、EC2 1 台とその IAM ロールだけです。
 - すべてのリソースに `Project=client-access-patterns` と `Run=<日時>` のタグを付けます。削除保護や保持期間のように、消せなくなる設定は使いません。
-- AWS の認証は SSO です。`Token has expired` が出たら止めて、利用者に `aws sso login` を頼みます。
+- 測定では、AWS の認証に IAM Identity Center（SSO）を使いました。認証の期限が切れたら（`Token has expired`）、操作する人が実行を止めて `aws sso login` を実行し、続きから再開します。
 
 ## 作るものと命名
 
@@ -23,13 +24,13 @@ AWS CLI、s5cmd、rclone、Mountpoint for Amazon S3 が、FSx for ONTAP の S3 A
 | 検証専用のボリューム | `s3apbench_<日時>` | `aws fsx create-volume` | `aws fsx delete-volume` |
 | S3 Access Points | `s3apbench-<日時>` | `aws fsx create-and-attach-s3-access-point` | `aws fsx detach-and-delete-s3-access-point` |
 | IAM ロールとインスタンスプロファイル | `s3apbench-<日時>-role`、`-profile` | `aws iam create-role` ほか | `aws iam delete-role` ほか |
-| EC2 クライアント（c6in.xlarge） | タグ `Name=s3apbench-<日時>` | `aws ec2 run-instances` | `aws ec2 terminate-instances` |
+| EC2 クライアント（既定は c6in.xlarge） | タグ `Name=s3apbench-<日時>` | `aws ec2 run-instances` | `aws ec2 terminate-instances` |
 
 検証専用のボリュームを作る理由は、S3 Access Points を付けたボリュームは、アクセスポイントを外した後も ONTAP からは削除できず、FSx for ONTAP の API から削除する必要があるためです（[Playbook の制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md)）。既存のボリュームに付けないので、既存の構成に影響しません。
 
 ## 実行手順
 
-1. `benchmarks/stage3.env.example` を `~/.config/s3ap-client-patterns/stage3.env` にコピーし、実値を入れる。SVM に ONTAP のオブジェクトストアサーバーがないことを確認する。
+1. `benchmarks/stage3.env.example` を `~/.config/s3ap-client-patterns/stage3.env` にコピーし、実値を入れる（入れる項目は、ファイルシステムと SVM の ID、VPC とサブネットとセキュリティグループの ID、アクセスポイントのネットワーク起点とファイルシステムユーザー、ボリュームの大きさ、EC2 の型です。各項目の意味は、ファイルのコメントにあります）。SVM に ONTAP のオブジェクトストアサーバーがないことを確認する。確認は、ファイルシステムの管理エンドポイントに管理者で接続し、`vserver object-store-server show -vserver <SVM 名>` を実行して、オブジェクトストアサーバーが表示されないことを見る（ONTAP のコマンドリファレンスの記述で、このリポジトリでは実行していない）。
 2. dry run で、作るコマンドをすべて確認する。
 3. `--execute` でリソースを作る。作った ID は状態ファイルに記録される。
 4. Session Manager でクライアントに入り、`/opt/stage3/.ready` ができるのを待つ（ツールの導入が終わった印）。
@@ -58,7 +59,9 @@ benchmarks/scripts/stage3-teardown.sh --execute
 | mountpoint | 汎用バケットのマウントで同じ操作 | エイリアスと ARN でマウントできるか。新規書き込み、上書き、リネーム、追記、`mkdir`、削除の結果と、`--allow-overwrite`、`--allow-delete` を付けたときの違い。NFS 経路（任意）との違い | `probe-mp-*.log`、`mp-*-logs/` |
 | server-side-copy | `aws s3api copy-object` の直接実行 | 各ツールの送受信バイト数、`--debug` と `--dump headers` の API 名、コピー後のハッシュ。取得とアップロードを重ねた参照との差 | `nic.tsv`、`probe-ssc-*.log`、`hashes.tsv` |
 
-2026-11-27 の確認（ボリュームからバケットへのコピー、6 GiB、NFS との併用、アクセスポイントの作り分け、未完了のパート）は、このスクリプトに含まれません。コマンドは[追加確認の記録](records/2026-11-27-client-tools-additional.md)にあります。
+EC2 の型は、2026-11-24 と 2026-11-27 の記録が c6in.xlarge、2026-11-30 以降の記録が t3.large です（`stage3.env` の `INSTANCE_TYPE` で変えます）。t3.large の単価は、下の費用の見積もりに含まれません。
+
+2026-11-27 以降の追加の確認は、このスクリプトに含まれません。ボリュームからバケットへのコピー、6 GiB、NFS との併用、アクセスポイントの作り分け、未完了のパートは[追加確認の記録](records/2026-11-27-client-tools-additional.md)、Transfer Family は [2026-12-05 の記録](records/2026-12-05-transfer-family-and-awscli-2-43-2.md)、File Mover Express、rclone mount、s5cmd の取り込みは [2026-12-06 の記録](records/2026-12-06-client-tools-aggregation.md)、ほかのクラウドからのコピーと片付けのスクリプトは [2026-12-21 の記録](records/2026-12-21-cross-cloud-copy-and-incomplete-upload-cleanup.md)に、操作があります。
 
 ## 後片付けの台本と証跡の退避
 
@@ -71,14 +74,14 @@ benchmarks/scripts/stage3-teardown.sh --execute
 5. 各リソースを約 15 秒おきに describe し、消えたことを読み戻す。結果は `raw/teardown-readback.tsv` に残る。
 6. `Run` タグで検索し、残りが 0 件であることを `raw/teardown-tag-search.json` で確かめる。
 
-作ったリソースの削除に失敗したときは、再実行せずに、残ったリソースの ID と費用の発生を報告します。
+作ったリソースの削除に失敗したときは、再実行せずに、残ったリソースの ID を控え、費用が続くことを確かめたうえで、手動で削除します。
 
 ## IAM 権限の対応表
 
 | 実行主体 | 操作 | 使う場面 |
 |---|---|---|
 | 操作者（SSO の管理者ロール） | `fsx:CreateVolume`、`fsx:CreateAndAttachS3AccessPoint`、`s3:CreateAccessPoint`、`s3:GetAccessPoint`、`fsx:DescribeVolumes`、`fsx:DescribeS3AccessPointAttachments`、`fsx:TagResource` | ボリュームとアクセスポイントの作成と確認 |
-| 操作者 | `fsx:DetachAndDeleteS3AccessPoint`、`fsx:DeleteVolume`、`s3:DeleteAccessPoint`（必要かは未確認） | 後片付け |
+| 操作者 | `fsx:DetachAndDeleteS3AccessPoint`、`fsx:DeleteVolume`、`s3:DeleteAccessPoint`（必要かは確認していません。記録の後片付けは、管理者ロールで実行しました） | 後片付け |
 | 操作者 | `ec2:RunInstances`、`ec2:TerminateInstances`、`ec2:DescribeInstances`、`iam:CreateRole`、`iam:PutRolePolicy`、`iam:PassRole` ほか | クライアントとロールの作成と削除 |
 | 操作者 | `s3:CreateBucket`、`s3:PutBucketTagging`、`s3:DeleteBucket`、`tag:GetResources` | バケットの作成、削除、タグ検索 |
 | EC2 のインスタンスロール | `s3:GetObject`、`s3:PutObject`、`s3:DeleteObject`、`s3:GetObjectTagging`、`s3:PutObjectTagging`、`s3:AbortMultipartUpload`、`s3:ListMultipartUploadParts`（アクセスポイントとバケットの両方） | 各ツールの読み書きとコピー |

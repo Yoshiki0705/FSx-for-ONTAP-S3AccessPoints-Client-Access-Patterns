@@ -198,8 +198,8 @@ LABELS: dict[str, dict[str, str]] = {
         "en": "S3 Access Points<br>(no S3 Lifecycle)",
     },
     "d3_fsx": {
-        "ja": "Amazon FSx for NetApp ONTAP<br>(容量はボリュームの空きまで)",
-        "en": "Amazon FSx for NetApp ONTAP<br>(capacity: the volume's free space)",
+        "ja": "Amazon FSx for NetApp ONTAP<br>(容量は、ボリュームか<br>ファイルシステムの空きまで)",
+        "en": "Amazon FSx for NetApp ONTAP<br>(capacity: free space of the<br>volume or the file system)",
     },
     "d3_s3": {"ja": "Amazon S3<br>(汎用バケット)", "en": "Amazon S3<br>(general purpose bucket)"},
     "d3_sftp": {"ja": "SFTP", "en": "SFTP"},
@@ -405,7 +405,8 @@ def _overview() -> Diagram:
 def _design() -> Diagram:
     """Part 2: a request through an access point is checked twice, by policy and by file permission.
 
-    Two rows, one per access point configuration measured on real hardware: the VPC-origin access
+    Two rows, one per access point configuration checked on an existing first-generation SINGLE_AZ_1 file system
+    (a 40 GiB UNIX-security-style volume, NFS 4.1): the VPC-origin access
     point with the non-root user pcuser, used from EC2, and the internet-origin access point with
     root, used by Transfer Family from outside the VPC. Both land on the same volume, which NFS /
     SMB users keep using.
@@ -440,7 +441,7 @@ def _limits() -> Diagram:
     """Part 3: where running the volume like a bucket breaks an assumption.
 
     The labels carry the three differences the post measures: the access point has no S3 Lifecycle
-    (incomplete uploads stay until aborted), the volume holds only its free space, and Transfer
+    (incomplete uploads stay until aborted), capacity ends at the free space of the volume or the file system (which one ran short is not known), and Transfer
     Family SFTP cannot rename or append. The bucket below is reached by server-side copy.
     """
     return Diagram(

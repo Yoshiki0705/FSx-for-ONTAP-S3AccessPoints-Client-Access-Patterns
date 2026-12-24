@@ -81,7 +81,7 @@ I ran the same cases as in the [2026-11-24 record](2026-11-24-client-tools-stage
 | Overwrite, rename, append, delete with default flags | Failed |
 | Overwrite and delete with `--allow-overwrite --allow-delete` | Succeeded |
 | Rename and append with the same flags | Failed |
-| `mkdir` on the mount with the same flags | Failed (the same for the bucket; I did not check why) |
+| `mkdir` on the mount with the same flags | Failed (the same for the bucket; I did not check why; checked in the addendum) |
 | Mount and list by access point ARN | Succeeded |
 
 ## When the space of incomplete parts returns
@@ -109,3 +109,21 @@ I read back the volume, the three access points, the two IAM roles (EC2 and Tran
 - [2026-11-30 follow-up record](2026-11-30-client-tools-followup.en.md)
 - [2026-12-06 overwrite and permissions record](2026-12-06-overwrite-permission-pcuser.en.md)
 - [Stage 3 runbook](../stage3-runbook.en.md)
+
+## Addendum (2026-12-24): additions from the raw logs
+
+This adds what the body above does not say, taken from the client logs in a private location (not published). The measured results in the body are unchanged. The only edit is in the `mkdir` row, where "I did not check why" now continues with "checked in the addendum". Each Mountpoint mount ran once, and each rclone direction ran once.
+
+| Item | Condition | What the logs show |
+|---|---|---|
+| Exit codes compared with 1.24.0 | The 42 probes whose names start with `mp-`, from Mountpoint 1.25.0 (2026-12-06) and 1.24.0 (2026-11-24; [the published table](20261124-1500/probes.tsv)), matched by probe name | The exit code is the same for all 42. No probe changed between success and failure |
+| Why `mkdir` failed | 1.25.0. Once on the bucket mount and once on the access point mount | Both print `mkdir: cannot create directory '<mount point>/mp-dir': File exists` (exit code 1). Just before, `mkdir mp-dir` on the default-flag mount succeeded, and the next write to `mp-dir/x.bin` created the key `mp-dir/x.bin`. In the default-flag mount's log, `LOOKUP mp-dir` ends as "does not exist" (errno 2) after a `HeadObject` 404 and a `ListObjectsV2` (prefix `mp-dir/`, HTTP 200), and a `MKDIR mp-dir` (mode 0o755) follows. The flagged mount's log has no `MKDIR`; `LOOKUP mp-dir` resolves as an existing directory, and a lookup of `mp-dir/x.bin` follows. The default-flag mount succeeded and the flagged mount failed because a prefix with the same name already existed, not because of the Mountpoint version |
+| Why rename failed | 1.25.0. Once on each of four mounts (bucket and access point, default flags and flagged) | `mv: cannot move '<mount point>/mp-new.bin' to '<mount point>/mp-renamed.bin': Function not implemented` on all four. Each log has one record of Mountpoint sending a rename request and the service answering HTTP 501 `NotImplemented` (the bucket too) |
+| Why append failed | 1.25.0. Once on each of the four mounts. `--incremental-upload` was not set | `_: line 1: <mount point>/mp-new.bin: Operation not permitted` on all four |
+| APIs in the debug log | 1.25.0, access point mounts. Default flags (A) and `--allow-overwrite --allow-delete` (B) | A: `CreateMultipartUpload` 2 times, `UploadPart` 2 times, `CompleteMultipartUpload` 2 times, plus `GetObject`, `HeadObject`, `ListObjectsV2`, and `PutObject` once. B: `CreateMultipartUpload` 3 times, `UploadPart` 11 times, `CompleteMultipartUpload` 3 times, plus `DeleteObject`, `GetObject`, `HeadObject`, `ListObjectsV2`, and `PutObject` once. The one `PutObject` is the rename request (HTTP 501 in the row above). Writing a new 1 MiB file went out as the three multipart APIs, not `PutObject` |
+| rclone server-side copy requests (access point to bucket) | rclone 1.76.0, `--s3-storage-class STANDARD -vv --dump headers`, 6 GiB, once | The `HEAD` response for the source has `X-Amz-Storage-Class: FSX_ONTAP`. The request `POST /<key>?uploads=` to the destination has `X-Amz-Storage-Class: STANDARD`. The two `PUT /<key>?partNumber=N&uploadId=<ID>` requests that follow carry `X-Amz-Copy-Source: <source bucket>/<key>` and `X-Amz-Copy-Source-Range: bytes=0-4999341931` and `bytes=4999341932-6442450943` (no storage class header). The log has `Starting  multipart copy with 2 parts` and `Copied (server-side copy)` |
+| rclone server-side copy requests (bucket to access point) | rclone 1.76.0, `--s3-storage-class FSX_ONTAP -vv --dump headers`, 6 GiB, once | The `HEAD` response for the source (the bucket) has no `X-Amz-Storage-Class`. The request `POST /<key>?uploads=` has `X-Amz-Storage-Class: FSX_ONTAP`. The two `PUT ...?partNumber=N` requests use the same ranges as above (`bytes=0-4999341931`, `bytes=4999341932-6442450943`) and carry no storage class header. The `HEAD` response for the destination after completion has `X-Amz-Storage-Class: FSX_ONTAP` |
+
+- The "I did not check why" in the `mkdir` row of the body is settled by the row "Why `mkdir` failed" above. The Mountpoint documentation describes `mkdir` as a local operation that changes nothing in S3. This failure happened because a prefix with the same key name already existed.
+- I did not check why the `mkdir` with `--allow-overwrite --allow-delete` failed in 1.24.0 on 2026-11-24 (exit code 1), because I could not find a log with the 1.24.0 message. See the addendum in the [2026-11-24 record](2026-11-24-client-tools-stage3.en.md).
+- The two rclone request logs do not include a control that changes only the source's storage class. The behavior of carrying over the source's class was observed in the [2026-12-24 client request check](2026-12-24-client-request-check.en.md), which did not connect to AWS.
