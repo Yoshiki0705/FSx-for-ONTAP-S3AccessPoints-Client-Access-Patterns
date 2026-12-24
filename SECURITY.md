@@ -2,7 +2,7 @@
 
 ## 日本語
 
-脆弱性や、リポジトリに混入した秘密情報（鍵、アカウント ID、実在のリソース ID など）を見つけたときは、公開の Issue に詳細を書かないでください。このリポジトリには、非公開で報告を受ける機能（Private vulnerability reporting）がありません。代わりに、「セキュリティの連絡希望」とだけ題した Issue を、詳細を書かずに開いてください。所有者が、非公開の連絡手段を Issue のコメントで返信します。個人の連絡先は、このリポジトリに載せていません。
+脆弱性や、リポジトリに混入した秘密情報（鍵、アカウント ID、実在のリソース ID など）を見つけたときは、公開の Issue に詳細を書かないでください。リポジトリの Security タブの「Report a vulnerability」から、非公開で報告してください（GitHub の Private vulnerability reporting。2026-12-25 に有効にしました）。報告は、リポジトリの保守者だけに届きます。
 
 秘密情報が公開済みの履歴に入ったとき、維持者は次の順に対応します。
 
@@ -12,7 +12,7 @@
 
 ## English
 
-If you find a vulnerability, or a secret that slipped into the repository (a key, an account ID, a real resource ID), do not post details in a public issue. This repository does not have private vulnerability reporting enabled. Instead, open an issue titled only "Security contact request", with no details. The owner replies in a comment with a private way to reach them. No personal contact details are published in this repository.
+If you find a vulnerability, or a secret that slipped into the repository (a key, an account ID, a real resource ID), do not post details in a public issue. Report it privately with "Report a vulnerability" on the repository's Security tab (GitHub private vulnerability reporting, enabled on 2026-12-25). Only the repository maintainers receive the report.
 
 When a secret has entered published history, the maintainer responds in this order:
 
