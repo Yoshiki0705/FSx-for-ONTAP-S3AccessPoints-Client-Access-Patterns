@@ -46,6 +46,7 @@ AI エージェント向けの索引は [llms.txt](llms.txt) と [AGENTS.md](AGE
 - 2026-12-21: Google Cloud Storage から rclone でアクセスポイントへ直接コピーする操作と、完了していないマルチパートアップロードを片付けるスクリプト（[記録](benchmarks/records/2026-12-21-cross-cloud-copy-and-incomplete-upload-cleanup.md)）
 - 2026-12-24: クライアントの要求の確認（[記録](benchmarks/records/2026-12-24-client-request-check.md)）。AWS に接続せず、手元で立てた模擬の S3 エンドポイントで、rclone、AWS CLI、s5cmd が送る要求のヘッダーだけを確かめました。FSx for ONTAP の応答を再現した結果ではなく、成功や失敗を示す記録ではありません。
 - 2026-12-25: `rclone sync` の削除、容量不足の復旧、同時更新、リモートを分けたコピーの実機確認（[記録](benchmarks/records/2026-12-25-sync-capacity-concurrency-checks.md)）。1 構成で各操作を 1 回ずつ実行したサンプル測定です。
+- 2026-12-25: アクセスポイントの前提を確かめる ONTAP CLI コマンドの実機確認（[記録](benchmarks/records/2026-12-25-ontap-cli-prerequisite-commands.md)）。読み取りだけのコマンドを 1 回ずつ実行しました。記録と手順書が前提にする仕様を AWS の文書と照らした結果は、[仕様と観測の突き合わせ](docs/spec-crosscheck.md)にあります。
 
 LucidLink は、Enterprise プランの契約が要るため試していません。利用者が手元で記入するチェックリストは [checklists/vendor](checklists/vendor) にあります。ツールごとの利用者の課題と確かめた範囲は、[ツールごとの確認結果の表](docs/tool-results.md#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)にあります。変更の履歴は [CHANGELOG.md](CHANGELOG.md)（英語）にあります。
 
