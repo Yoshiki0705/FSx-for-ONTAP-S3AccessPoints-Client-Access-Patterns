@@ -82,3 +82,14 @@ Before teardown, the client logs, hashes, byte counts and the describe output of
 | S3 bucket | 404 |
 
 A search by tag (`Project=client-access-patterns`) still showed one terminated EC2 instance. Terminated instances stay visible to tag search for a while. Running or stopped instances: 0.
+
+## Addendum (2026-12-24): additions from the raw logs
+
+This adds rows that the body above does not list, taken from the published exit-code table ([20261124-1500/probes.tsv](20261124-1500/probes.tsv)). The measured results in the body are unchanged.
+
+| Item | Condition | What the logs show |
+|---|---|---|
+| `mkdir` on the mount with `--allow-overwrite --allow-delete` | Mountpoint 1.24.0. Once on the bucket mount (`mp-bucket-rw-mkdir`) and once on the access point mount (`mp-ap-rw-mkdir`) | Exit code 1 on both. It is not in the `mkdir` row of the "Results by tool" table (default flags, succeeded). On the same flagged mount in the same run, overwrite and delete exited 0, and rename and append exited 1 |
+| Why it failed | Same | As of 2026-12-24 I could not find a log with the 1.24.0 error message, so I did not check the cause for this run. The same steps run on 1.25.0 on 2026-12-06 ([addendum](2026-12-06-unmeasured-items-recheck.en.md)) failed with `File exists` because a prefix with the same name already existed |
+
+- The `mkdir` success in the body is the result on the default-flag mount, and the failure above is the result on the flagged mount. It cannot be read as "succeeded on 1.24.0 and failed on 1.25.0". Both versions succeeded with default flags and failed with the flags (the exit-code comparison is in the addendum to the 2026-12-06 record above).

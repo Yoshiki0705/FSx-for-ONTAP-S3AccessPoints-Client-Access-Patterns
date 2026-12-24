@@ -1,8 +1,8 @@
 # The Playbook and its two Spokes
 
-This repository (Client Access Patterns) is one Spoke under the Playbook. The other Spoke, Serverless-Patterns, is its sibling, and neither is the source of truth for the other.
-
 🌐 **Language**: [日本語](spoke-relations.md) | **English**
+
+This repository (full name FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns; Client Access Patterns below) is one Spoke (a separate repository, organized by theme, that uses the Playbook as its entry point). The other Spoke, Serverless-Patterns, is another Spoke of the Playbook, and neither is the source of truth for the other. This repository may link to Serverless-Patterns documents.
 
 ## Division of labour
 
@@ -12,7 +12,7 @@ This repository (Client Access Patterns) is one Spoke under the Playbook. The ot
 | Client Access Patterns (this repository) | Client-tool setup steps, manual checklists, benchmark records, the compatibility matrix |
 | [FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns) (Serverless-Patterns) | Serverless processing implementations that follow, operational patterns for the file system |
 
-The Playbook holds specifications and limits, and no Spoke copies them. A Spoke holds the details in its own GitHub repository and its paired Kiro Project.
+The Playbook holds specifications and limits, and no Spoke copies them.
 
 ## Relationship diagram
 
@@ -35,3 +35,5 @@ The table above and the next section state the same content in prose.
 2. When using a client tool here turns up an S3 Access Points constraint, or a specification that affects selection, that the Playbook does not record, the observed fact, steps to reproduce, environment and a successful control are written up as a draft Issue or PR for the Playbook ([procedure](agent/playbook-feedback-flow.md)).
 3. The user decides whether to submit a draft. After the Playbook reflects it, this repository moves its pinned commit forward.
 4. Findings about the serverless processing implementation go into a draft addressed to Serverless-Patterns.
+
+The contents of this repository can be read from the [README](../README.en.md), and the specifications and limits from the Playbook [constraints note](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) (Japanese).

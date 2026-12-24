@@ -85,3 +85,14 @@ File Mover Express のソース（GitHub の main ブランチ、`src/cli/core/t
 - [2026-11-24 の記録](2026-11-24-client-tools-stage3.md)
 - [段階 3 の手順書](../stage3-runbook.md)
 - [File Mover Express（awslabs/filemoverexpress）](https://github.com/awslabs/filemoverexpress)
+
+## 追記（2026-12-24）: 生ログからの追記
+
+上の本文の件数の根拠になった、`rclone sync` と `s5cmd cp -n` の出力を、非公開の退避先にあるクライアントのログ（公開していません）から足します。本文の測定結果は変えていません。各項目は 1 回の実行です。
+
+| 項目 | 条件 | 確かめた内容 |
+|---|---|---|
+| `rclone sync` の 4 回のログ | rclone 1.76.0。251 ファイルのローカルのディレクトリからアクセスポイントへ。回 1〜4（本文の表と同じ順） | 回 1: `Copied (new)` が 251 行。回 2 と回 4: `There was nothing to transfer`。回 3: `c/new.txt: Copied (new)`、`a/f1.dat: Copied (replaced existing)`、`a/f2.dat: Deleted` の 3 行。ローカルで消したファイル（`a/f2.dat`）が、転送先でも `Deleted` になった |
+| `s5cmd cp -n` の出力 | s5cmd 2.3.0。同じ 5,000 個（4 KiB）をローカルからもう一度。回 1 | 標準出力 0 行、標準エラー 0 行、終了コード 0。飛ばしたことを知らせる行は出ない。存在の確認に使った API は、このログには出ない |
+
+- `rclone sync` は、転送元にないファイルを転送先から消します。回 3 の削除 1 件は、この結果です。消したくない場合は `rclone copy` を使います（rclone のドキュメントの記述。この記録では `rclone copy` との比較はしていません）。

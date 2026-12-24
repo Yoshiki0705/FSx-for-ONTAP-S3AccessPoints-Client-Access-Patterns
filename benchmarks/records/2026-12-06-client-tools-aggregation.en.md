@@ -85,3 +85,14 @@ I read back the volume, the access point, the IAM role, and the comparison bucke
 - [2026-11-24 record](2026-11-24-client-tools-stage3.en.md)
 - [Stage 3 runbook](../stage3-runbook.en.md)
 - [File Mover Express (awslabs/filemoverexpress)](https://github.com/awslabs/filemoverexpress)
+
+## Addendum (2026-12-24): additions from the raw logs
+
+This adds the output of `rclone sync` and `s5cmd cp -n` that the counts in the body above come from, taken from the client logs in a private location (not published). The measured results in the body are unchanged. Each item ran once.
+
+| Item | Condition | What the logs show |
+|---|---|---|
+| The four `rclone sync` logs | rclone 1.76.0. From a local directory of 251 files to the access point. Runs 1 to 4 (the same order as the body's table) | Run 1: 251 lines of `Copied (new)`. Runs 2 and 4: `There was nothing to transfer`. Run 3: three lines, `c/new.txt: Copied (new)`, `a/f1.dat: Copied (replaced existing)`, and `a/f2.dat: Deleted`. The file deleted locally (`a/f2.dat`) was also `Deleted` at the destination |
+| Output of `s5cmd cp -n` | s5cmd 2.3.0. The same 5,000 files (4 KiB) again from the local directory. Run 1 | 0 lines on stdout, 0 lines on stderr, exit code 0. No line says that files were skipped. The log does not show which API checked for existence |
+
+- `rclone sync` deletes files at the destination that are not in the source. The one deletion in run 3 is this. To avoid deleting, use `rclone copy` (as the rclone documentation says; this record did not compare against `rclone copy`).

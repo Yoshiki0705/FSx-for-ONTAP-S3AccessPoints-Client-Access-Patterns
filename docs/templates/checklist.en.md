@@ -2,7 +2,7 @@
 
 🌐 **Language**: [日本語](checklist.md) | **English**
 
-> **Note**: The user operates commercial tools by hand and places the filled-in record under `records/`. Agents do not operate them. If any environment field is blank, the record stays `candidate`. Do not write personal names or account IDs.
+> **Note**: A person runs this check by hand and places the filled-in record under `records/`. If any environment field is blank, the record's confirmation level stays `C` (unconfirmed). Do not write personal names or account IDs.
 
 ## Target and fields
 
@@ -11,9 +11,15 @@
 | Tool name | <tool> |
 | Version | (fill in) |
 | Date (JST) | (fill in) |
-| Pinned Playbook commit | (fill in) |
+| Pinned Playbook commit | (fill in; the first 12 characters of the Playbook SHA written in `docs/reference-pins.md`) |
 
 ## Check items
+
+How to proceed:
+
+1. Run the "Control" row of the table first. If it fails, do not go on to the tool checks; fix the IAM permissions and the access point settings.
+2. Run the operations in the table from the top, and write in "Actual result" what succeeded or the full error.
+3. In "Expected result", write the behavior the official documents describe. If the actual result matches it, write ✓ under "Pass or fail"; if not, write ✗ and put a log or screenshot under "Evidence file name".
 
 | Operation | Expected result | Actual result | Pass or fail | Evidence file name |
 |---|---|---|---|---|
@@ -21,7 +27,7 @@
 | Get |  |  |  |  |
 | Put |  |  |  |  |
 | Delete |  |  |  |  |
-| Control operation (a different operation that is expected to succeed) |  |  |  |  |
+| Control (without the tool, run `aws s3api list-objects-v2 --bucket <alias> --max-keys 1` with AWS CLI and confirm that it succeeds) |  |  |  |  |
 
 ## Environment fields
 

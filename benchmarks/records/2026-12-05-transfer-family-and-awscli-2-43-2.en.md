@@ -62,7 +62,7 @@ Access point (VPC network origin, user 2)
 - An access point with a VPC network origin returned `Permission denied` to a Transfer Family user for both listing and upload. This matches the documentation saying a VPC-origin access point denies Transfer Family requests.
 - An SFTP client that uploads under a temporary name fails at the rename and leaves the temporary file on the volume. The AWS documentation asks to disable temporary-name uploads in WinSCP. WinSCP was not used here.
 ## Not measured
-- Uploads of 5 GiB or more through Transfer Family.
+- Uploads of 5 GiB or more through Transfer Family. A 5.5 GiB upload was measured once on 2026-12-06 and succeeded ([record](2026-12-06-unmeasured-items-recheck.en.md)).
 - FTP, FTPS, AD authentication and custom identity providers.
 - SFTP clients other than OpenSSH, such as WinSCP.
 - Parallel transfers, performance and elapsed time.
@@ -83,3 +83,15 @@ Before removal, the client logs, hashes, byte counts and the describe output of 
 | Client IAM role and instance profile | `NoSuchEntity` |
 | S3 bucket | 404 |
 A tag search (`Run=20261205-1300`) still showed one terminated EC2 instance. A terminated instance stays in tag search for a while.
+
+## Addendum (2026-12-24): additions from the raw logs
+
+This adds what the body above does not say about the AWS CLI 2.43.2 debug logs, taken from the client logs in a private location (not published). The measured results in the body are unchanged. Each item ran once.
+
+| Item | Condition | What the logs show |
+|---|---|---|
+| Transfer client used for the 64 MiB upload | AWS CLI 2.43.2. `aws s3 cp --debug` of 64 MiB, once each to the general purpose bucket, the access point alias, and the ARN | All three print `Auto resolved s3 transfer client to: crt`. The debug log has one `PutObject` request each and no `CreateMultipartUpload` or `UploadPart` request. The number of parts cannot be read from this log. The "8 parts" for 2.38.0 in the body was not confirmed for 2.43.2 |
+| `--no-overwrite` request and error (access point) | AWS CLI 2.43.2. A 1 MiB file to a key created by the preceding `cp`. Once each for the alias and the ARN | `PUT /awscli/1m.bin` with `If-None-Match: *`. The response is `NotImplemented` (`A header you provided implies functionality that is not implemented`). The CLI prints `upload failed: ... An error occurred (NotImplemented) when calling the PutObject operation: A header you provided implies functionality that is not implemented` |
+| `--no-overwrite` response (general purpose bucket) | The same conditions, once against the general purpose bucket | The same `If-None-Match: *` is sent, and the response is HTTP 412 `PreconditionFailed` (`At least one of the pre-conditions you specified did not hold`, with `Condition` set to `If-None-Match`). The CLI debug log has `warning: Skipping file <local path> as it already exists on s3://<bucket>/awscli/1m.bin`. The exit code is 0. The "Succeeded" for the general purpose bucket in the body's table is the result of skipping an existing key |
+
+- What the access point answers with `NotImplemented` is a `PutObject` that carries `If-None-Match: *`. The same request to the general purpose bucket returned HTTP 412 because the key already existed, and the AWS CLI skipped the existing key and exited with code 0.

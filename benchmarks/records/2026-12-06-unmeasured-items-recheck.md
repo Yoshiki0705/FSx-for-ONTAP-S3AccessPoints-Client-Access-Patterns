@@ -81,7 +81,7 @@ VPC に置いたエンドポイント（EC2 と同じ VPC から接続）で、�
 | 既定のフラグでの上書き、名前の変更、追記、削除 | 失敗 |
 | `--allow-overwrite --allow-delete` での上書きと削除 | 成功 |
 | 同じフラグでの名前の変更と追記 | 失敗 |
-| 同じフラグのマウントでの `mkdir` | 失敗（バケットも同じ。原因は確かめていない） |
+| 同じフラグのマウントでの `mkdir` | 失敗（バケットも同じ。原因は確かめていない。追記で確かめた） |
 | アクセスポイントの ARN でのマウントと一覧 | 成功 |
 
 ## 完了していないパートの領域が戻る時期
@@ -109,3 +109,21 @@ VPC に置いたエンドポイント（EC2 と同じ VPC から接続）で、�
 - [2026-11-30 の追加確認の記録](2026-11-30-client-tools-followup.md)
 - [2026-12-06 の上書きと権限の記録](2026-12-06-overwrite-permission-pcuser.md)
 - [段階 3 の手順書](../stage3-runbook.md)
+
+## 追記（2026-12-24）: 生ログからの追記
+
+上の本文が書いていない内容を、非公開の退避先にあるクライアントのログ（公開していません）から足します。本文の測定結果は変えていません。変えたのは、`mkdir` の行の「原因は確かめていない」の後ろに「追記で確かめた」と足した 1 か所だけです。回数は、Mountpoint が各マウント 1 回、rclone が各方向 1 回です。
+
+| 項目 | 条件 | 確かめた内容 |
+|---|---|---|
+| 1.24.0 との終了コードの比較 | Mountpoint 1.25.0（2026-12-06）と 1.24.0（2026-11-24。[公開済みの表](20261124-1500/probes.tsv)）の、`mp-` で始まる 42 件のプローブを項目名で突き合わせた | 42 件すべてで終了コードが同じ。成否が変わった項目はない |
+| `mkdir` の失敗の原因 | 1.25.0。バケットのマウントとアクセスポイントのマウントで各 1 回 | どちらも `mkdir: cannot create directory '<マウント先>/mp-dir': File exists`（終了コード 1）。直前の既定のフラグのマウントの `mkdir mp-dir` は成功し、続く `mp-dir/x.bin` の書き込みで、キー `mp-dir/x.bin` ができた。既定のフラグのマウントのログは、`LOOKUP mp-dir` が、`HeadObject` の 404 と `ListObjectsV2`（prefix `mp-dir/`、HTTP 200）の後に「存在しない」（errno 2）となり、`MKDIR mp-dir`（モード 0o755）が来ている。フラグ付きのマウントのログには `MKDIR` がなく、`LOOKUP mp-dir` が存在するディレクトリとして解決され、続いて `mp-dir/x.bin` の検索が出ている。成功したのは既定のフラグのマウント、失敗したのは同名のプレフィックスが既にあるフラグ付きのマウントで、Mountpoint の版の差ではない |
+| 名前の変更の失敗 | 1.25.0。4 つのマウント（バケットとアクセスポイント、既定のフラグとフラグ付き）で各 1 回 | `mv: cannot move '<マウント先>/mp-new.bin' to '<マウント先>/mp-renamed.bin': Function not implemented`（4 つとも）。ログには、Mountpoint が名前の変更の要求を送り、サービスが HTTP 501 `NotImplemented` を返した記録が 1 件ずつある（バケットも同じ） |
+| 追記の失敗 | 1.25.0。4 つのマウントで各 1 回。`--incremental-upload` は付けていない | `_: line 1: <マウント先>/mp-new.bin: Operation not permitted`（4 つとも） |
+| デバッグログに出た API | 1.25.0。アクセスポイントのマウント。既定のフラグ（A）と `--allow-overwrite --allow-delete`（B） | A: `CreateMultipartUpload` 2 回、`UploadPart` 2 回、`CompleteMultipartUpload` 2 回、`GetObject`、`HeadObject`、`ListObjectsV2`、`PutObject` 1 回。B: `CreateMultipartUpload` 3 回、`UploadPart` 11 回、`CompleteMultipartUpload` 3 回、`DeleteObject`、`GetObject`、`HeadObject`、`ListObjectsV2`、`PutObject` 1 回。`PutObject` の 1 回は、名前の変更の要求（上の行の HTTP 501）。1 MiB の新規ファイルの書き込みは、`PutObject` ではなくマルチパートの 3 つの API で送られた |
+| rclone のサーバー側コピーの要求（アクセスポイントからバケット） | rclone 1.76.0、`--s3-storage-class STANDARD -vv --dump headers`、6 GiB、1 回 | コピー元の `HEAD` の応答に `X-Amz-Storage-Class: FSX_ONTAP`。コピー先の `POST /<キー>?uploads=` の要求に `X-Amz-Storage-Class: STANDARD`。続く 2 つの `PUT /<キー>?partNumber=N&uploadId=<ID>` は `X-Amz-Copy-Source: <コピー元のバケット>/<キー>` と `X-Amz-Copy-Source-Range: bytes=0-4999341931`、`bytes=4999341932-6442450943`（ストレージクラスのヘッダーなし）。ログは `Starting  multipart copy with 2 parts` と `Copied (server-side copy)` |
+| rclone のサーバー側コピーの要求（バケットからアクセスポイント） | rclone 1.76.0、`--s3-storage-class FSX_ONTAP -vv --dump headers`、6 GiB、1 回 | コピー元（バケット）の `HEAD` の応答に `X-Amz-Storage-Class` はない。`POST /<キー>?uploads=` の要求に `X-Amz-Storage-Class: FSX_ONTAP`。2 つの `PUT ...?partNumber=N` は上と同じ範囲（`bytes=0-4999341931`、`bytes=4999341932-6442450943`）で、ストレージクラスのヘッダーなし。完了後のコピー先の `HEAD` の応答は `X-Amz-Storage-Class: FSX_ONTAP` |
+
+- 本文の `mkdir` の行の「原因は確かめていない」は、上の「`mkdir` の失敗の原因」の行で確かめました。Mountpoint の文書は `mkdir` を、S3 に変更を加えないローカルの操作と書きます。今回の失敗は、同名のキーのプレフィックスが既にあるためです。
+- 2026-11-24 の 1.24.0 の `--allow-overwrite --allow-delete` 付きの `mkdir` が失敗した（終了コード 1）理由は、1.24.0 のメッセージを読めるログを見つけられなかったため、確かめていません。[2026-11-24 の記録](2026-11-24-client-tools-stage3.md)の追記を参照してください。
+- 2 つの rclone の要求ログは、コピー元のストレージクラスの有無だけを変えた対照を含みません。コピー元のクラスを引き継ぐ動作は、[2026-12-24 のクライアントの要求の確認](2026-12-24-client-request-check.md)（AWS に接続しない）で観測しました。
