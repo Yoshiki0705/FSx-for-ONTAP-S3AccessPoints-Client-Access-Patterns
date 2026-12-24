@@ -26,6 +26,7 @@
 - 2026-12-21: [ほかのクラウドからのコピーと、完了していないアップロードの片付け](records/2026-12-21-cross-cloud-copy-and-incomplete-upload-cleanup.md)
 - 2026-12-24: [クライアントが送る要求の確認（AWS に接続しない）](records/2026-12-24-client-request-check.md)
 - 2026-12-25: [`rclone sync` の削除、容量不足の復旧、同時更新、リモートを分けたコピーの実機確認](records/2026-12-25-sync-capacity-concurrency-checks.md)
+- 2026-12-25: [アクセスポイントの前提を確かめる ONTAP CLI コマンドの実機確認](records/2026-12-25-ontap-cli-prerequisite-commands.md)
 
 ## スクリプト
 

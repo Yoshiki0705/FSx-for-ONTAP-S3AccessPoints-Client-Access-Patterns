@@ -3,6 +3,9 @@
 Entries are grouped under the date of the record or change they describe. The Japanese original of every record sits next to the English file.
 
 ## 2026-12-25
+- Added the 2026-12-25 ONTAP CLI record (ja/en): the prerequisite commands from the troubleshooting page, run read-only; `vserver services access-check authentication show-creds` is accepted only at the advanced privilege level.
+- Added `docs/spec-crosscheck` (ja/en): the specifications the records rely on, their AWS primary sources read on 2026-12-25, and whether the observations match.
+- Added `docs/agent/primary-sources.md`, AGENTS.md rule 7 and the `check_first_read.py` gate: read the AWS Quotas and Performance pages in full before writing about limits or performance.
 - Added the 2026-12-25 record (ja/en): on real hardware, `rclone sync` deleting files written over NFS, a multipart upload to a full volume and recovery by completing the same upload ID again, a 20 MiB `--no-overwrite`, an overwrite after an NFS write, Mountpoint 1.26.0 reading NFS-written files, and server-side copy across separate rclone remotes. Replaced the matching "not measured" lines in the pattern READMEs, the compatibility matrix, and `docs/how-to-choose`.
 
 ## 2026-12-24
