@@ -3,6 +3,7 @@
 Entries are grouped under the date of the record or change they describe. The Japanese original of every record sits next to the English file.
 
 ## 2026-12-25
+- Added the 2026-12-25 object store server record (ja/en): on a dedicated SVM, attaching an access point ends in `FAILED` while a user-created ONTAP object store server exists, and succeeds after it is deleted. Updated the matching row of `docs/spec-crosscheck`.
 - Added the 2026-12-25 ONTAP CLI record (ja/en): the prerequisite commands from the troubleshooting page, run read-only; `vserver services access-check authentication show-creds` is accepted only at the advanced privilege level.
 - Added `docs/spec-crosscheck` (ja/en): the specifications the records rely on, their AWS primary sources read on 2026-12-25, and whether the observations match.
 - Added `docs/agent/primary-sources.md`, AGENTS.md rule 7 and the `check_first_read.py` gate: read the AWS Quotas and Performance pages in full before writing about limits or performance.

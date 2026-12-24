@@ -27,6 +27,7 @@
 - 2026-12-24: [クライアントが送る要求の確認（AWS に接続しない）](records/2026-12-24-client-request-check.md)
 - 2026-12-25: [`rclone sync` の削除、容量不足の復旧、同時更新、リモートを分けたコピーの実機確認](records/2026-12-25-sync-capacity-concurrency-checks.md)
 - 2026-12-25: [アクセスポイントの前提を確かめる ONTAP CLI コマンドの実機確認](records/2026-12-25-ontap-cli-prerequisite-commands.md)
+- 2026-12-25: [ONTAP の object store server がある SVM へのアクセスポイントの取り付けの実機確認](records/2026-12-25-object-store-server-svm-check.md)
 
 ## スクリプト
 

@@ -40,11 +40,10 @@ As a check before creating an access point, I ran the ONTAP CLI commands that th
 | The same | advanced (`set -privilege advanced`) | Accepted. `UNIX UID: root` and `GID: daemon`, in the same form as the success example on the troubleshooting page |
 
 - `show-creds` was accepted only at the advanced privilege level. The troubleshooting page says to run the command as `fsxadmin` but does not give the privilege level (the version I read on 2026-12-25). Enter `set -privilege advanced` before it and `set -privilege admin` afterwards.
-- The SVM with an object store server had no access point. The access points are on volumes of the other three SVMs. The Adoption-Playbook constraints note says that an access point cannot be attached on an SVM that has an object store server. This configuration does not contradict that note, but I did not confirm that the attach fails. The restriction is not on the three pages I compared with.
+- The SVM with an object store server had no access point. The access points are on volumes of the other three SVMs. The Adoption-Playbook constraints note says that an access point cannot be attached on an SVM that has an object store server. This configuration does not contradict that note. I confirmed on a dedicated SVM the same day that the attach fails ([record](2026-12-25-object-store-server-svm-check.en.md)). The restriction is not on the three pages I compared with.
 
 ## Not measured
 
-- Attaching an access point to a volume of the SVM that has an object store server (reason: out of scope; that SVM is used in a shared test environment, and I could not confirm beforehand whether creating an access point affects that SVM's ONTAP S3 settings).
 - `show-creds` for an SMB user (`-win-name`) (reason: out of scope; the access points in these checks use UNIX users).
 
 ## References
