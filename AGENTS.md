@@ -10,6 +10,7 @@ FSx for ONTAP の S3 Access Points をクライアントツールから使うと
 
 | 作業 | 参照先 |
 |---|---|
+| FSx for ONTAP の仕様、上限、性能を書く、条件を問われる | [docs/agent/primary-sources.md](docs/agent/primary-sources.md)。[Quotas](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/limits.html) と [Performance](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/performance.html) を、書く前に全文で読む |
 | 確認水準（`C` / `D` / `M`）の付け方、数値の扱い | [docs/agent/confirmation-levels.md](docs/agent/confirmation-levels.md) |
 | パターン、チェックリスト、記録の雛形の使い方 | [docs/agent/templates-howto.md](docs/agent/templates-howto.md) |
 | Playbook に見つけた不足を伝える | [docs/agent/playbook-feedback-flow.md](docs/agent/playbook-feedback-flow.md) |
@@ -41,6 +42,8 @@ FSx for ONTAP の S3 Access Points をクライアントツールから使うと
 4. 実機ベンチマークは、費用の見込みと後片付けの手順を示して承認を得てから実行する。CI では実行しない。計画に入れる前に、Playbook と AWS の文書が「選ばない」「上級者向け」と書いている構成でないかを、該当ノートを開いて確かめる。該当する構成は測らず、[docs/other-results.md](docs/other-results.md) の「測らない項目と理由」に載せる。
 5. 「実施していない」「測っていない」「確認していない」と書く前に、`make spoke-search Q='"語" "語"'` で Playbook と他の Spoke の記録を探す（`origin/main` の内容を読む。作業コピーは読まない）。記録があれば [docs/other-results.md](docs/other-results.md) に載せ、本文はそこへリンクする。見つからなかった項目も、同じページの表に検索日つきで載せる。検索は Playbook の `tools/spoke_search.py` が行う。[docs/other-results.md](docs/other-results.md) の確認日は、一覧を検索し直した日に更新し、一部の行だけを別の日に検索し直したときは、その行の本文に日付を書く。読者向けの本文には、検索コマンドを書かない。
 6. 選択肢を比べる文書（[docs/how-to-choose.md](docs/how-to-choose.md) など）は、各選択肢に同じ項目の制約を同じ形式で書き、推す選択肢にも制約を書く。制約は、公式ドキュメントの出典か自分の測定の記録があるものだけを書き、確認できなければ `candidate` と書く。「優れている」「劣る」「競合」のように優劣を示す語は使わない。
+
+7. FSx for ONTAP の仕様、上限、性能を書く前、または「未確認」「記載がない」と報告する前に、Quotas と Performance の 2 ページを全文で読む。Playbook や過去の記録だけを根拠にして、一次情報を開かないまま未確認と書かない。手順は [docs/agent/primary-sources.md](docs/agent/primary-sources.md)。
 
 不可逆または公開に関わる操作（リポジトリの作成、リモートの追加、push、Playbook や Serverless-Patterns への Issue や PR の提出）は、利用者の承認を得てから行います。
 

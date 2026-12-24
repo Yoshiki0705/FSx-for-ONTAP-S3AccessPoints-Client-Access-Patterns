@@ -9,6 +9,7 @@ from helpers import PB_SHA, PLAYBOOK, SP, TAG, tree
 import _common
 import check_pins
 import check_pins_exist
+import check_first_read
 import check_make_targets
 import check_markdown
 import check_matrix
@@ -257,6 +258,33 @@ class MakeTargets(unittest.TestCase):
     def test_prose_make_is_ignored(self):
         r = tree({"Makefile": self.MK, "AGENTS.md": "make sure to read\n"})
         self.assertEqual(check_make_targets.scan(r), [])
+
+
+class FirstRead(unittest.TestCase):
+    L = "https://" + check_first_read.LIMITS
+    P = "https://" + check_first_read.PERF
+    BASE = {"AGENTS.md": f"{L} {P}\n", "docs/agent/primary-sources.md": f"{L} {P}\n"}
+
+    def test_ok(self):
+        self.assertEqual(check_first_read.scan(tree(self.BASE)), [])
+
+    def test_missing_link_fails(self):
+        r = tree({**self.BASE, "AGENTS.md": f"{self.L}\n"})
+        self.assertTrue(check_first_read.scan(r))
+
+    def test_missing_doc_fails(self):
+        r = tree({"AGENTS.md": f"{self.L} {self.P}\n"})
+        self.assertTrue(check_first_read.scan(r))
+
+    def test_claim_without_link_fails(self):
+        r = tree({**self.BASE, "docs/a.md": "ボリューム数の上限は 491 です。\n"})
+        self.assertTrue(check_first_read.scan(r))
+
+    def test_claim_with_link_ok(self):
+        r = tree(
+            {**self.BASE, "docs/a.md": f"The maximum number of volumes is listed in [Quotas]({self.L}).\n"}
+        )
+        self.assertEqual(check_first_read.scan(r), [])
 
 
 class Markdown(unittest.TestCase):
