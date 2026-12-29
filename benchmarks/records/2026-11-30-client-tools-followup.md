@@ -6,7 +6,7 @@
 |---|---|
 | 測定日 | 2026-11-30（UTC） |
 | リージョン | ap-northeast-1 |
-| FSx for ONTAP の構成 | 第 1 世代 `SINGLE_AZ_1`、スループット容量 128 MBps。20 GiB の UNIX セキュリティスタイルのボリュームと、UNIX の `root` で付けたアクセスポイント |
+| FSx for ONTAP の構成 | 第 1 世代 `SINGLE_AZ_1`、スループットキャパシティ 128 MBps。20 GiB の UNIX セキュリティスタイルのボリュームと、UNIX の `root` で付けたアクセスポイント |
 | ONTAP バージョン | 9.19.1P4D1 |
 | クライアント | EC2 t3.large、Amazon Linux 2023（カーネル 6.18）。ファイルシステムと同じサブネット |
 | ツールと版 | AWS CLI 2.38.0、s5cmd 2.3.0、rclone 1.76.0、Mountpoint for Amazon S3 1.24.0（先の記録と同じ） |
@@ -56,7 +56,7 @@ rclone v1.76.0 のソース（`fs/operations/check.go`、`fs/operations/operatio
 - `force_path_style = true` で、`lsf` と `copyto` 以外の操作（大きなオブジェクト、サーバー側コピー）が通るか。
 - 6 GiB のアップロードの失敗が、空き容量以外の条件でも起きるか。再現は確認していません。
 - 未完了のパートが占める領域が、中止後にいつ戻るか。
-- 別の構成（第 2 世代、別のスループット容量）での結果。
+- 別の構成（第 2 世代、別のスループットキャパシティ）での結果。
 ## 使ったコマンド
 ```sh
 aws s3 cp s3://<バケット>/big - | aws s3 cp - s3://<アクセスポイントのエイリアス>/ref --expected-size 6442450944

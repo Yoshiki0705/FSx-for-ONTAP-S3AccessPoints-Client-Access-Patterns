@@ -9,7 +9,7 @@ s5cmd、rclone、rclone mount、File Mover Express を、FSx for ONTAP のボリ
 | benchmark_run_id | 20261206-tools |
 | 測定日 | 2026-12-06 11:25〜11:41（日本時間）。作成から撤去までの時間 |
 | リージョン | ap-northeast-1 |
-| FSx for ONTAP の構成 | 既存の検証用ファイルシステム（第 1 世代 `SINGLE_AZ_1`、スループット容量 128 MBps、SSD 1,024 GiB）。この検証のためだけに 20 GiB の UNIX セキュリティスタイルのボリュームを作り、撤去で削除 |
+| FSx for ONTAP の構成 | 既存の検証用ファイルシステム（第 1 世代 `SINGLE_AZ_1`、スループットキャパシティ 128 MBps、SSD 1,024 GiB）。この検証のためだけに 20 GiB の UNIX セキュリティスタイルのボリュームを作り、撤去で削除 |
 | ONTAP バージョン | 今回は読んでいない（ONTAP REST は呼んでいない） |
 | S3 Access Points の設定 | 1 つ。ネットワーク起点は VPC、ファイルシステムユーザーは UNIX の `root`。アクセスポイントのポリシーは付けない |
 | クライアント | EC2 t3.large、Amazon Linux 2023（カーネル 6.18）、ファイルシステムと同じサブネット。同じボリュームを NFS v4.1 でマウントして結果を確かめた |
