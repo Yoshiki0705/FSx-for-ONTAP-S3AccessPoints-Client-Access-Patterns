@@ -10,7 +10,7 @@ LucidLink は、デスクトップにドライブとしてマウントするフ�
 
 ## 前提
 
-S3 Access Points の前提と上限は、Playbook（FSx-for-ONTAP-Adoption-Playbook。このリポジトリの上位の索引で、S3 Access Points の仕様と上限を持つ）の [S3 Access Points の制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) を参照してください。このページには書き写しません。
+S3 Access Points の前提と上限は、Playbook（FSx-for-ONTAP-Adoption-Playbook。このリポジトリの上位の索引で、S3 Access Points の仕様と上限を持つ）の [S3 Access Points の制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) を参照してください。このページには書き写しません。
 
 LucidLink 側の前提は、Overview によると次のとおりです。操作する人は、ワークスペースの Owner か Admin、またはファイルスペースの管理者です。ファイルスペースの形式は 3.6 以上です。接続先には、`https://` で始まるエンドポイントと、`s3:GetObject`（一覧を見るなら `s3:ListBucket` も）だけを許す読み取り専用のアクセスキーが要ります。
 

@@ -12,7 +12,7 @@ AI クライアントから、ボリュームに集めたファイルを読む�
 
 ## 前提
 
-S3 Access Points の前提と上限は、Playbook（FSx-for-ONTAP-Adoption-Playbook。このリポジトリの上位の索引で、S3 Access Points の仕様と上限を持つ）の [S3 Access Points の制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) を参照してください。
+S3 Access Points の前提と上限は、Playbook（FSx-for-ONTAP-Adoption-Playbook。このリポジトリの上位の索引で、S3 Access Points の仕様と上限を持つ）の [S3 Access Points の制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) を参照してください。
 
 関連: Serverless-Patterns（FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns。Lambda などによる後続のサーバーレス処理の実装を持つ、別のリポジトリ）には、別の MCP クライアント（Amazon Quick Desktop）を使うデモの手順があります。構成は異なるため、Claude Desktop の手順としては読まず、参考として [Serverless-Patterns のデモガイド](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns/blob/v10.0.0-portal-line-icons-and-deps/docs/demo-agentcore-mcp-quick-desktop.md) を参照してください。
 

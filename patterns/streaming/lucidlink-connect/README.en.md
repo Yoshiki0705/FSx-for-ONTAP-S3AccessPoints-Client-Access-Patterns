@@ -10,7 +10,7 @@ LucidLink is a filespace that mounts on the desktop as a drive, so that remote e
 
 ## Prerequisites
 
-For the prerequisites and limits of S3 Access Points, see the [S3 Access Points constraints note](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) (Japanese) in the Playbook (FSx-for-ONTAP-Adoption-Playbook, the parent index of this repository, which holds the S3 Access Points specification and limits). They are not copied into this page.
+For the prerequisites and limits of S3 Access Points, see the [S3 Access Points constraints note](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) (Japanese) in the Playbook (FSx-for-ONTAP-Adoption-Playbook, the parent index of this repository, which holds the S3 Access Points specification and limits). They are not copied into this page.
 
 The LucidLink-side prerequisites, according to the Overview, are as follows. The person operating must be a workspace Owner or Admin, or a filespace admin. The filespace format must be 3.6 or newer. The storage needs an endpoint that starts with `https://` and a read-only access key that allows only `s3:GetObject` (plus `s3:ListBucket` to browse).
 

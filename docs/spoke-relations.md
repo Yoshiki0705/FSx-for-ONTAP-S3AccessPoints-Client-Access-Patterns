@@ -1,4 +1,4 @@
-# Playbook と 2 つの Spoke の関係
+# Playbook と Spoke の関係
 
 🌐 **言語**: **日本語** | [English](spoke-relations.en.md)
 
@@ -14,6 +14,8 @@
 
 仕様と上限は Playbook が持ち、各 Spoke は複製しません。
 
+## そのほかの Spoke
+テーマごとの Spoke（VDI を含む Playbook の検証、分析、監視、サイバーレジリエンス、FlexCache、モダナイズ、コンテナ、エッジの AI、VMware の移行）への読み方は、[設計・構築・運用の入口](workload-entry.md)にあります。これらの Spoke の文書は、入口からだけリンクし、参照の固定は [参照の固定](reference-pins.md)の「入口から参照する Spoke」にあります。
 ## 関係図
 
 ```mermaid
@@ -36,4 +38,4 @@ flowchart TB
 3. 下書きを提出するかどうかは利用者が決めます。Playbook が反映した後、このリポジトリは固定したコミットを新しいものへ更新します。
 4. サーバーレス処理の実装に関する所見は、Serverless-Patterns 向けの下書きにします。
 
-このリポジトリの中身は [README](../README.md) から、仕様と上限は Playbook の[制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md)から読めます。
+このリポジトリの中身は [README](../README.md) から、仕様と上限は Playbook の[制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md)から読めます。

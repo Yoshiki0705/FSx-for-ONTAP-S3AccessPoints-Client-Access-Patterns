@@ -19,7 +19,7 @@ S3 のオブジェクトを、`open` や `read` のファイル操作で扱う�
 
 ## 前提
 
-S3 Access Points の前提と上限は、Playbook（FSx-for-ONTAP-Adoption-Playbook。このリポジトリの上位の索引で、S3 Access Points の仕様と上限を持つ）の [S3 Access Points の制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) を参照してください。このページには書き写しません。
+S3 Access Points の前提と上限は、Playbook（FSx-for-ONTAP-Adoption-Playbook。このリポジトリの上位の索引で、S3 Access Points の仕様と上限を持つ）の [S3 Access Points の制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) を参照してください。このページには書き写しません。
 
 Mountpoint は Linux に導入します。Amazon Linux 2023 では `sudo dnf install mount-s3` です（[Mountpoint の README](https://github.com/awslabs/mountpoint-s3/blob/main/README.md)、2026-12-24 に閲覧）。実測したのは Amazon Linux 2023 の EC2 だけで、ほかの OS は測っていません（理由: 範囲外。記録の目的は成否の確認）。Mountpoint を動かすロールの最小権限は、次の「必要な IAM 権限」にあります。
 

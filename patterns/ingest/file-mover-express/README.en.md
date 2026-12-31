@@ -14,7 +14,7 @@ File Mover Express is a transfer tool that awslabs publishes under Apache-2.0. I
 
 ## Prerequisites
 
-- The specification and limits of access points are in the [constraints note](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) (Japanese) of the Adoption-Playbook (the index above this repository). They are not copied into this page.
+- The specification and limits of access points are in the [constraints note](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) (Japanese) of the Adoption-Playbook (the index above this repository). They are not copied into this page.
 - The prerequisites for network origin, IAM and the file system user are the same as "Prerequisites" in the [AWS CLI pattern](../aws-cli/README.en.md).
 - Credentials come from an AWS CLI named profile. In the measurements, a `default` profile with only a region used the EC2 instance role.
 

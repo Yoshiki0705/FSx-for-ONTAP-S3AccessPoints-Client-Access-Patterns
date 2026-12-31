@@ -4,7 +4,7 @@
 
 > **確認水準**: `M` は、このリポジトリの実機で実行して結果を記録に残したもの（成功とは限りません）、`D` は公式文書に書かれているもの、`C` はどちらでもないものです（[凡例](../../../docs/compatibility-matrix.md)）。
 >
-> **結果**: AWS Transfer Family の SFTP で、Amazon FSx for NetApp ONTAP（以下、FSx for ONTAP）のアクセスポイントのエイリアスを使い、アップロード、取得、削除、ディレクトリの作成、既存のキーへの上書きが成功しました。5,905,580,032 バイト（5.5 GiB）のアップロードも 130 秒で成功し、NFS で SHA-256 が元と一致しました。失敗したのは、リネーム、一時名でアップロードしてからのリネーム、追記（いずれも `Operation unsupported`）と、ネットワーク起点が VPC のアクセスポイントへの接続（`Permission denied`）です。インターネット起点のアクセスポイントに `aws:SourceVpc` で VPC の外を拒否するポリシーを付けると、Transfer Family も拒否されました（2026-12-05 と 2026-12-06、各 1 回）。FTP、FTPS、AD の認証、カスタムの ID プロバイダ、WinSCP は測っていません（FTP と FTPS の記載は、Adoption-Playbook の[SFTP などの経路のノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/playbooks/02-design/notes/how-end-users-reach-the-data.md)と、FSx-for-ONTAP-Container-Datastore-Patterns の `docs/ja/s3-access-points-usecase-map.md` にあり、どちらも AWS の文書に基づきます。記録の所在は[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/reference/verification-evidence-locator.md)にあります）。
+> **結果**: AWS Transfer Family の SFTP で、Amazon FSx for NetApp ONTAP（以下、FSx for ONTAP）のアクセスポイントのエイリアスを使い、アップロード、取得、削除、ディレクトリの作成、既存のキーへの上書きが成功しました。5,905,580,032 バイト（5.5 GiB）のアップロードも 130 秒で成功し、NFS で SHA-256 が元と一致しました。失敗したのは、リネーム、一時名でアップロードしてからのリネーム、追記（いずれも `Operation unsupported`）と、ネットワーク起点が VPC のアクセスポイントへの接続（`Permission denied`）です。インターネット起点のアクセスポイントに `aws:SourceVpc` で VPC の外を拒否するポリシーを付けると、Transfer Family も拒否されました（2026-12-05 と 2026-12-06、各 1 回）。FTP、FTPS、AD の認証、カスタムの ID プロバイダ、WinSCP は測っていません（FTP と FTPS の記載は、Adoption-Playbook の[SFTP などの経路のノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/playbooks/02-design/notes/how-end-users-reach-the-data.md)と、FSx-for-ONTAP-Container-Datastore-Patterns の `docs/ja/s3-access-points-usecase-map.md` にあり、どちらも AWS の文書に基づきます。記録の所在は[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/reference/verification-evidence-locator.md)にあります）。
 >
 > **最初の 1 回**: インターネット起点のアクセスポイント、Transfer Family のサーバー、ロール、ユーザーを用意し（「設定手順」）、「確認手順」の 5 行を、`<エイリアス>` などを置き換えて実行します。エイリアスの取得コマンドは「置き換える値」の表にあります。
 
@@ -14,7 +14,7 @@ SFTP クライアントから、Transfer Family を通して、ボリューム�
 
 ## 前提
 
-- アクセスポイントの仕様と上限は、Adoption-Playbook（このリポジトリの上位の索引）の[制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md)にあります。このページには書き写しません。
+- アクセスポイントの仕様と上限は、Adoption-Playbook（このリポジトリの上位の索引）の[制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md)にあります。このページには書き写しません。
 - AWS の文書が挙げる条件（`D`、2026-12-24 に閲覧）: ONTAP 9.17.1 以降のファイルシステム、ファイルシステムとアクセスポイントが同じリージョンと同じアカウントにあること。測定したファイルシステムの ONTAP バージョンは、2026-12-05 と 2026-12-06 には読んでいません（同じファイルシステムで 2026-11-27 に 9.19.1P4）。
 - アクセスポイントのネットワーク起点は、インターネットにします。Transfer Family からの要求は VPC の外から来るので、VPC 起点のアクセスポイントは拒否します（AWS の文書。記録でも、VPC 起点では一覧もアップロードも `Permission denied` でした）。Transfer Family とアクセスポイントの間の通信は、AWS のバックボーンを通ると AWS の文書は書いています。
 - インターネット起点にする影響: インターネット起点のアクセスポイントは、ネットワークでは絞れません。判定は、IAM ロールとアクセスポイントのポリシー、ファイルシステムユーザーの権限だけです。`aws:SourceVpc` で VPC の外を拒否すると、Transfer Family も拒否されました（2026-12-06、1 回）。ブロックパブリックアクセスの設定がインターネット起点のアクセスポイントにどう作用するかは、測っていません（理由: 範囲外）。同じボリュームには、アクセスポイントを複数付けられます。2026-11-27 の記録では、VPC 起点 2 つとインターネット起点 1 つの計 3 つを付けました。Transfer Family 専用にインターネット起点のアクセスポイントを 1 つ別に作り、他のツールは VPC 起点のアクセスポイントに接続すれば、インターネット起点にする範囲を Transfer Family の経路に限れます。この分け方で Transfer Family と他のツールを併用した実機の検証は、していません（理由: 範囲外）。
@@ -106,7 +106,7 @@ sha256sum ./check.txt ./check.copy.txt
 - 大きなファイルを送る前に、1 つのオブジェクトの上限（50 GiB。AWS の文書）と、測った最大の大きさ（5.5 GiB）を確かめます。
   - 観測: 5,905,580,032 バイト（5.5 GiB）のアップロードは、130 秒で成功し、NFS で同じ大きさのファイルが見え、SHA-256 が元と一致しました（2026-12-06、1 回）。成功した操作は、アップロード、取得（SHA-256 が元と一致）、削除、ディレクトリの作成と削除、別名でのアップロード、既存のキーへの上書きです。
   - 根拠の食い違い: FSx-for-ONTAP-Container-Datastore-Patterns の `docs/ja/s3-access-points-usecase-map.md` によると、AWS Storage Blog の SFTP の記事は 1 ファイル 5 GB と書いており、その文書はこの食い違いを未解決として整理しています。5.5 GiB が成功した記録は、その材料になります。
-  - 測っていないこと: 5.5 GiB を超えるアップロード（理由: 範囲外）。5 GiB の境界の記録の所在は、Adoption-Playbook の[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/reference/verification-evidence-locator.md)にあります。
+  - 測っていないこと: 5.5 GiB を超えるアップロード（理由: 範囲外）。5 GiB の境界の記録の所在は、Adoption-Playbook の[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/reference/verification-evidence-locator.md)にあります。
 - 測っていないこと: FTP、FTPS、AD の認証、カスタムの ID プロバイダ、WinSCP などの他の SFTP クライアント、並列の転送と性能（いずれも理由: 範囲外。記録の目的は SFTP の成否の確認）。Adoption-Playbook と FSx-for-ONTAP-Container-Datastore-Patterns は、FTP と FTPS を AWS の文書に基づいて記載しており、実測ではありません。
 
 ## 選び方
@@ -132,5 +132,5 @@ sha256sum ./check.txt ./check.copy.txt
 |---|---|---|
 | 構成、IAM、制約の記載 | `D` | [Transfer Family と FSx for ONTAP](https://docs.aws.amazon.com/transfer/latest/userguide/fsx-s3-access-points.html)、2026-12-24 |
 | SFTP の操作（1 MiB と 512 KiB）と、ネットワーク起点の拒否 | `M` | [2026-12-05 の記録](../../../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.md) |
-| 5.5 GiB のアップロードと、`aws:SourceVpc` の拒否 | `M` | [2026-12-06 の記録](../../../benchmarks/records/2026-12-06-unmeasured-items-recheck.md)。5 GiB の境界の所在は、Adoption-Playbook の[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/reference/verification-evidence-locator.md)にもある |
-| FTP、FTPS、AD の認証、カスタムの ID プロバイダ、WinSCP | `C` | ここでは測っていません。FTP と FTPS は、Adoption-Playbook の[SFTP などの経路のノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/playbooks/02-design/notes/how-end-users-reach-the-data.md)が AWS の文書に基づいて記載しています |
+| 5.5 GiB のアップロードと、`aws:SourceVpc` の拒否 | `M` | [2026-12-06 の記録](../../../benchmarks/records/2026-12-06-unmeasured-items-recheck.md)。5 GiB の境界の所在は、Adoption-Playbook の[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/reference/verification-evidence-locator.md)にもある |
+| FTP、FTPS、AD の認証、カスタムの ID プロバイダ、WinSCP | `C` | ここでは測っていません。FTP と FTPS は、Adoption-Playbook の[SFTP などの経路のノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/playbooks/02-design/notes/how-end-users-reach-the-data.md)が AWS の文書に基づいて記載しています |

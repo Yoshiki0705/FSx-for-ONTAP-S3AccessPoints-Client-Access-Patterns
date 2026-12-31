@@ -22,6 +22,7 @@ Figure 1: How the client tools, S3 Access Points, the volume, the bucket, and th
 
 | What you want to know | Read |
 |---|---|
+| The entry for VDI, tiered SMB and NFS, performance, cost, data protection and data utilization by design, build and operate phase (including the Playbook and the other Spokes) | [docs/workload-entry.en.md](docs/workload-entry.en.md) |
 | How to choose a tool for your use case | [docs/how-to-choose.en.md](docs/how-to-choose.en.md) |
 | Confirmation status per tool (the meaning of the levels `M`, `D`, `C` is in the [table below](#confirmation-levels)), and what was checked and what failed | [docs/compatibility-matrix.en.md](docs/compatibility-matrix.en.md), [docs/tool-results.en.md](docs/tool-results.en.md) |
 | Setup steps and known failures of one tool | [Per-tool guides](patterns/README.en.md) (a table of the 11 tools) |
@@ -48,6 +49,7 @@ Everything is one configuration and one run per operation, with no performance f
 - 2026-12-25: real-hardware checks of `rclone sync` deletion, recovery from a full volume, concurrent updates, and copies across separate remotes ([record](benchmarks/records/2026-12-25-sync-capacity-concurrency-checks.en.md)). Sample measurements: one configuration, each operation once.
 - 2026-12-25: a real-hardware check of the ONTAP CLI commands that confirm access point prerequisites ([record](benchmarks/records/2026-12-25-ontap-cli-prerequisite-commands.en.md)), read-only commands run once each. The specifications that the records and guides rely on, compared with the AWS documentation, are in [Specifications compared with observations](docs/spec-crosscheck.en.md).
 - 2026-12-25: attaching an access point on an SVM that has an ONTAP object store server ([record](benchmarks/records/2026-12-25-object-store-server-svm-check.en.md)). On a dedicated SVM, the attach ended in `FAILED` and succeeded after the server was deleted, once each.
+- 2027-01-01: re-run of server-side copy with an access point as the source ([record](benchmarks/records/2027-01-01-ap-to-bucket-copy-recheck.en.md)). `CopyObject` and `UploadPartCopy` from the access point to a bucket returned `AccessDenied`; reading and the copy from a bucket to the access point succeeded. One configuration, each operation once.
 
 LucidLink was not tried because it needs an Enterprise plan contract; a manual checklist to fill in by hand is in [checklists/vendor](checklists/vendor). Each tool's users, their problems, and what was checked are in the [per-tool results table](docs/tool-results.en.md#client-tool-users-and-collecting-data-on-fsx-for-ontap). The history of changes is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -78,7 +80,7 @@ The classes "public case", "official expectation", and "no source" used for the 
 
 Specifications and limits for S3 Access Points, and the core FSx for ONTAP specifications that affect how it is chosen against other services, live in the entry-point repository [FSx-for-ONTAP-Adoption-Playbook](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook) (the Playbook). This repository is one Spoke (a separate repository, organized by theme, that uses the Playbook as its entry point). It does not copy those specifications; it links to them. The serverless processing that follows is held by the other Spoke, [FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns) (Serverless-Patterns). The division of labour and the relationship among the three repositories are shown with a table and a diagram in [docs/spoke-relations.en.md](docs/spoke-relations.en.md).
 
-Links to the Playbook are pinned to a commit SHA, and links to Serverless-Patterns are pinned to a release tag. The values are written only in [docs/reference-pins.md](docs/reference-pins.md) (Japanese), and `make drift` checks every link against them. For specifications and limits, start with the Playbook [note on S3 Access Points constraints](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) (Japanese).
+Links to the Playbook are pinned to a commit SHA, and links to Serverless-Patterns are pinned to a release tag. The values are written only in [docs/reference-pins.md](docs/reference-pins.md) (Japanese), and `make drift` checks every link against them. For specifications and limits, start with the Playbook [note on S3 Access Points constraints](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) (Japanese).
 
 ## Setting up the development environment and running checks
 

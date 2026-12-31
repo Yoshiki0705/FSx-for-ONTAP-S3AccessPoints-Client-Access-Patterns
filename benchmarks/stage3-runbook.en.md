@@ -26,7 +26,7 @@
 | IAM role and instance profile | `s3apbench-<datetime>-role`, `-profile` | `aws iam create-role` and others | `aws iam delete-role` and others |
 | EC2 client (c6in.xlarge by default) | Tag `Name=s3apbench-<datetime>` | `aws ec2 run-instances` | `aws ec2 terminate-instances` |
 
-The test volume is dedicated because a volume that had S3 Access Points attached cannot be deleted from ONTAP even after the access points are removed, and must be deleted through the FSx for ONTAP API ([Playbook constraints note](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md), Japanese). Nothing is attached to an existing volume, so existing configuration is unaffected.
+The test volume is dedicated because a volume that had S3 Access Points attached cannot be deleted from ONTAP even after the access points are removed, and must be deleted through the FSx for ONTAP API ([Playbook constraints note](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md), Japanese). Nothing is attached to an existing volume, so existing configuration is unaffected.
 
 ## Procedure
 

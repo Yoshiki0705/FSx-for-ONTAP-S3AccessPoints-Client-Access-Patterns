@@ -81,7 +81,7 @@ AWS に接続しない確認（この Mac の AWS CLI 2.38.3、各 1 回。[記�
 実機のアクセスポイントで確かめたこと:
 
 - 256 MiB のコピーは、ログに API 名が出ない。
-- 6 GiB のコピーは、CloudTrail で `CopyObject` が 1 回出て、`InvalidRequest` で失敗した。5 GiB の境界は、Playbook（FSx-for-ONTAP-Adoption-Playbook）の[制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md)にもある（[2026-11-30 の記録](../benchmarks/records/2026-11-30-client-tools-followup.md#s5cmd-のバケットからアクセスポイントへのコピー6-gib)）。
+- 6 GiB のコピーは、CloudTrail で `CopyObject` が 1 回出て、`InvalidRequest` で失敗した。5 GiB の境界は、Playbook（FSx-for-ONTAP-Adoption-Playbook）の[制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md)にもある（[2026-11-30 の記録](../benchmarks/records/2026-11-30-client-tools-followup.md#s5cmd-のバケットからアクセスポイントへのコピー6-gib)）。
 - `cp -n`（README では `--no-clobber`）は、ローカルからアクセスポイントへの再実行で、既存のキーを飛ばし、終了コード 0、転送 0 件、エラー 0 件だった（[2026-12-06 の記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md)、1 回）。README の例は、S3 からローカルへの取得で、既存のファイルがあるとエラーになる出力で、向きが違う。存在の確認に使った API は、アクセスポイントでは読んでいない。
 
 AWS に接続しない確認:
@@ -103,7 +103,7 @@ AWS に接続しない確認:
 
 - 測った rclone の設定は、`provider = AWS`、`env_auth = true`、`force_path_style = false`、`no_check_bucket = true` です（[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)の環境欄）。`no_check_bucket` を付けない設定は、アクセスポイントでは測っていません（理由: 範囲外）。
 - 一覧に使う API の版は、確認していない（`C`）。
-- サーバー側コピーは、256 MiB で `CopyObject`、6 GiB で 2 パートのマルチパートコピー（`UploadPartCopy`）になった。5 GiB の境界は、Playbook（FSx-for-ONTAP-Adoption-Playbook）の[制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md)にもある（[2026-11-24](../benchmarks/records/2026-11-24-client-tools-stage3.md#サーバー側コピーの結果)、[2026-12-06](../benchmarks/records/2026-12-06-unmeasured-items-recheck.md#ボリュームとバケットの間の-6-gib-のサーバー側コピー)）。
+- サーバー側コピーは、256 MiB で `CopyObject`、6 GiB で 2 パートのマルチパートコピー（`UploadPartCopy`）になった。5 GiB の境界は、Playbook（FSx-for-ONTAP-Adoption-Playbook）の[制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md)にもある（[2026-11-24](../benchmarks/records/2026-11-24-client-tools-stage3.md#サーバー側コピーの結果)、[2026-12-06](../benchmarks/records/2026-12-06-unmeasured-items-recheck.md#ボリュームとバケットの間の-6-gib-のサーバー側コピー)）。
 - サーバー側コピーでは、コピー元のストレージクラスを、コピー先への要求に付けて送る。2026-11-24 の既定のコマンドで失敗した `CopyObject` に、`X-Amz-Storage-Class: STANDARD` が付いていた（[サーバー側コピー](server-side-copy.md)）。
 - `rclone check` は、アクセスポイントでは既定でハッシュを比べられず、`0 differences` でも中身の一致を示さない（[記録](../benchmarks/records/2026-11-30-client-tools-followup.md#rclone-の-check-の結果)）。`--download` のアクセスポイントでの結果は測っていません（理由: 範囲外）。
 - `rclone sync` で入れたファイルの元の更新時刻は S3 側のメタデータ `mtime` に残り、NFS から見た更新時刻はアップロード時刻になる（[2026-12-06 の記録](../benchmarks/records/2026-12-06-client-tools-aggregation.md)）。
@@ -126,7 +126,7 @@ AWS に接続しない確認:
 - 1.24.0 のデバッグログに `ListObjectsV2`、`HeadObject`、`GetObject`、`PutObject`、`CreateMultipartUpload`、`UploadPart`、`CompleteMultipartUpload`、`DeleteObject` が出た（[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md#ツールごとの結果)）。1.24.0 の `PutObject` の用途は、記録から読めない。
 - 1.25.0 では、`PutObject` の 1 回は名前の変更の要求（HTTP 501）で、1 MiB の新規ファイルの書き込みはマルチパートの 3 つの API で送られた（[記録の追記](../benchmarks/records/2026-12-06-unmeasured-items-recheck.md)）。
 - `mkdir` は、同名のキーのプレフィックスが既にあると `File exists` で失敗した（`--allow-overwrite --allow-delete` を付けた 1.25.0 のマウントで、バケットも同じ。[記録の追記](../benchmarks/records/2026-12-06-unmeasured-items-recheck.md)）。直前に、既定のフラグのマウントが同名のプレフィックスの下へ書いていたためで、版の差ではない。1.24.0 の同じ手順も終了コードは 1 だったが、そのメッセージを読めるログはない。
-- Playbook（FSx-for-ONTAP-Adoption-Playbook）の[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/reference/verification-evidence-locator.md)は 5 GiB と 50 GiB の境界を扱い、Mountpoint が発行する API の記録は扱わない。<!-- spoke-checked: size-boundary -->
+- Playbook（FSx-for-ONTAP-Adoption-Playbook）の[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/reference/verification-evidence-locator.md)は 5 GiB と 50 GiB の境界を扱い、Mountpoint が発行する API の記録は扱わない。<!-- spoke-checked: size-boundary -->
 
 ## 取り込み・転送以外のツールで確認した事実
 
