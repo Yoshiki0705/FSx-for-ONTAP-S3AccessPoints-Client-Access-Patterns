@@ -3,13 +3,14 @@
 🌐 **言語**: **日本語** | [English](server-side-copy.en.md)
 
 > **区分**: このページは、サーバー側コピーを起こす指定と、実機で確かめた結果を持ちます。256 MiB のコピーは 2026-11-24 に、コピー元が 5 GiB を超えるコピーは 2026-11-27 と 2026-12-06 に、AWS CLI、s5cmd、rclone で各 1 回確かめました。実機の確認は、ap-northeast-1 の第 1 世代 `SINGLE_AZ_1` ファイルシステム（UNIX セキュリティスタイルのボリューム、クライアントは Amazon Linux 2023 の EC2）での結果です。AWS に接続しない 2026-12-24 の確認は、クライアントが送るヘッダーだけを示し、アクセスポイントの応答は示しません。
+> **Playbook の別の観測（2026-12-21）**: Access Point をコピー元、汎用バケットをコピー先とする `CopyObject` と `UploadPartCopy` が、別の検証で試した 9 条件のすべてで `403 AccessDenied` になったと、Playbook の[ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/access-point-to-bucket-copy-denied.md)が記録しています（バケットから Access Point へのコピーは成功）。このページの、コピー先がバケットの結果（2026-11-27 の rclone など）は、それより前の 1 回ずつの観測です。2026-12-21 以降に、コピー元をアクセスポイントとするコピーを使うときは、先に自分の環境で 1 回試してください。このリポジトリでは、その日以降の再実行をしていません。
 
 2026-11 に、S3 Access Points を使って Amazon S3 の汎用バケットと FSx for ONTAP のボリュームの間を、`CopyObject` と `UploadPartCopy` でサーバー側コピーできるようになりました（同一リージョン。[What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/s3-access-points-server-side-copy-fsx/)、2026-11-24 に閲覧）。それまでは、サーバー側コピーができず、オブジェクトを一度取得してアップロードし直す必要がありました。このページは、クライアントツールがその新しい経路を使うのか、取得とアップロードに戻るのかを整理します。
 
 根拠の記録は次のとおりです。
 
 - 256 MiB のコピー（AWS CLI、s5cmd、rclone）: [2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md#サーバー側コピーの結果)。
-- コピー元が 5 GiB を超えるコピー: [2026-11-27 の記録](../benchmarks/records/2026-11-27-client-tools-additional.md)と、[2026-12-06 の記録](../benchmarks/records/2026-12-06-unmeasured-items-recheck.md#ボリュームとバケットの間の-6-gib-のサーバー側コピー)。5 GiB の境界は、Playbook（FSx-for-ONTAP-Adoption-Playbook）の[制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md)にもあります。
+- コピー元が 5 GiB を超えるコピー: [2026-11-27 の記録](../benchmarks/records/2026-11-27-client-tools-additional.md)と、[2026-12-06 の記録](../benchmarks/records/2026-12-06-unmeasured-items-recheck.md#ボリュームとバケットの間の-6-gib-のサーバー側コピー)。5 GiB の境界は、Playbook（FSx-for-ONTAP-Adoption-Playbook）の[制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md)にもあります。
 - s5cmd の 6 GiB のコピーで CloudTrail に `CopyObject` が出たこと: [2026-11-30 の記録](../benchmarks/records/2026-11-30-client-tools-followup.md#s5cmd-のバケットからアクセスポイントへのコピー6-gib)。
 - rclone がコピー元のストレージクラスを送ること（模擬エンドポイント、つまり AWS に接続せず手元で立てた S3 エンドポイントへ送る要求のヘッダー）: [2026-12-24 の記録](../benchmarks/records/2026-12-24-client-request-check.md)。
 - Mountpoint for Amazon S3 は、サーバー側コピーを起こす指定がありません（文書の読み取り。`C`）。マウントとファイル操作の結果は [2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md)にあります。
@@ -18,7 +19,7 @@
 
 | 論点 | 持つ場所 | 内容 |
 |---|---|---|
-| API の可否と制約（コピーの組み合わせ、暗号化は SSE-FSX、ストレージクラスは `FSX_ONTAP`、API 単位の実測） | Playbook | 制約ノートの[「バケットと別の Access Point の間のサーバー側のコピー」](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md#バケットと別の-access-point-の間のサーバー側のコピー) |
+| API の可否と制約（コピーの組み合わせ、暗号化は SSE-FSX、ストレージクラスは `FSX_ONTAP`、API 単位の実測） | Playbook | 制約ノートの[「バケットと別の Access Point の間のサーバー側のコピー」](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md#バケットと別の-access-point-の間のサーバー側のコピー) |
 | どのツールが、どの指定で、サーバー側コピーを発行するか | このリポジトリ | 下の表と、判定に使った証拠の節 |
 | ファイルレベルとブロックレベルの汎用のコピー・移行ツール（DataSync、rsync、robocopy、XCP など）の実機確認 | Playbook の Issue（コピー・移行ツールの実機確認） | このリポジトリは扱わない |
 

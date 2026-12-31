@@ -22,6 +22,7 @@
 
 | 知りたいこと | 読む文書 |
 |---|---|
+| VDI、階層化した SMB や NFS、性能、コスト、データ保護、データ活用を、設計、構築、運用の段階から引く入口（Playbook と他の Spoke を含む） | [docs/workload-entry.md](docs/workload-entry.md) |
 | 自分の用途に合うツールの選び方 | [docs/how-to-choose.md](docs/how-to-choose.md) |
 | ツールごとの確認状況（確認水準 `M`、`D`、`C` の意味は[下の表](#確認水準)）と、何を確かめ何が失敗したか | [docs/compatibility-matrix.md](docs/compatibility-matrix.md)、[docs/tool-results.md](docs/tool-results.md) |
 | 特定のツールの設定手順と既知の失敗 | [ツール別の手順書の一覧](patterns/README.md)（11 ツールの表） |
@@ -78,7 +79,7 @@ LucidLink は、Enterprise プランの契約が要るため試していませ�
 
 S3 Access Points の仕様、上限、選定に影響する FSx for ONTAP のコア仕様は、全体の入口である [FSx-for-ONTAP-Adoption-Playbook](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook)（以下 Playbook）が持ちます。このリポジトリは、Playbook を入口とする Spoke（テーマごとに分けた別リポジトリ）の 1 つです。仕様は複製せず、リンクで参照します。後続のサーバーレス処理の実装は、もう 1 つの Spoke である [FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns](https://github.com/Yoshiki0705/FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns)（以下 Serverless-Patterns）が持ちます。3 つのリポジトリの分担と関係は [docs/spoke-relations.md](docs/spoke-relations.md) に表と図で示しています。
 
-Playbook へのリンクはコミット SHA に、Serverless-Patterns へのリンクはリリースタグに固定しています。値は [docs/reference-pins.md](docs/reference-pins.md) だけに書き、`make drift` が全リンクと照合します。仕様や上限を知りたいときは、まず Playbook の [S3 Access Points の制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) を読んでください。
+Playbook へのリンクはコミット SHA に、Serverless-Patterns へのリンクはリリースタグに固定しています。値は [docs/reference-pins.md](docs/reference-pins.md) だけに書き、`make drift` が全リンクと照合します。仕様や上限を知りたいときは、まず Playbook の [S3 Access Points の制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) を読んでください。
 
 ## 開発環境の準備と検査
 

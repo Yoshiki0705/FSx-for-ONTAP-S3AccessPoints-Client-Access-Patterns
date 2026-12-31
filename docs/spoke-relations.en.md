@@ -1,4 +1,4 @@
-# The Playbook and its two Spokes
+# The Playbook and the Spokes
 
 🌐 **Language**: [日本語](spoke-relations.md) | **English**
 
@@ -14,6 +14,8 @@ This repository (full name FSx-for-ONTAP-S3AccessPoints-Client-Access-Patterns; 
 
 The Playbook holds specifications and limits, and no Spoke copies them.
 
+## Other Spokes
+The reading path into the theme Spokes (the Playbook's VDI validation, analytics, monitoring, cyber resilience, FlexCache, modernization, containers, edge AI and VMware migration) is on the [entry to design, build and operate](workload-entry.en.md). Documents of these Spokes are linked only from that page, and their pins are in the section "入口から参照する Spoke" of [reference pins](reference-pins.md).
 ## Relationship diagram
 
 ```mermaid
@@ -36,4 +38,4 @@ The table above and the next section state the same content in prose.
 3. The user decides whether to submit a draft. After the Playbook reflects it, this repository moves its pinned commit forward.
 4. Findings about the serverless processing implementation go into a draft addressed to Serverless-Patterns.
 
-The contents of this repository can be read from the [README](../README.en.md), and the specifications and limits from the Playbook [constraints note](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) (Japanese).
+The contents of this repository can be read from the [README](../README.en.md), and the specifications and limits from the Playbook [constraints note](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) (Japanese).

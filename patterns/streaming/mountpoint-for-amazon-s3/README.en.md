@@ -19,7 +19,7 @@ The intended use is Linux compute set up to read S3 with an IAM role that reads 
 
 ## Prerequisites
 
-For the prerequisites and limits of S3 Access Points, see the [S3 Access Points constraints note](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) (Japanese) in the Playbook (FSx-for-ONTAP-Adoption-Playbook, the parent index of this repository, which holds the S3 Access Points specification and limits). They are not copied into this page.
+For the prerequisites and limits of S3 Access Points, see the [S3 Access Points constraints note](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md) (Japanese) in the Playbook (FSx-for-ONTAP-Adoption-Playbook, the parent index of this repository, which holds the S3 Access Points specification and limits). They are not copied into this page.
 
 Install Mountpoint on Linux. On Amazon Linux 2023 it is `sudo dnf install mount-s3` ([Mountpoint README](https://github.com/awslabs/mountpoint-s3/blob/main/README.md), read on 2026-12-24). I measured only on an Amazon Linux 2023 EC2 instance and did not measure other operating systems (reason: out of scope; the record's purpose is to check success or failure). The minimum permissions for the role that runs Mountpoint are in "Required IAM permissions" below.
 

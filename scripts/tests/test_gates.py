@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import unittest
 
-from helpers import PB_SHA, PLAYBOOK, SP, TAG, tree
+from helpers import PB_SHA, PIN, PLAYBOOK, SP, TAG, tree
 
 import _common
 import check_pins
 import check_pins_exist
 import check_first_read
+import check_workload_entry
 import check_make_targets
 import check_markdown
 import check_matrix
@@ -311,6 +312,117 @@ class PinsExist(unittest.TestCase):
 
     def test_missing_is_none(self):
         self.assertIsNone(check_pins_exist.resolve("1111\trefs/tags/other\n", "t"))
+
+
+SPOKE = "Example-Spoke"
+SPOKE_SHA = "d" * 40  # allow:safety
+SPOKE_URL = f"https://github.com/Yoshiki0705/{SPOKE}"
+SPOKE_PIN = f"Spoke pinned commit: {SPOKE} `{SPOKE_SHA}`\n"
+
+
+def entry_page(lang, rows=None, questions=None, extra=""):
+    """A minimal entry page. rows: [(name, design, build, operate)], questions: [(q, row, link)]."""
+    wl, q = ("ワークロード", "問い") if lang == "ja" else ("Workload", "Question")
+    page = f"{SPOKE_URL}/blob/{SPOKE_SHA}/docs/a.md"
+    rows = rows if rows is not None else [("W1", f"[a]({page})", f"[a]({page})", f"[a]({page})")]
+    questions = questions if questions is not None else [("q1", "W1", f"[a]({page})")]
+    out = [f"| {wl} | d | b | o |", "|---|---|---|---|"] + [f"| {' | '.join(r)} |" for r in rows]
+    out += ["", f"| {q} | row | page |", "|---|---|---|"] + [f"| {' | '.join(x)} |" for x in questions]
+    return "\n".join(out) + "\n" + extra
+
+
+def entry_tree(ja=None, en=None, pin=SPOKE_PIN):
+    files = {
+        "docs/reference-pins.md": PIN + pin,
+        "docs/workload-entry.md": ja if ja is not None else entry_page("ja"),
+        "docs/workload-entry.en.md": en if en is not None else entry_page("en"),
+    }
+    for rel in check_workload_entry.REACHED_FROM:
+        files[rel] = "see workload-entry\n"
+    return tree(files, with_pin=False)
+
+
+class SpokePins(unittest.TestCase):
+    def test_spoke_link_with_pinned_ref_passes(self):
+        r = tree(
+            {"docs/reference-pins.md": PIN + SPOKE_PIN, "a.md": f"{SPOKE_URL}/blob/{SPOKE_SHA}/x.md\n"},
+            with_pin=False,
+        )
+        self.assertEqual(check_pins.scan(r), [])
+
+    def test_spoke_link_with_other_ref_fails(self):
+        r = tree(
+            {"docs/reference-pins.md": PIN + SPOKE_PIN, "a.md": f"{SPOKE_URL}/blob/main/x.md\n"},
+            with_pin=False,
+        )
+        self.assertTrue(check_pins.scan(r))
+
+    def test_spoke_without_pin_fails_on_the_entry_page(self):
+        r = tree(
+            {"docs/reference-pins.md": PIN, "docs/workload-entry.md": f"{SPOKE_URL}/blob/{SPOKE_SHA}/x.md\n"},
+            with_pin=False,
+        )
+        self.assertTrue(check_pins.scan(r))
+
+    def test_pin_parsing(self):
+        r = tree({"docs/reference-pins.md": PIN + SPOKE_PIN}, with_pin=False)
+        self.assertEqual(_common.pinned(r).spokes, {SPOKE: SPOKE_SHA})
+
+    def test_linked_targets_lists_pinned_blob_links_only(self):
+        r = tree({"a.md": f"{SPOKE_URL}/blob/{SPOKE_SHA}/x.md#h and {SPOKE_URL}/blob/main/y.md\n"})
+        self.assertEqual(check_pins_exist.linked_targets(r), [(SPOKE, SPOKE_SHA, "x.md")])
+
+
+class WorkloadEntry(unittest.TestCase):
+    def test_good(self):
+        self.assertEqual(check_workload_entry.scan(entry_tree()), [])
+
+    def test_empty_phase_cell_fails(self):
+        ja = entry_page("ja", rows=[("W1", "[a](docs/x.md)", "none", "[a](docs/x.md)")])
+        self.assertTrue(any("build" in p for p in check_workload_entry.scan(entry_tree(ja=ja))))
+
+    def test_question_with_unknown_row_fails(self):
+        ja = entry_page("ja", questions=[("q1", "W9", "[a](x)")])
+        self.assertTrue(any("unknown row" in p for p in check_workload_entry.scan(entry_tree(ja=ja))))
+
+    def test_row_without_a_question_fails(self):
+        page = f"{SPOKE_URL}/blob/{SPOKE_SHA}/docs/a.md"
+        cells = (f"[a]({page})",) * 3
+        ja = entry_page("ja", rows=[("W1", *cells), ("W2", *cells)])
+        self.assertTrue(
+            any("no question reaches row 'W2'" in p for p in check_workload_entry.scan(entry_tree(ja=ja)))
+        )
+
+    def test_first_page_outside_the_row_fails(self):
+        ja = entry_page("ja", questions=[("q1", "W1", "[z](https://example.com/z)")])
+        self.assertTrue(any("not a link in row" in p for p in check_workload_entry.scan(entry_tree(ja=ja))))
+
+    def test_unlinked_pinned_spoke_fails(self):
+        extra = f"Spoke pinned commit: Other-Spoke `{'e' * 40}`\n"
+        problems = check_workload_entry.scan(entry_tree(pin=SPOKE_PIN + extra))
+        self.assertTrue(any("Other-Spoke" in p for p in problems))
+
+    def test_missing_relative_link_fails(self):
+        ja = entry_page("ja", extra="[x](nothing-here.md)\n")
+        self.assertTrue(any("does not exist" in p for p in check_workload_entry.scan(entry_tree(ja=ja))))
+
+    def test_language_mismatch_fails(self):
+        page = f"{SPOKE_URL}/blob/{SPOKE_SHA}/docs/a.md"
+        cells = (f"[a]({page})",) * 3
+        en = entry_page(
+            "en",
+            rows=[("W1", *cells), ("W2", *cells)],
+            questions=[("q1", "W1", f"[a]({page})"), ("q2", "W2", f"[a]({page})")],
+        )
+        self.assertTrue(any("differ" in p for p in check_workload_entry.scan(entry_tree(en=en))))
+
+    def test_page_not_reachable_from_readme_fails(self):
+        r = entry_tree()
+        (r / "README.md").write_text("nothing\n", encoding="utf-8")
+        self.assertTrue(any("README.md" in p for p in check_workload_entry.scan(r)))
+
+    def test_real_page_passes(self):
+        self.assertEqual(check_workload_entry.scan(_common.ROOT), [])
 
 
 if __name__ == "__main__":

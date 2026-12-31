@@ -14,7 +14,7 @@ File Mover Express は、awslabs が Apache-2.0 で公開している転送ツ�
 
 ## 前提
 
-- アクセスポイントの仕様と上限は、Adoption-Playbook（このリポジトリの上位の索引）の[制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md)にあります。このページには書き写しません。
+- アクセスポイントの仕様と上限は、Adoption-Playbook（このリポジトリの上位の索引）の[制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md)にあります。このページには書き写しません。
 - ネットワーク起点、IAM、ファイルシステムユーザーの前提は、[AWS CLI のパターン](../aws-cli/README.md)の「前提」と同じです。
 - 認証は、AWS CLI の名前付きプロファイルを使います。測定では、リージョンだけを書いた `default` プロファイルで、EC2 のインスタンスロールが使われました。
 

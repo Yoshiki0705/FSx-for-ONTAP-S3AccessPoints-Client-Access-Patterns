@@ -4,7 +4,7 @@
 
 > **確認水準**: `M` は、このリポジトリの実機で実行して結果を記録に残したもの（成功とは限りません）、`D` は公式文書に書かれているもの、`C` はどちらでもないものです（[凡例](../../../docs/compatibility-matrix.md)）。
 >
-> **結果**: rclone 1.76.0 は、`provider = AWS` の設定で、Amazon FSx for NetApp ONTAP（以下、FSx for ONTAP）のアクセスポイントのエイリアスに対し、`lsf`、`copyto`（アップロードと取得）、`sync`、`check --size-only`、`lsl`、`moveto`、`delete` が成功しました（64 MiB まで、各 1 回）。`force_path_style` は `true` と `false` のどちらでも同じ結果でした。注意が要る点は 3 つです。サーバー側コピーは、コピーの向きに合わせて `--s3-storage-class` を指定しないと失敗します。`check` は、ETag が MD5 でないためハッシュを比べられず、`0 differences` は中身の一致を示しません。`sync` は、転送元にないファイルを転送先から削除します。NFS や SMB で書かれたファイルを消すかは測っていない（記録の所在は[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/reference/verification-evidence-locator.md)）ので、`sync` は先に `--dry-run` を付けて実行します。
+> **結果**: rclone 1.76.0 は、`provider = AWS` の設定で、Amazon FSx for NetApp ONTAP（以下、FSx for ONTAP）のアクセスポイントのエイリアスに対し、`lsf`、`copyto`（アップロードと取得）、`sync`、`check --size-only`、`lsl`、`moveto`、`delete` が成功しました（64 MiB まで、各 1 回）。`force_path_style` は `true` と `false` のどちらでも同じ結果でした。注意が要る点は 3 つです。サーバー側コピーは、コピーの向きに合わせて `--s3-storage-class` を指定しないと失敗します。`check` は、ETag が MD5 でないためハッシュを比べられず、`0 differences` は中身の一致を示しません。`sync` は、転送元にないファイルを転送先から削除します。NFS や SMB で書かれたファイルを消すかは測っていない（記録の所在は[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/reference/verification-evidence-locator.md)）ので、`sync` は先に `--dry-run` を付けて実行します。
 >
 > **最初の 1 回**: 「設定ファイル」の `[ap]` の節を作り、「確認手順」の 7 行を、`<エイリアス>` と `<プレフィックス>` を置き換えて実行します。どちらの値も「置き換える値」の表にあります。
 
@@ -14,7 +14,7 @@
 
 ## 前提
 
-- アクセスポイントの仕様と上限は、Adoption-Playbook（このリポジトリの上位の索引）の[制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md)にあります。このページには書き写しません。ツールの版と出典は[ツールの事実確認](../../../docs/tool-facts.md)にあります。
+- アクセスポイントの仕様と上限は、Adoption-Playbook（このリポジトリの上位の索引）の[制約ノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md)にあります。このページには書き写しません。ツールの版と出典は[ツールの事実確認](../../../docs/tool-facts.md)にあります。
 - ネットワーク起点、IAM、ファイルシステムユーザーの前提は、[AWS CLI のパターン](../aws-cli/README.md)の「前提」と同じです。`sync` は転送先にだけあるファイルを削除し、`moveto` は転送が成功したあとに転送元を削除します（rclone の文書）。どちらも、削除する側のロールに `s3:DeleteObject` が要ります。
 - 資格情報: `env_auth = true` にすると、`access_key_id` と `secret_access_key` を空にしたとき、環境変数か EC2 のインスタンスロールから取得します（[rclone の S3 ドキュメント](https://rclone.org/s3/)）。測定は EC2 のインスタンスロールで行いました。
 
@@ -109,16 +109,16 @@ rclone delete ap:<エイリアス>/<プレフィックス>/check.txt
 - アクセスポイント側の制約は、Adoption-Playbook の制約ノートにあります。
 - NFS や SMB の利用者がファイルを書くプレフィックスへ `rclone sync` するときは、先に `rclone sync --dry-run` を実行し、消える予定のファイルの一覧に、NFS や SMB の側で書いたファイルがないことを確かめます。確かめられないときは、転送先のファイルを消さない `copy` を使います。
   - 根拠: rclone の文書は、`sync` が転送先にだけあるファイルを削除すると書いています（[rclone sync の文書](https://rclone.org/commands/rclone_sync/)）。
-  - 測ったこと: `sync` は、転送元になく NFS で書かれたファイルとディレクトリを消しました。`--dry-run` はそれらを削除対象として一覧に出し、`copy` は消しませんでした（2026-12-25、各 1 回、[記録](../../../benchmarks/records/2026-12-25-sync-capacity-concurrency-checks.md)）。NFS と SMB の側の記録の所在は、Adoption-Playbook の[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/reference/verification-evidence-locator.md)にあります。
+  - 測ったこと: `sync` は、転送元になく NFS で書かれたファイルとディレクトリを消しました。`--dry-run` はそれらを削除対象として一覧に出し、`copy` は消しませんでした（2026-12-25、各 1 回、[記録](../../../benchmarks/records/2026-12-25-sync-capacity-concurrency-checks.md)）。NFS と SMB の側の記録の所在は、Adoption-Playbook の[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/reference/verification-evidence-locator.md)にあります。
 - `sync` は、向きを取り違えるとボリュームのデータを消すので、初めて実行するときは `--dry-run` を付けます。251 ファイルのローカルのディレクトリで、1 ファイルを消して再実行すると、転送先の同じファイルが削除されました（2026-12-06、1 回）。
 - サーバー側コピーには、コピーの向きに合わせた `--s3-storage-class` を付けます（表は「設定手順」）。付けないと、コピー元のストレージクラスを、コピー先への要求にそのまま付けて送ります（rclone 1.76.0 のソースの読み取りと、2026-12-24 の模擬のエンドポイントでの要求の確認）。汎用バケットのオブジェクトは `STANDARD`、アクセスポイントのオブジェクトは `FSX_ONTAP` として送られるため、指定しないと「設定手順」の表の失敗になりました（各 1 回、256 MiB）。`--s3-storage-class` を指定すると、指定した値が優先されます。ローカルのファイルをアップロードする `copyto` は、ストレージクラスを付けないので、指定なしで成功しました。
-- 5 GiB を超えるコピー元でも、追加の指定なしで `copyto` を使えます。コピー元が `--s3-copy-cutoff`（既定 4.656 GiB、最大 5 GiB）を超えるため、マルチパートのコピーに切り替わり、6 GiB で成功しました（2 パート、両方向、各 1 回。[2026-12-06 の記録](../../../benchmarks/records/2026-12-06-unmeasured-items-recheck.md)）。Adoption-Playbook の[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/reference/verification-evidence-locator.md)に、5 GiB の境界の記録の所在があります。
+- 5 GiB を超えるコピー元でも、追加の指定なしで `copyto` を使えます。コピー元が `--s3-copy-cutoff`（既定 4.656 GiB、最大 5 GiB）を超えるため、マルチパートのコピーに切り替わり、6 GiB で成功しました（2 パート、両方向、各 1 回。[2026-12-06 の記録](../../../benchmarks/records/2026-12-06-unmeasured-items-recheck.md)）。Adoption-Playbook の[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/reference/verification-evidence-locator.md)に、5 GiB の境界の記録の所在があります。
 - 移行後の中身の確認に、`rclone check` の既定と `--checksum` は使いません。アクセスポイントの ETag が MD5 ではなく、`check` が `hashes could not be checked` と数えて、`0 differences` と表示するためです（64 MiB の 1 件と、251 ファイルのすべて。どれも単一パートでアップロードしたオブジェクト）。`0 differences` は、中身の一致を示しません。
 - 中身は、ボリュームを NFS でマウントして `sha256sum` か `md5sum` を求め、元と突き合わせて確かめます。この方法で、取得したファイルの一致を確かめました（2026-12-06 と 2026-12-21）。`--size-only` はサイズだけを比べ、251 ファイルが一致しました。
 - `--download` は、rclone の文書ではデータを取得して比べる指定です。模擬のエンドポイントでは `GET` の発行を確認しました（2026-12-24）。アクセスポイントで、内容の食い違いを検出できるかは、測っていません（理由: 範囲外）。
-- マルチパートでアップロードしたオブジェクトの `check` は、測っていません（理由: 範囲外。マルチパートの記録の所在は[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/reference/verification-evidence-locator.md)）。
+- マルチパートでアップロードしたオブジェクトの `check` は、測っていません（理由: 範囲外。マルチパートの記録の所在は[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/reference/verification-evidence-locator.md)）。
 - ほかのクラウドから移すときは、まず公開バケットで試します。Google Cloud Storage の公開バケット（7 ファイル、合計 637 バイト）から、バケットを経由せずにアクセスポイントへコピーできました。NFS で読んだ md5 が、Cloud Storage が返す md5 と一致しました（2026-12-21、1 回）。認証が要る移行元、件数の多い移行、大きなファイルは、測っていません（理由: 範囲外。記録の目的は成否の確認）。
-- 測っていないこと: `provider` を `AWS` 以外にした設定、`force_path_style = true` での大きなオブジェクトとサーバー側コピー、Dropbox と Google Drive からの移行（いずれも理由: 範囲外）。SaaS からの移行の計画は、Adoption-Playbook の[SaaS 移行のノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/playbooks/03-migrate/notes/saas-source-migration-scoping.md)にあります。
+- 測っていないこと: `provider` を `AWS` 以外にした設定、`force_path_style = true` での大きなオブジェクトとサーバー側コピー、Dropbox と Google Drive からの移行（いずれも理由: 範囲外）。SaaS からの移行の計画は、Adoption-Playbook の[SaaS 移行のノート](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/playbooks/03-migrate/notes/saas-source-migration-scoping.md)にあります。
 
 ## 選び方
 
@@ -131,7 +131,7 @@ rclone delete ap:<エイリアス>/<プレフィックス>/check.txt
 ## 後片付けと戻し方
 
 - クライアント側に残るものは、設定ファイルの `[ap]` と `[gcs]` の節です。`rclone config file` で場所を確かめ、そこから削除します。
-- 転送が途中で失敗したときに、完了していないマルチパートアップロードが残るかは、測っていません（理由: 範囲外。マルチパートの記録の所在は、Adoption-Playbook の[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/reference/verification-evidence-locator.md)にあります）。残る場合の一覧と中止は、[AWS CLI のパターン](../aws-cli/README.md)のスクリプトで行います。
+- 転送が途中で失敗したときに、完了していないマルチパートアップロードが残るかは、測っていません（理由: 範囲外。マルチパートの記録の所在は、Adoption-Playbook の[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/reference/verification-evidence-locator.md)にあります）。残る場合の一覧と中止は、[AWS CLI のパターン](../aws-cli/README.md)のスクリプトで行います。
 - `sync` で消したファイルは、S3 側では戻せません。アクセスポイントは S3 のバージョニングに対応しないためです。ボリュームの Snapshot で戻せるかは、このリポジトリでは測っていません（理由: 範囲外）。
 - 検証用に作ったボリュームとアクセスポイントの撤去は、[実機確認の手順書](../../../benchmarks/stage3-runbook.md)の後片付けに従います。
 

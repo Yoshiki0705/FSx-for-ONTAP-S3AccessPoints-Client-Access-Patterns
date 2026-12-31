@@ -4,12 +4,13 @@
 
 ## 概要
 
-FSx for ONTAP の S3 Access Points をクライアントツールから使うときの手順、チェックリスト、測定記録、互換性マトリクスを持つリポジトリです。全体の入口は Adoption-Playbook（以下 Playbook）で、S3 Access Points の仕様と上限、他サービスとの選定に影響する FSx for ONTAP のコア仕様は Playbook が持ち、ここには複製しません。このリポジトリは、Playbook を入口とする Spoke（テーマごとに分けた別リポジトリ）の 1 つです。FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns（以下 Serverless-Patterns）は、後続のサーバーレス処理の実装を持つもう 1 つの Spoke です。参照の固定は [docs/reference-pins.md](docs/reference-pins.md) の 2 つに限ります（Playbook はコミット SHA、Serverless-Patterns はリリースタグ）。
+FSx for ONTAP の S3 Access Points をクライアントツールから使うときの手順、チェックリスト、測定記録、互換性マトリクスを持つリポジトリです。全体の入口は Adoption-Playbook（以下 Playbook）で、S3 Access Points の仕様と上限、他サービスとの選定に影響する FSx for ONTAP のコア仕様は Playbook が持ち、ここには複製しません。このリポジトリは、Playbook を入口とする Spoke（テーマごとに分けた別リポジトリ）の 1 つです。FSx-for-ONTAP-S3AccessPoints-Serverless-Patterns（以下 Serverless-Patterns）は、後続のサーバーレス処理の実装を持つもう 1 つの Spoke です。参照の固定は [docs/reference-pins.md](docs/reference-pins.md) に書きます。文書全体から参照するのは 2 つです（Playbook はコミット SHA、Serverless-Patterns はリリースタグ）。そのほかの Spoke は、[設計・構築・運用の入口](docs/workload-entry.md)からだけ、コミット SHA で参照します。
 
 ## 詳細知識の所在
 
 | 作業 | 参照先 |
 |---|---|
+| VDI、階層化した SMB や NFS、性能、コスト、データ保護、データ活用などの設計、構築、運用を調べる。Playbook と他の Spoke のどこを読むかを決める | [docs/workload-entry.md](docs/workload-entry.md)（手順は [docs/agent/cross-spoke-navigation.md](docs/agent/cross-spoke-navigation.md)）。ワークロードと段階（設計、構築、運用）の表と、問いから行を引く表がある。入口の変更は `make drift` の `check_workload_entry` が検査する |
 | FSx for ONTAP の仕様、上限、性能を書く、条件を問われる | [docs/agent/primary-sources.md](docs/agent/primary-sources.md)。[Quotas](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/limits.html) と [Performance](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/performance.html) を、書く前に全文で読む |
 | 確認水準（`C` / `D` / `M`）の付け方、数値の扱い | [docs/agent/confirmation-levels.md](docs/agent/confirmation-levels.md) |
 | パターン、チェックリスト、記録の雛形の使い方 | [docs/agent/templates-howto.md](docs/agent/templates-howto.md) |
@@ -19,8 +20,8 @@ FSx for ONTAP の S3 Access Points をクライアントツールから使うと
 | 言語の追加 | [docs/adding-a-language.md](docs/adding-a-language.md) |
 | ツール別の手順（`patterns/`）、測定記録（`benchmarks/records/`）の場所 | [README.md](README.md) の「確認した範囲」と「対象ツール」、[patterns/README.md](patterns/README.md) の 11 ツールの表。記録を足したら、README の「確認した範囲」の日付ごとの一覧、CHANGELOG、[llms.txt](llms.txt) の記録の一覧に足す。結果が変わるときは、さらに [docs/tool-results.md](docs/tool-results.md) の表と「使った記録」の段落、[docs/how-to-choose.md](docs/how-to-choose.md) の失敗の場面の表を直す。[docs/use-cases.md](docs/use-cases.md) と [docs/integrations-map.md](docs/integrations-map.md) の冒頭の「区分」にある記録の範囲（日付）も直す |
 | 実機ベンチマーク | [benchmarks/README.md](benchmarks/README.md) |
-| ベンダーの「できない」を書く、仕様を引く | [Playbook の証拠の方針](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/evidence-policy.md)、[Playbook の技術主張の書き方](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/agent/domain-knowledge.md) |
-| Playbook 全体の規約（命名、中立性、公開安全） | [Playbook の AGENTS.md](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/AGENTS.md) |
+| ベンダーの「できない」を書く、仕様を引く | [Playbook の証拠の方針](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/evidence-policy.md)、[Playbook の技術主張の書き方](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/agent/domain-knowledge.md) |
+| Playbook 全体の規約（命名、中立性、公開安全） | [Playbook の AGENTS.md](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/AGENTS.md) |
 
 命名、ベンダー中立性、公開安全の規約の本体は Playbook 側にあり、ここには写しません。このリポジトリでの機械検査は `scripts/check_naming.py` と `scripts/check_public_safety.py` です。
 

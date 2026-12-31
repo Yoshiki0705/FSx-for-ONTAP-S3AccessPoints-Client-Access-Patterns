@@ -91,10 +91,14 @@ def lines_outside_fences(text: str):
             yield n, line
 
 
+OWNER_URL = "github.com/Yoshiki0705"
+
+
 class Pins(NamedTuple):
     playbook_sha: str
     serverless_tag: str
     serverless_sha: str
+    spokes: dict[str, str]  # repository name -> pinned commit (the other Spokes, linked from the entry page)
 
 
 def pinned(root: Path = ROOT) -> Pins:
@@ -108,7 +112,8 @@ def pinned(root: Path = ROOT) -> Pins:
             f"{PINS_FILE} must contain 'Playbook pinned commit: `<40 hex>`', "
             "'Serverless-Patterns pinned tag: `<tag>`' and 'Serverless-Patterns pinned commit: `<40 hex>`'"
         )
-    return Pins(pb.group(1), tag.group(1), sha.group(1))
+    spokes = dict(re.findall(r"^Spoke pinned commit: (\S+) `([0-9a-f]{40})`", text, re.M))
+    return Pins(pb.group(1), tag.group(1), sha.group(1), spokes)
 
 
 def report(name: str, problems: list[str]) -> int:

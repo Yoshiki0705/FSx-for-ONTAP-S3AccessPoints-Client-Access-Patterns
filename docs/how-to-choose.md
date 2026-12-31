@@ -29,7 +29,7 @@
 
 ## 実機で確かめた失敗の場面
 
-上の軸を決める材料として、選ぶ前に知っておきたい失敗を、ツールごとに同じ形で並べます。各行は 1 構成で 1 回ずつ実行した結果で、記録のない組み合わせは測っていません。コピー元が 5 GiB を超える単一の `CopyObject` が `InvalidRequest` で失敗する結果は、Playbook の[サーバー側コピーのユースケース](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/docs/ja/domains/data-utilization/notes/s3-access-points-server-side-copy-use-cases.md)にも別の環境の実測があります。表の行は、このリポジトリで測った記録です。「うまくいった形、または測っていないこと」の列は、「成功:」と「未測定:」で始めて書き分けます。ツールの優劣を示す表ではありません。<!-- spoke-checked: invalidrequest, size-boundary, aws-service -->
+上の軸を決める材料として、選ぶ前に知っておきたい失敗を、ツールごとに同じ形で並べます。各行は 1 構成で 1 回ずつ実行した結果で、記録のない組み合わせは測っていません。コピー元が 5 GiB を超える単一の `CopyObject` が `InvalidRequest` で失敗する結果は、Playbook の[サーバー側コピーのユースケース](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-points-server-side-copy-use-cases.md)にも別の環境の実測があります。表の行は、このリポジトリで測った記録です。「うまくいった形、または測っていないこと」の列は、「成功:」と「未測定:」で始めて書き分けます。ツールの優劣を示す表ではありません。<!-- spoke-checked: invalidrequest, size-boundary, aws-service -->
 
 | ツール | 場面 | 結果 | うまくいった形、または測っていないこと | 記録 |
 |---|---|---|---|---|

@@ -8,7 +8,7 @@
 
 1. 該当の鍵や認証情報を、先に無効化または削除する。
 2. 履歴の書き換えが必要かを判断する。公開リポジトリの履歴は複製されうるため、無効化を優先する。
-3. [Playbook](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook)（このリポジトリが参照する全体の入口のリポジトリ）の[公開安全の規約](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/AGENTS.md)に合わせて、再発防止のゲートを足す。
+3. [Playbook](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook)（このリポジトリが参照する全体の入口のリポジトリ）の[公開安全の規約](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/AGENTS.md)に合わせて、再発防止のゲートを足す。
 
 ## English
 
@@ -18,4 +18,4 @@ When a secret has entered published history, the maintainer responds in this ord
 
 1. Revoke or delete the key or credential first.
 2. Decide whether history must be rewritten. Published history can be copied, so revocation comes first.
-3. Add a gate that prevents recurrence, consistent with the [public-output safety rules](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/dde6b44aa97b139f06251634f845c98c12896a87/AGENTS.md) of the [Playbook](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook) (the entry-point repository this one refers to).
+3. Add a gate that prevents recurrence, consistent with the [public-output safety rules](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/AGENTS.md) of the [Playbook](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook) (the entry-point repository this one refers to).

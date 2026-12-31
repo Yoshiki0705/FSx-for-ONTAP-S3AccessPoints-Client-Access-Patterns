@@ -2,6 +2,11 @@
 
 Entries are grouped under the date of the record or change they describe. The Japanese original of every record sits next to the English file.
 
+## 2027-01-01
+- Added `docs/workload-entry` (ja/en): an entry page that maps 14 workloads (VDI, tiered SMB and NFS, performance, cost, data protection, ransomware, data utilization, client tools, monitoring, containers, modernization, VMware migration, FlexCache, edge AI) by phase (design, build, operate) to pages in the Playbook, this repository and nine other Spokes, plus 16 questions an agent can answer from the page alone. It holds links only.
+- Added the `check_workload_entry.py` gate: every row has a link in each phase, every question reaches a row and its first page is in that row, every pinned Spoke is linked, and the page is reachable from the README files, `llms.txt`, `AGENTS.md`, `docs/agent/cross-spoke-navigation.md` and the Spoke relations pages.
+- `docs/reference-pins.md` now records one pinned commit for each Spoke linked from the entry page; `check_pins` rejects a link that uses another ref, and `make drift-pins` checks that the commits and every linked path exist.
+- Moved the Playbook pin from `dde6b44aa97b` to `4ab21687cc62` (diff of the eight referenced documents read; no limit changed). The Playbook now records that `CopyObject` and `UploadPartCopy` from an access point to a bucket returned `403 AccessDenied` on 2026-12-21; `docs/server-side-copy` carries a note. Unified the App-Modernization and Lakehouse links in `docs/other-results` and the compatibility matrix to the pinned commits.
 ## 2026-12-25
 - Added the 2026-12-25 object store server record (ja/en): on a dedicated SVM, attaching an access point ends in `FAILED` while a user-created ONTAP object store server exists, and succeeds after it is deleted. Updated the matching row of `docs/spec-crosscheck`.
 - Added the 2026-12-25 ONTAP CLI record (ja/en): the prerequisite commands from the troubleshooting page, run read-only; `vserver services access-check authentication show-creds` is accepted only at the advanced privilege level.
