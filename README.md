@@ -49,6 +49,7 @@ AI エージェント向けの索引は [llms.txt](llms.txt) と [AGENTS.md](AGE
 - 2026-12-25: `rclone sync` の削除、容量不足の復旧、同時更新、リモートを分けたコピーの実機確認（[記録](benchmarks/records/2026-12-25-sync-capacity-concurrency-checks.md)）。1 構成で各操作を 1 回ずつ実行したサンプル測定です。
 - 2026-12-25: アクセスポイントの前提を確かめる ONTAP CLI コマンドの実機確認（[記録](benchmarks/records/2026-12-25-ontap-cli-prerequisite-commands.md)）。読み取りだけのコマンドを 1 回ずつ実行しました。記録と手順書が前提にする仕様を AWS の文書と照らした結果は、[仕様と観測の突き合わせ](docs/spec-crosscheck.md)にあります。
 - 2026-12-25: ONTAP の object store server がある SVM へのアクセスポイントの取り付け（[記録](benchmarks/records/2026-12-25-object-store-server-svm-check.md)）。専用の SVM で、取り付けが `FAILED` になり、サーバーを消すと成功することを 1 回ずつ確かめました。
+- 2027-01-01: アクセスポイントをコピー元にしたサーバー側コピーの再実行（[記録](benchmarks/records/2027-01-01-ap-to-bucket-copy-recheck.md)）。アクセスポイントからバケットへの `CopyObject` と `UploadPartCopy` は `AccessDenied`、取得とバケットからアクセスポイントへのコピーは成功しました。1 構成で各操作を 1 回ずつ実行しました。
 
 LucidLink は、Enterprise プランの契約が要るため試していません。利用者が手元で記入するチェックリストは [checklists/vendor](checklists/vendor) にあります。ツールごとの利用者の課題と確かめた範囲は、[ツールごとの確認結果の表](docs/tool-results.md#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)にあります。変更の履歴は [CHANGELOG.md](CHANGELOG.md)（英語）にあります。
 

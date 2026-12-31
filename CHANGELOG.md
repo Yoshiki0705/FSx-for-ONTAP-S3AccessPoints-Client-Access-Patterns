@@ -3,6 +3,7 @@
 Entries are grouped under the date of the record or change they describe. The Japanese original of every record sits next to the English file.
 
 ## 2027-01-01
+- Added the 2027-01-01 record (ja/en): `CopyObject` and `UploadPartCopy` from an access point to a general purpose bucket returned `AccessDenied` again; reading and the copy from a bucket to the access point succeeded. One configuration, each operation once. `docs/server-side-copy` links it.
 - Added `docs/workload-entry` (ja/en): an entry page that maps 14 workloads (VDI, tiered SMB and NFS, performance, cost, data protection, ransomware, data utilization, client tools, monitoring, containers, modernization, VMware migration, FlexCache, edge AI) by phase (design, build, operate) to pages in the Playbook, this repository and nine other Spokes, plus 16 questions an agent can answer from the page alone. It holds links only.
 - Added the `check_workload_entry.py` gate: every row has a link in each phase, every question reaches a row and its first page is in that row, every pinned Spoke is linked, and the page is reachable from the README files, `llms.txt`, `AGENTS.md`, `docs/agent/cross-spoke-navigation.md` and the Spoke relations pages.
 - `docs/reference-pins.md` now records one pinned commit for each Spoke linked from the entry page; `check_pins` rejects a link that uses another ref, and `make drift-pins` checks that the commits and every linked path exist.
