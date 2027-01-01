@@ -10,7 +10,7 @@
 
 1. 書き込みが要るか。要るなら、条件付き書き込み（`If-None-Match`）に頼るコマンドは使えません。`aws s3 cp --no-overwrite` は、ローカルのファイルをアクセスポイントへ上げるときに `NotImplemented` で失敗しました（AWS CLI 2.38.0 と 2.43.2）。
 2. ファイルのパスで見せるか、S3 API のままでよいか。パスで見せるアプリには、ボリュームの NFS か SMB のマウントを先に検討します。NFS や SMB で接続できない端末には rclone mount、S3 向けに組んだ Linux の計算環境には Mountpoint for Amazon S3 を検討します。どちらにも実機で失敗した操作があります。rclone mount は、VPC の外の端末からは測っていません。
-3. 5 GiB を超えるコピー元のサーバー側コピーが要るか。要るなら、`aws s3 cp` と rclone は成功し、`aws s3api copy-object` と s5cmd は失敗しました（6 GiB、各 1 回）。
+3. 5 GiB を超えるコピー元のサーバー側コピーが要るか。要るなら、`aws s3 cp` と rclone は成功し、`aws s3api copy-object` と s5cmd は失敗しました（6 GiB、各 1 回）。ただし、コピー元がアクセスポイントの向きは、2027-01-01 に `AccessDenied` になりました（[記録](../benchmarks/records/2027-01-01-ap-to-bucket-copy-recheck.md)、各 1 回）。使う前に 1 回試してください。
 4. 長く運用するか。アクセスポイントは S3 Lifecycle に対応しないので、完了していないマルチパートアップロードは自分で中止します。手順は [AWS CLI の手順書](../patterns/ingest/aws-cli/README.md)にあります。アクセスポイントに設定したファイルシステムユーザー（ONTAP がファイルの権限を評価するときのユーザー）が `pcuser` の場合は、書き込み先のディレクトリのモードで上書きの成否が変わりました（[記録](../benchmarks/records/2026-12-06-overwrite-permission-pcuser.md)）。
 5. 商用ツールか。File Mover Express 1.2.0 のアップロードは失敗しました。LucidLink は、Enterprise プランの契約が要るため測っていません（理由: 予算）。
 
