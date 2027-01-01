@@ -25,6 +25,7 @@ For the following items, `origin/main` of the Playbook and each Spoke was search
 | Item | State |
 |---|---|
 | LucidLink Connect and LucidLink filespace | Only the manual checklists in this repository. No record in other repositories |
+| Microsoft Copilot Studio and Microsoft 365 Copilot reading FSx for ONTAP data (`origin/main` of 17 repositories searched on 2027-01-01) | No measurement record. One row in the Playbook [decision table](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/reference/decision-trees/ai-agent-service-data-access.md) (in Japanese), and the detail page is not written yet. The [page in this repository](../patterns/mcp/copilot-studio/README.en.md) stops at what the official documentation says |
 
 A note that is not in the table: no other repository has a record of reproducing the AWS Transfer Family constraints (rename, append, VPC-origin refusal) on real hardware. I measured them in this repository ([2026-12-05 record](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.en.md)). The Playbook's [constraints note section](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md#transfer-family-経由の制約と-1-回の実測) (in Japanese) gives the guide as the primary source and copies this record as a supplement.
 

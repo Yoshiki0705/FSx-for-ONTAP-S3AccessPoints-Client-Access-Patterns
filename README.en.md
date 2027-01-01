@@ -25,7 +25,7 @@ Figure 1: How the client tools, S3 Access Points, the volume, the bucket, and th
 | The entry for VDI, tiered SMB and NFS, performance, cost, data protection and data utilization by design, build and operate phase (including the Playbook and the other Spokes) | [docs/workload-entry.en.md](docs/workload-entry.en.md) |
 | How to choose a tool for your use case | [docs/how-to-choose.en.md](docs/how-to-choose.en.md) |
 | Confirmation status per tool (the meaning of the levels `M`, `D`, `C` is in the [table below](#confirmation-levels)), and what was checked and what failed | [docs/compatibility-matrix.en.md](docs/compatibility-matrix.en.md), [docs/tool-results.en.md](docs/tool-results.en.md) |
-| Setup steps and known failures of one tool | [Per-tool guides](patterns/README.en.md) (a table of the 11 tools) |
+| Setup steps and known failures of one tool | [Per-tool guides](patterns/README.en.md) (a table of the 12 tools) |
 | Server-side copy between a bucket and a volume | [docs/server-side-copy.en.md](docs/server-side-copy.en.md) |
 | Tool versions and how each tool names an access point; how Mountpoint and S3 Access Points relate | [docs/tool-facts.en.md](docs/tool-facts.en.md), [docs/mountpoint-vs-s3-access-points.en.md](docs/mountpoint-vs-s3-access-points.en.md) |
 | Design: the two checks a request through an access point passes (policies, file permissions), and how to choose the network origin (VPC or internet) | [Figure](docs/images/s3ap-access-point-design-en.svg), [`pcuser` overwrite record](benchmarks/records/2026-12-06-overwrite-permission-pcuser.en.md), [choosing the network origin](docs/use-cases.en.md#how-to-choose-between-a-vpc-origin-and-an-internet-origin) |
@@ -59,9 +59,9 @@ LucidLink was not tried because it needs an Enterprise plan contract; a manual c
 |---|---|---|
 | Ingest and transfer | AWS CLI, rclone, s5cmd, AWS Transfer Family, File Mover Express | [patterns/ingest](patterns/ingest) |
 | Streaming and mount | Mountpoint for Amazon S3, rclone mount, LucidLink Connect, LucidLink filespace | [patterns/streaming](patterns/streaming) |
-| MCP clients | Kiro, Claude Desktop | [patterns/mcp](patterns/mcp) |
+| MCP clients | Kiro, Claude Desktop, Microsoft Copilot Studio | [patterns/mcp](patterns/mcp) |
 
-The guides for the 11 tools open one by one from the table in the [per-tool guides](patterns/README.en.md). For commercial tools (File Mover Express and the two LucidLink products), [checklists/vendor](checklists/vendor) holds manual checklists limited to what can be confirmed by hand. Agents do not operate commercial tools.
+The guides for the 12 tools open one by one from the table in the [per-tool guides](patterns/README.en.md). For commercial tools (File Mover Express and the two LucidLink products), [checklists/vendor](checklists/vendor) holds manual checklists limited to what can be confirmed by hand. Agents do not operate commercial tools.
 
 ## Confirmation levels
 

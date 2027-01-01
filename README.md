@@ -25,7 +25,7 @@
 | VDI、階層化した SMB や NFS、性能、コスト、データ保護、データ活用を、設計、構築、運用の段階から引く入口（Playbook と他の Spoke を含む） | [docs/workload-entry.md](docs/workload-entry.md) |
 | 自分の用途に合うツールの選び方 | [docs/how-to-choose.md](docs/how-to-choose.md) |
 | ツールごとの確認状況（確認水準 `M`、`D`、`C` の意味は[下の表](#確認水準)）と、何を確かめ何が失敗したか | [docs/compatibility-matrix.md](docs/compatibility-matrix.md)、[docs/tool-results.md](docs/tool-results.md) |
-| 特定のツールの設定手順と既知の失敗 | [ツール別の手順書の一覧](patterns/README.md)（11 ツールの表） |
+| 特定のツールの設定手順と既知の失敗 | [ツール別の手順書の一覧](patterns/README.md)（12 ツールの表） |
 | バケットとボリュームの間のサーバー側コピー | [docs/server-side-copy.md](docs/server-side-copy.md) |
 | ツールの版とアクセスポイントの指定方法、Mountpoint と S3 Access Points の関係 | [docs/tool-facts.md](docs/tool-facts.md)、[docs/mountpoint-vs-s3-access-points.md](docs/mountpoint-vs-s3-access-points.md) |
 | 設計: アクセスポイントを通した要求が通る 2 つの確認（ポリシー、ファイルの権限）と、ネットワーク起点（VPC かインターネットか）の選び方 | [図](docs/images/s3ap-access-point-design.svg)、[`pcuser` の上書きの記録](benchmarks/records/2026-12-06-overwrite-permission-pcuser.md)、[ネットワーク起点の選び方](docs/use-cases.md#vpc-かインターネットかのネットワーク起点の選び方) |
@@ -59,9 +59,9 @@ LucidLink は、Enterprise プランの契約が要るため試していませ�
 |---|---|---|
 | 取り込み・転送 | AWS CLI、rclone、s5cmd、AWS Transfer Family、File Mover Express | [patterns/ingest](patterns/ingest) |
 | ストリーミング・マウント | Mountpoint for Amazon S3、rclone mount、LucidLink Connect、LucidLink のファイルスペース | [patterns/streaming](patterns/streaming) |
-| MCP クライアント | Kiro、Claude Desktop | [patterns/mcp](patterns/mcp) |
+| MCP クライアント | Kiro、Claude Desktop、Microsoft Copilot Studio | [patterns/mcp](patterns/mcp) |
 
-11 ツールの手順書は、[ツール別の手順書の一覧](patterns/README.md)の表から 1 つずつ開けます。商用ツール（File Mover Express、LucidLink の 2 製品）は、手元で確認できる範囲の手動チェックリストを [checklists/vendor](checklists/vendor) に置きます。エージェントは商用ツールを操作しません。
+12 ツールの手順書は、[ツール別の手順書の一覧](patterns/README.md)の表から 1 つずつ開けます。商用ツール（File Mover Express、LucidLink の 2 製品）は、手元で確認できる範囲の手動チェックリストを [checklists/vendor](checklists/vendor) に置きます。エージェントは商用ツールを操作しません。
 
 ## 確認水準
 

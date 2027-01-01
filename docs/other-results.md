@@ -25,6 +25,7 @@
 | 項目 | 状況 |
 |---|---|
 | LucidLink Connect、LucidLink のファイルスペース | このリポジトリの手動チェックリストだけです。他のリポジトリに記録なし |
+| Microsoft Copilot Studio と Microsoft 365 Copilot から FSx for ONTAP のデータを読む（2027-01-01 に 17 リポジトリの `origin/main` を検索） | 実測の記録なし。Playbook の[判断表](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/reference/decision-trees/ai-agent-service-data-access.md)に 1 行あるだけで、詳細ページは未作成。このリポジトリの[手順書](../patterns/mcp/copilot-studio/README.md)は公式文書の確認までです |
 
 表にない補足です。AWS Transfer Family 経由の制約（リネーム、追記、VPC 起点の拒否）は、他のリポジトリには実機で再現した記録がなく、このリポジトリで実測しました（[2026-12-05 の記録](../benchmarks/records/2026-12-05-transfer-family-and-awscli-2-43-2.md)）。Playbook の[制約ノートの該当節](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/domains/data-utilization/notes/s3-access-point-constraints.md#transfer-family-経由の制約と-1-回の実測)が、ガイドの記述を一次情報として、この記録を補足として転記しています。
 

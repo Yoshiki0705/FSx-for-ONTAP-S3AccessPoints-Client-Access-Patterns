@@ -21,7 +21,7 @@
 |---|---|---|
 | コマンドや定期ジョブで大量のデータを移す | 取り込み・転送（AWS CLI、rclone、s5cmd、AWS Transfer Family、File Mover Express） | 認証方式、マルチパートの扱い、再試行の動作、実行場所の要件。ツールごとの利用者の課題と確かめた範囲は[ツールごとの確認結果の表](tool-results.md#クライアントツールの利用者の課題と-fsx-for-ontap-への集約) |
 | アプリケーションやユーザーにファイルシステムのように見せる | ストリーミング・マウント（Mountpoint for Amazon S3、rclone mount、LucidLink Connect） | 書き込みと削除の可否、整合性の見え方、キャッシュの位置と容量。ファイルのパスを使うアプリには、ボリュームの NFS か SMB のマウントを先に検討する。NFS や SMB で接続できない端末（rclone mount）、S3 向けに組んだ計算環境（Mountpoint）、離れた拠点の編集者（LucidLink Connect）の場合の制約は[ツールごとの確認結果の表](tool-results.md#クライアントツールの利用者の課題と-fsx-for-ontap-への集約) |
-| AI クライアントからツールとして呼び出す | MCP クライアント（Kiro、Claude Desktop） | 設定ファイルの置き場所、サーバの起動方式、認証情報の渡し方。AWS のブログが示すのは、Amazon Bedrock AgentCore の MCP ゲートウェイの先で AWS Lambda が読む構成（[ツールごとの確認結果の表](tool-results.md#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)） |
+| AI クライアントからツールとして呼び出す | MCP クライアント（Kiro、Claude Desktop、Microsoft Copilot Studio） | 設定ファイルの置き場所、サーバの起動方式、認証情報の渡し方。AWS のブログが示すのは、Amazon Bedrock AgentCore の MCP ゲートウェイの先で AWS Lambda が読む構成（[ツールごとの確認結果の表](tool-results.md#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)） |
 
 バケットとボリュームの間でデータを移すときの選択肢は、サーバー側コピー（AWS CLI で測定。S3 Batch Operations は未実行）と AWS DataSync（AWS DataSync ユーザーガイドの記述、[U18](use-cases.md#出典一覧)）です。読み手がアクセスポイントを直接読めるなら、コピーしません。サーバー側コピーは [docs/server-side-copy.md](server-side-copy.md) にあります。
 
