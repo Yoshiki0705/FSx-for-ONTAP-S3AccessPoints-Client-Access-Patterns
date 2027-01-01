@@ -17,3 +17,4 @@
 | ストリーミング・マウント | LucidLink のファイルスペース | 未測定（契約が要るため。理由: 予算）。手動チェックリストあり | [streaming/lucidlink-filespace](streaming/lucidlink-filespace/README.md) |
 | MCP クライアント | Kiro | 未着手（理由: 範囲外）。設定ファイルの場所と書式だけを公式文書で確認 | [mcp/kiro](mcp/kiro/README.md) |
 | MCP クライアント | Claude Desktop | 未着手（理由: 範囲外）。設定ファイルの場所と書式だけを公式文書で確認 | [mcp/claude-desktop](mcp/claude-desktop/README.md) |
+| MCP クライアント | Microsoft Copilot Studio | 未測定（理由: 時間）。接続方式と認証を公式文書で確認。Copilot への 4 つの経路の比較つき | [mcp/copilot-studio](mcp/copilot-studio/README.md) |

@@ -17,3 +17,4 @@ Each tool's README has the setup steps, verification steps, known constraints, a
 | Streaming and mount | LucidLink filespace | Not measured (a contract is required; reason: budget). Manual checklist available | [streaming/lucidlink-filespace](streaming/lucidlink-filespace/README.en.md) |
 | MCP clients | Kiro | Not started (reason: out of scope). Only the config file location and format are confirmed from official documents | [mcp/kiro](mcp/kiro/README.en.md) |
 | MCP clients | Claude Desktop | Not started (reason: out of scope). Only the config file location and format are confirmed from official documents | [mcp/claude-desktop](mcp/claude-desktop/README.en.md) |
+| MCP clients | Microsoft Copilot Studio | Not tried (reason: time). Connection methods and authentication confirmed from official documents. Includes a comparison of four routes to Copilot | [mcp/copilot-studio](mcp/copilot-studio/README.en.md) |

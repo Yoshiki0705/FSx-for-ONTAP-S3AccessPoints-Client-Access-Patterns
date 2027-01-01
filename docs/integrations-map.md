@@ -45,7 +45,7 @@ Amazon Quick の呼称は、U5 が Quick Suite、U7 が AWS Quick と Quick Sigh
 | s5cmd | 多数のファイルをボリュームへ一括で入れる（E6 大量のファイルの並列転送、[ツールごとの確認結果の表](tool-results.md#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)） | 一覧、取得、書き込み、削除、サーバー側コピー。5,000 個の一括書き込み（性能は未測定） | [patterns/ingest/s5cmd](../patterns/ingest/s5cmd/README.md) |
 | rclone | 他のストレージからボリュームへの移行と同期（E7 ほかのクラウドやストレージとの同期、[ツールごとの確認結果の表](tool-results.md#クライアントツールの利用者の課題と-fsx-for-ontap-への集約)）。rclone mount は端末からのマウント | 一覧、取得、書き込み、削除、サーバー側コピー、`sync` の差分判定、rclone mount の操作、Google Cloud Storage の公開バケットからの直接コピー。バケットからアクセスポイントへのサーバー側コピーには `--s3-storage-class FSX_ONTAP` が要った（アクセスポイントからバケットへは `STANDARD`。ローカルや他のクラウドからのコピーは指定なしで成功した） | [patterns/ingest/rclone](../patterns/ingest/rclone/README.md) |
 | Mountpoint for Amazon S3 | S3 向けに組んだ計算環境から、NAS 側で作られたデータを読む（N8 ファイルパスの提供） | エイリアスと ARN でのマウント、新規書き込み、読み出し、`--allow-overwrite --allow-delete` での上書きと削除 | [patterns/streaming/mountpoint-for-amazon-s3](../patterns/streaming/mountpoint-for-amazon-s3/README.md) |
-| MCP クライアント（Kiro、Claude Desktop） | AI クライアントからの一覧、読み取り、検索（N3 に近い構成） | なし（出典なし） | [patterns/mcp](../patterns/mcp/kiro/README.md) |
+| MCP クライアント（Kiro、Claude Desktop、Microsoft Copilot Studio） | AI クライアントからの一覧、読み取り、検索（N3 に近い構成） | なし（出典なし） | [patterns/mcp](../patterns/mcp/kiro/README.md) |
 | 転送・ストリーミング製品 | E9 ファイル転送・ストリーミング製品の利用 | なし（手動チェックリストを利用者が記入） | [checklists/vendor](../checklists/vendor/file-mover-express/CHECKLIST.md) |
 
 ## 連携先から見た入口の選び方
