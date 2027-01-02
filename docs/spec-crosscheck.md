@@ -29,7 +29,7 @@
 | 未完了のパートは、ボリュームの `StorageUsed` に含まれず、ファイルシステムの `StorageUsed` に含まれる | 対応表 | パートの送信の前後で、ボリュームの `df` は変わらなかった（[2026-12-25](../benchmarks/records/2026-12-25-sync-capacity-concurrency-checks.md)）。ファイルシステムの使用量に現れた（[2026-11-30](../benchmarks/records/2026-11-30-client-tools-followup.md)） | 一致 |
 | 未完了のパートは、ボリュームのバックアップに含まれない | 対応表 | 測っていない（理由: 範囲外） | 未測定 |
 | Lifecycle は使えない | 対応表 | 未完了のアップロードを一覧して中止するスクリプトで代えた（[2026-12-21](../benchmarks/records/2026-12-21-cross-cloud-copy-and-incomplete-upload-cleanup.md)）。Lifecycle の設定の要求そのものは送っていない | 未測定 |
-| `CopyObject` は、バケットとアクセスポイントの間、アクセスポイント同士で、同じリージョンの中だけ | 対応表 | バケットからアクセスポイント、その逆向きのコピーが成功（[サーバー側コピー](server-side-copy.md)） | 一致 |
+| `CopyObject` は、バケットとアクセスポイントの間、アクセスポイント同士で、同じリージョンの中だけ | 対応表 | バケットからアクセスポイントのコピーが成功。アクセスポイントからバケットのコピーは 2026-11-27 に成功したが、2027-01-01 の再実行で `AccessDenied`（[サーバー側コピー](server-side-copy.md)、[2027-01-01 の記録](../benchmarks/records/2027-01-01-ap-to-bucket-copy-recheck.md)） | アクセスポイントをコピー元にする向きは、日付で結果が変わった |
 | 1 回の `CopyObject` でコピーできる大きさには上限があり、超えるものは `UploadPartCopy` を使う | CopyObject | s5cmd の上限を超えるコピーが `InvalidRequest`。`aws s3 cp` と rclone はマルチパートで成功（[2026-11-27](../benchmarks/records/2026-11-27-client-tools-additional.md)、[2026-11-30](../benchmarks/records/2026-11-30-client-tools-followup.md)） | 一致 |
 | ONTAP の版に下限がある | 制約 | このファイルシステムは `version` で下限より新しい版（[2026-12-25 の CLI の記録](../benchmarks/records/2026-12-25-ontap-cli-prerequisite-commands.md)） | 一致 |
 | ボリュームにジャンクションパスが要る | 作成、トラブルシューティング | `volume show -fields junction-path` で確かめられる。ジャンクションパスのないボリュームは `-`（2026-12-25 の CLI の記録） | 確認方法を確認 |

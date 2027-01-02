@@ -72,6 +72,7 @@ AWS Transfer Family のマルチパートが `C` なのは、SFTP の裏でサ�
 > - AWS CLI の `ListMultipartUploads` と `AbortMultipartUpload`: 片付けのスクリプトで一覧と中止を実行し、成功を読みました（[2026-12-21 の記録](../benchmarks/records/2026-12-21-cross-cloud-copy-and-incomplete-upload-cleanup.md)）。
 > - AWS CLI の `GetObjectTagging` と `PutObjectTagging`: `GetObjectTagging` は、`aws s3 cp`（既定）のコピーのログに出ました。`PutObjectTagging` は同じログに出ていないため `C` です（[2026-11-24 の記録](../benchmarks/records/2026-11-24-client-tools-stage3.md#サーバー側コピーの結果)）。
 > - AWS CLI の `DeleteObject`: `aws s3 rm` が成功しました（上の表の `M`）。しかし、発行をログで確かめた記録がないため、この表では `C` です。
+> - `CopyObject` と `UploadPartCopy` の `M`: バケットからアクセスポイントへのコピーの結果です。アクセスポイントをコピー元にする向きは、2026-11-27 に成功しましたが、2027-01-01 の再実行では AWS CLI で `AccessDenied` でした（各 1 回。[記録](../benchmarks/records/2027-01-01-ap-to-bucket-copy-recheck.md)）。
 > - Playbook の[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/reference/verification-evidence-locator.md)は、5 GiB と 50 GiB の境界を扱います。rclone と Mountpoint が発行する API の記録は扱いません。<!-- spoke-checked: size-boundary -->
 
 ## 更新の手順
