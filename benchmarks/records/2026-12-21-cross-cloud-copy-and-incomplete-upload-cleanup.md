@@ -13,7 +13,7 @@ AWS が公開している rclone の移行ガイドは、Google Drive、Dropbox�
 | benchmark_run_id | 20261221-v6 |
 | 測定日 | 2026-12-21（UTC 10:37〜10:38 に各操作。作成から撤去まで約 1 時間） |
 | リージョン | ap-northeast-1 |
-| FSx for ONTAP の構成 | 既存の検証用ファイルシステム（第 1 世代 `SINGLE_AZ_1`、スループット容量 128 MBps、SSD 1,024 GiB）。この検証のためだけに 40 GiB の UNIX セキュリティスタイルのボリュームを作り、撤去で削除 |
+| FSx for ONTAP の構成 | 既存の検証用ファイルシステム（第 1 世代 `SINGLE_AZ_1`、スループットキャパシティ 128 MBps、SSD 1,024 GiB）。この検証のためだけに 40 GiB の UNIX セキュリティスタイルのボリュームを作り、撤去で削除 |
 | ONTAP バージョン | 今回は読んでいない（ONTAP REST は呼んでいない） |
 | S3 Access Points の設定 | 1 つ。ファイルシステムユーザーは UNIX の `root`、ネットワーク起点は VPC、アクセスポイントのポリシーなし |
 | クライアント | EC2 t3.large、Amazon Linux 2023、ファイルシステムと同じサブネット。同じボリュームを NFS v4.1 でマウントして結果を確かめた |

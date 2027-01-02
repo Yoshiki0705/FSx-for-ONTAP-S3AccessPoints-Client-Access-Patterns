@@ -13,7 +13,7 @@
 | benchmark_run_id | 20261225-cli |
 | 測定日 | 2026-12-25（日本時間） |
 | リージョン | ap-northeast-1 |
-| FSx for ONTAP の構成 | 既存の検証用ファイルシステム（第 1 世代 `SINGLE_AZ_1`、スループット容量 128 MBps、SSD 1,024 GiB）。SVM は 5 つ |
+| FSx for ONTAP の構成 | 既存の検証用ファイルシステム（第 1 世代 `SINGLE_AZ_1`、スループットキャパシティ 128 MBps、SSD 1,024 GiB）。SVM は 5 つ |
 | ONTAP バージョン | `version` の出力で 9.19.1P4D3 |
 | S3 Access Points の設定 | このファイルシステムに、アクセスポイントが 9 つ付いている（`aws fsx describe-s3-access-point-attachments`）。今回は作成も変更もしていない |
 | クライアント | 手元の端末から、同じ VPC で既に動いていた EC2 を経由して、Session Manager のポート転送で管理エンドポイントの SSH に接続した。ユーザーは `fsxadmin`。パスワードは、ファイルシステムの ID のタグが付いた Secrets Manager のシークレットから読み、端末の外に出していない |

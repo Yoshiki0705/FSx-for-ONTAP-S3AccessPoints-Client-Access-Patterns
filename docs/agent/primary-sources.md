@@ -5,7 +5,7 @@ FSx for ONTAP の仕様、上限、性能について書く前、または「条
 | ページ | 読む理由 |
 |---|---|
 | [Quotas](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/limits.html) | ファイルシステム、ボリューム、スナップショット、SVM、S3 Access Points の数の上限。S3 Access Points を使うときだけ変わる上限は、表の「Maximum number of volumes」の行にある |
-| [Performance](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/performance.html) | スループット容量ごとのネットワークとディスクの基準値とバースト、世代とリージョンごとの違い。測定結果を読むときの上限の目安 |
+| [Performance](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/performance.html) | スループットキャパシティごとのネットワークとディスクの基準値とバースト、世代とリージョンごとの違い。測定結果を読むときの上限の目安 |
 
 ## 手順
 

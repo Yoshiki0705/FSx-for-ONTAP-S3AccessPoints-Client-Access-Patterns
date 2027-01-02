@@ -6,7 +6,7 @@
 |---|---|
 | 測定日 | 2026-11-27 01:33〜02:17（日本時間） |
 | リージョン | ap-northeast-1 |
-| FSx for ONTAP の構成 | 段階 3 と同じ既存の検証用ファイルシステム（第 1 世代 `SINGLE_AZ_1`、スループット容量 128 MBps、SSD 1,024 GiB）。検証専用の 20 GiB の UNIX セキュリティスタイルのボリュームを作り、撤去で削除 |
+| FSx for ONTAP の構成 | 段階 3 と同じ既存の検証用ファイルシステム（第 1 世代 `SINGLE_AZ_1`、スループットキャパシティ 128 MBps、SSD 1,024 GiB）。検証専用の 20 GiB の UNIX セキュリティスタイルのボリュームを作り、撤去で削除 |
 | ONTAP バージョン | 9.19.1P4（ONTAP REST の `GET /api/cluster?fields=version`） |
 | クライアント | EC2 c6in.xlarge、Amazon Linux 2023（カーネル 6.18）。ファイルシステムと同じサブネット |
 | ツールと版 | AWS CLI 2.38.0、s5cmd 2.3.0、rclone 1.76.0、Mountpoint for Amazon S3 1.24.0 |

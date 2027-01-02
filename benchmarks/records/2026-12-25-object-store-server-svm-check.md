@@ -13,7 +13,7 @@ Adoption-Playbook の制約ノートは、同じ SVM に ONTAP の object store 
 | benchmark_run_id | 20261225-objstore |
 | 測定日 | 2026-12-25（日本時間） |
 | リージョン | ap-northeast-1 |
-| FSx for ONTAP の構成 | 既存の検証用ファイルシステム（第 1 世代 `SINGLE_AZ_1`、スループット容量 128 MBps、IPv4）。この確認のためだけに、SVM を 1 つ（ルートボリュームは UNIX セキュリティスタイル、AD に参加しない）と、その SVM に 1 GiB の UNIX セキュリティスタイルのボリューム（ジャンクションパスあり、ストレージ効率化なし）を作り、撤去で削除した。作成前の SVM は 5 つで、[Quotas](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/limits.html) が示すこの構成の SVM の上限に、確認の間だけ達した |
+| FSx for ONTAP の構成 | 既存の検証用ファイルシステム（第 1 世代 `SINGLE_AZ_1`、スループットキャパシティ 128 MBps、IPv4）。この確認のためだけに、SVM を 1 つ（ルートボリュームは UNIX セキュリティスタイル、AD に参加しない）と、その SVM に 1 GiB の UNIX セキュリティスタイルのボリューム（ジャンクションパスあり、ストレージ効率化なし）を作り、撤去で削除した。作成前の SVM は 5 つで、[Quotas](https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/limits.html) が示すこの構成の SVM の上限に、確認の間だけ達した |
 | ONTAP バージョン | 9.19.1P4D3（`version`） |
 | S3 Access Points の設定 | インターネット起点、ファイルシステムユーザーは UNIX の `root`、アクセスポイントのポリシーなし。同じボリュームに 1 つずつ、3 回付けた |
 | クライアント | 手元の端末（AWS CLI）。ONTAP CLI は、同じ VPC で既に動いていた EC2 を経由した Session Manager のポート転送で、`fsxadmin` で実行した |
