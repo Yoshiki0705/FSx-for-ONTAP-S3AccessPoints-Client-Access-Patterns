@@ -74,7 +74,7 @@ s5cmd rm s3://<エイリアス>/<プレフィックス>/check.txt
 
 - アクセスポイント側の制約は、Adoption-Playbook の制約ノートにあります。
 - コピー元が 5 GiB を超える S3 から S3 のコピーには、`aws s3 cp` か `rclone copyto` を使います。s5cmd は `InvalidRequest` で失敗しました。
-  - 観測: s5cmd の S3 から S3 へのコピーは `CopyObject` を 1 回発行し、コピー元が 5 GiB（5,368,709,120 バイト）を超えると失敗しました（6 GiB、両方向、各 1 回。バケットからアクセスポイントは 2026-11-30、アクセスポイントからバケットは 2026-12-06。CloudTrail のデータイベントに `CopyObject` が 1 回出ました）。6 GiB のコピーは、`aws s3 cp` か `rclone copyto` では成功しました（[サーバー側コピー](../../../docs/server-side-copy.md)）。
+  - 観測: s5cmd の S3 から S3 へのコピーは `CopyObject` を 1 回発行し、コピー元が 5 GiB（5,368,709,120 バイト）を超えると失敗しました（6 GiB、両方向、各 1 回。バケットからアクセスポイントは 2026-11-30、アクセスポイントからバケットは 2026-12-06。アクセスポイントをコピー元にする向きは、2027-01-01 に AWS CLI で再実行すると `AccessDenied` だった（s5cmd では再実行していない。[記録](../../../benchmarks/records/2027-01-01-ap-to-bucket-copy-recheck.md)）。CloudTrail のデータイベントに `CopyObject` が 1 回出ました）。6 GiB のコピーは、`aws s3 cp` か `rclone copyto` では成功しました（[サーバー側コピー](../../../docs/server-side-copy.md)）。
   - 根拠: s5cmd の README は「5GB を超えるコピーは未対応」と書きます。
   - 測っていないこと: 5 GiB ちょうど付近のコピー（理由: 範囲外）。Adoption-Playbook の[確認済みの所在マップ](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/reference/verification-evidence-locator.md)に、5 GiB の境界の記録の所在があります。
 - 256 MiB のバケットからアクセスポイントへの `cp` は、クライアントの送受信が 27,340 バイトで完了しました（データがクライアントを通っていない形）。ログに API 名が出ないため、発行した API は、バイト数とハッシュだけで判定しました。

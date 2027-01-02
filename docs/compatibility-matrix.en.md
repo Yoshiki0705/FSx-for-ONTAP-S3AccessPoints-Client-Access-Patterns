@@ -72,6 +72,7 @@ The second column is what the AWS compatibility list ([Access point compatibilit
 > - AWS CLI `ListMultipartUploads` and `AbortMultipartUpload`: AWS CLI listed and aborted uploads through the cleanup script, and I read the successes ([2026-12-21 record](../benchmarks/records/2026-12-21-cross-cloud-copy-and-incomplete-upload-cleanup.en.md)).
 > - AWS CLI `GetObjectTagging` and `PutObjectTagging`: `GetObjectTagging` appeared in the log of the default `aws s3 cp` copy. `PutObjectTagging` did not appear in the same log, so it stays `C` ([2026-11-24 record](../benchmarks/records/2026-11-24-client-tools-stage3.en.md#server-side-copy-results)).
 > - AWS CLI `DeleteObject`: `aws s3 rm` succeeded (the `M` in the table above), but no record shows the issued call in a log, so this table keeps `C`.
+> - `CopyObject` and `UploadPartCopy` `M` cells: these are results for copies from a bucket to an access point. A copy with an access point as the source succeeded on 2026-11-27 and returned `AccessDenied` with the AWS CLI in the 2027-01-01 re-run (once each; [record](../benchmarks/records/2027-01-01-ap-to-bucket-copy-recheck.en.md)).
 > - The Playbook (FSx-for-ONTAP-Adoption-Playbook) [evidence locator](https://github.com/Yoshiki0705/FSx-for-ONTAP-Adoption-Playbook/blob/4ab21687cc628d6d17ffc04811b84e813f1bdddb/docs/ja/reference/verification-evidence-locator.md) (Japanese) covers the 5 GiB and 50 GiB boundaries. It does not cover which APIs rclone and Mountpoint issue. <!-- spoke-checked: size-boundary -->
 
 ## Update procedure
